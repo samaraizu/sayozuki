@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>小夜月 背景イメージ</title>
+<style>
+html,body{margin:0;height:100%;background:#f6d5bd}
+svg{display:block;width:100vw;height:100vh}
+.orbit{transform-box:view-box;animation:spin linear infinite}
+.o1{transform-origin:640px 470px;animation-duration:38s}
+.o2{transform-origin:960px 430px;animation-duration:46s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tw{transform-box:fill-box;transform-origin:center;animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{0%,100%{transform:scale(.55);opacity:.55}50%{transform:scale(1.15);opacity:1}}
+</style></head><body>
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#fff1e6"/><stop offset=".5" stop-color="#fadcc6"/><stop offset="1" stop-color="#f0b998"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#ee7a24"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4c1bd"/><stop offset="1" stop-color="#8d8a86"/></linearGradient>
+<linearGradient id="tro" gradientUnits="userSpaceOnUse" x1="640" y1="140" x2="970" y2="470"><stop offset="0" stop-color="#ffb066" stop-opacity="0"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient>
+<linearGradient id="trg" gradientUnits="userSpaceOnUse" x1="960" y1="100" x2="1290" y2="430"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="4"/></filter>
+<path id="star" d="M0-14C1.6-4.5 4.5-1.6 14 0 4.5 1.6 1.6 4.5 0 14-1.6 4.5-4.5 1.6-14 0-4.5-1.6-1.6-4.5 0-14Z"/>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<circle cx="800" cy="450" r="520" fill="url(#glow)"/>
+
+<!-- 線 -->
+<circle cx="640" cy="470" r="330" fill="none" stroke="url(#or)" stroke-width="5" opacity=".9"/>
+<circle cx="640" cy="470" r="352" fill="none" stroke="#ee7a24" stroke-width="1.2" opacity=".35"/>
+<circle cx="960" cy="430" r="330" fill="none" stroke="url(#gr)" stroke-width="5" opacity=".85"/>
+<circle cx="960" cy="430" r="352" fill="none" stroke="#8d8a86" stroke-width="1.2" opacity=".35"/>
+
+<!-- 軌道の星 -->
+<g class="orbit o1">
+<path d="M752.9 159.9A330 330 0 0 1 970 470" fill="none" stroke="url(#tro)" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+<g transform="translate(970.0,470.0) scale(2.1)"><circle r="16" fill="#ff9a3c" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff7e6" class="tw" style="animation-delay:-0.0s"/></g>
+<g transform="translate(892.8,682.1) scale(1.5)"><circle r="16" fill="#ff9a3c" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff7e6" class="tw" style="animation-delay:-0.7s"/></g>
+<g transform="translate(697.3,795.0) scale(1.1)"><circle r="16" fill="#ff9a3c" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff7e6" class="tw" style="animation-delay:-1.4s"/></g>
+<g transform="translate(475.0,755.8) scale(1.5)"><circle r="16" fill="#ff9a3c" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff7e6" class="tw" style="animation-delay:-2.0999999999999996s"/></g>
+<g transform="translate(329.9,582.9) scale(1.1)"><circle r="16" fill="#ff9a3c" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff7e6" class="tw" style="animation-delay:-2.8s"/></g>
+<g transform="translate(329.9,357.1) scale(1.5)"><circle r="16" fill="#ff9a3c" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff7e6" class="tw" style="animation-delay:-3.5s"/></g>
+<g transform="translate(475.0,184.2) scale(1.1)"><circle r="16" fill="#ff9a3c" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff7e6" class="tw" style="animation-delay:-4.199999999999999s"/></g>
+<g transform="translate(697.3,145.0) scale(1.5)"><circle r="16" fill="#ff9a3c" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff7e6" class="tw" style="animation-delay:-4.8999999999999995s"/></g>
+<g transform="translate(892.8,257.9) scale(1.1)"><circle r="16" fill="#ff9a3c" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff7e6" class="tw" style="animation-delay:-5.6s"/></g>
+</g>
+<g class="orbit o2">
+<path d="M1072.9 119.9A330 330 0 0 1 1290 430" fill="none" stroke="url(#trg)" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+<g transform="translate(1290.0,430.0) scale(2.1)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#ffffff" class="tw" style="animation-delay:-0.0s"/></g>
+<g transform="translate(1212.8,642.1) scale(1.5)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#ffffff" class="tw" style="animation-delay:-0.7s"/></g>
+<g transform="translate(1017.3,755.0) scale(1.1)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#ffffff" class="tw" style="animation-delay:-1.4s"/></g>
+<g transform="translate(795.0,715.8) scale(1.5)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#ffffff" class="tw" style="animation-delay:-2.0999999999999996s"/></g>
+<g transform="translate(649.9,542.9) scale(1.1)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#ffffff" class="tw" style="animation-delay:-2.8s"/></g>
+<g transform="translate(649.9,317.1) scale(1.5)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#ffffff" class="tw" style="animation-delay:-3.5s"/></g>
+<g transform="translate(795.0,144.2) scale(1.1)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#ffffff" class="tw" style="animation-delay:-4.199999999999999s"/></g>
+<g transform="translate(1017.3,105.0) scale(1.5)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#ffffff" class="tw" style="animation-delay:-4.8999999999999995s"/></g>
+<g transform="translate(1212.8,217.9) scale(1.1)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#ffffff" class="tw" style="animation-delay:-5.6s"/></g>
+</g>
+<!-- 散らし星 -->
+<g transform="translate(180.0,170.0) scale(1.2)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff" class="tw" style="animation-delay:-0.3s"/></g><g transform="translate(1480.0,120.0) scale(1)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff" class="tw" style="animation-delay:-1.1s"/></g><g transform="translate(1420.0,760.0) scale(1.4)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff" class="tw" style="animation-delay:-1.9s"/></g><g transform="translate(140.0,780.0) scale(1.1)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff" class="tw" style="animation-delay:-2.3s"/></g><g transform="translate(1250.0,640.0) scale(0.8)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff" class="tw" style="animation-delay:-0.6s"/></g><g transform="translate(420.0,90.0) scale(0.8)"><circle r="16" fill="#fff" opacity=".55" filter="url(#blur)"/><use href="#star" fill="#fff" class="tw" style="animation-delay:-1.4s"/></g>
+<image href="../../public/images/mascot/onsen.png" x="650" y="300" width="300" height="300" preserveAspectRatio="xMidYMid meet"/>
+</svg></body></html>
