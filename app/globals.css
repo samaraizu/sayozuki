@@ -93,36 +93,89 @@ html:lang(th) body * {
  * お取り寄せ（/shop）は白×緑のままなので、上の --color-green などは変えずに別の名前で持つ
  */
 @theme inline {
-  --color-sea: #4e5b44;
-  --color-sea-deep: #3f4a37;
-  --color-teal: #b08a5a;
+  --color-sea: #6a4a3b;
+  --color-sea-deep: #5a3e32;
+  --color-teal: #b0764d;
   --color-navy: #33302a;
   --color-slate: #6b6458;
   --color-sky: #efe8da;
-  --color-mist: #fbf8f2;
-  --color-sel: #e6eadf;
-  --color-frost: #e4dccd;
-  --color-frost-2: #ddd3c1;
-  --color-steel: #d3c8b4;
-  --color-dash: #b5aa98;
-  --color-mint: #eef0e8;
-  --color-pine: #4e5b44;
-  --color-cream: #f6f2ea;
-  --color-kinari: #e9dfcd;
-  --color-wood: #b08a5a;
-  --color-wood-deep: #96744a;
-  --color-umber: #7a5e3a;
+  --color-mist: #fcf6ef;
+  --color-sel: #f3e4d3;
+  --color-frost: #ecdccc;
+  --color-frost-2: #e4d3c1;
+  --color-steel: #dccab8;
+  --color-dash: #bba995;
+  --color-mint: #f5e9dc;
+  --color-pine: #6a4a3b;
+  --color-cream: #fbf1e7;
+  --color-kinari: #f3e3d2;
+  --color-wood: #795143;
+  --color-wood-deep: #66423a;
+  --color-umber: #795143;
 
   /* 見出しの明朝（宿のHPだけ）。/shop は font-serif のまま */
   --font-mincho: var(--font-zen-old-mincho), var(--font-shippori), "Hiragino Mincho ProN", serif;
 }
 
-/* 苔の面（選んだ日・手順の番号など） */
+/* 濃い茶の面（選んだ日・手順の番号など） */
 .bg-grad {
-  background-color: #4e5b44;
+  background-color: #6a4a3b;
 }
+/*
+ * 宿のHPの地。肌色のグラデーションに、ふわっとしたもやの濃淡と、和紙のざらつき・繊維を重ねる。
+ * リングは components/PageRings.tsx。background-image は上にあるものほど手前
+ */
 .bg-page {
-  background-color: #f6f2ea;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background-color: #f8e5d6;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.07 .9' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .93 0 0 0 12 -7.4'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .06' numOctaves='2' seed='27' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .72 0 0 0 0 .55 0 0 0 0 .42 0 0 0 12 -7.6'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23a)' opacity='.5'/%3E%3Crect width='600' height='600' filter='url(%23b)' opacity='.1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .22 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23g)' opacity='.22'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 34% 6% at 10% 3%, rgba(255,255,255,.4), transparent),
+    radial-gradient(ellipse 30% 6% at 88% 3%, rgba(249,201,166,.28), transparent),
+    radial-gradient(ellipse 40% 6% at 52% 13%, rgba(255,255,255,.38), transparent),
+    radial-gradient(ellipse 24% 8% at 92% 19%, rgba(238,167,122,.2), transparent),
+    radial-gradient(ellipse 28% 7% at 10% 23%, rgba(205,185,170,.2), transparent),
+    radial-gradient(ellipse 40% 5% at 22% 36%, rgba(255,255,255,.38), transparent),
+    radial-gradient(ellipse 28% 8% at 86% 41%, rgba(242,185,143,.24), transparent),
+    radial-gradient(ellipse 40% 6% at 62% 48%, rgba(255,255,255,.34), transparent),
+    radial-gradient(ellipse 24% 9% at 10% 57%, rgba(205,185,170,.18), transparent),
+    radial-gradient(ellipse 40% 6% at 76% 66%, rgba(255,255,255,.38), transparent),
+    radial-gradient(ellipse 34% 6% at 16% 75%, rgba(238,169,129,.2), transparent),
+    radial-gradient(ellipse 26% 9% at 90% 82%, rgba(200,185,173,.17), transparent),
+    radial-gradient(ellipse 44% 6% at 50% 91%, rgba(255,255,255,.34), transparent),
+    radial-gradient(ellipse 24% 5% at 12% 96%, rgba(242,185,146,.22), transparent),
+    linear-gradient(#fbefe4 0, #f8e5d6 20%, #f9e9db 42%, #f6e0d0 65%, #f4dccb 100%);
+}
+.ring-orbit {
+  animation: ring-spin linear infinite;
+}
+.ring-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-twinkle 5s ease-in-out infinite;
+}
+@keyframes ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ring-twinkle {
+  0%, 100% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-orbit, .ring-twinkle {
+    animation: none;
+  }
 }
 .shadow-soft {
   box-shadow: 0 4px 16px rgba(51, 48, 42, 0.05);
@@ -131,7 +184,7 @@ html:lang(th) body * {
   box-shadow: 0 14px 34px rgba(51, 48, 42, 0.12);
 }
 .shadow-cta {
-  box-shadow: 0 8px 20px rgba(150, 116, 74, 0.28);
+  box-shadow: 0 8px 20px rgba(121, 81, 67, 0.28);
 }
 /* 上が丸いアーチの写真枠 */
 .arch {
