@@ -1,4 +1,5 @@
 import { Reservation } from "@/components/Reservation";
+import { PageRings } from "@/components/PageRings";
 import { Heading, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { dictionaries, localePath, type Locale } from "@/lib/i18n";
 
@@ -7,6 +8,7 @@ export function ReservePage({ lang }: { lang: Locale }) {
   const t = dictionaries[lang];
   return (
     <div className="min-h-dvh bg-page text-navy">
+      <PageRings />
       <SiteHeader lang={lang} sub="/reserve" />
       <main className="mx-auto max-w-6xl px-4 pt-8 md:px-6 md:pt-12">
         <Heading en="RESERVATION" ja={t.book.title} lead={t.book.lead} />

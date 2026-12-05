@@ -1,4 +1,5 @@
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { PageRings } from "@/components/PageRings";
 import { Moon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { bookingApi, type CheckoutStatus } from "@/lib/booking-api";
 import { dictionaries, fmt, formatYen, htmlLang, localePath, type Locale } from "@/lib/i18n";
@@ -23,6 +24,7 @@ export async function ReserveDone({ lang, no, keyParam }: { lang: Locale; no: st
 
   return (
     <div className="min-h-dvh bg-page text-navy">
+      <PageRings />
       <SiteHeader lang={lang} sub="/reserve" />
       <main className="mx-auto max-w-xl px-4 pt-10 md:pt-16">
         <section className="flex flex-col items-center gap-4 rounded-[28px] bg-white px-6 py-10 text-center shadow-soft" aria-live="polite">

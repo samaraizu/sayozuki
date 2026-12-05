@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageRings } from "@/components/PageRings";
 import { OtaIcon } from "@/components/OtaIcon";
 import { Photo } from "@/components/Photo";
 import { Reservation } from "@/components/Reservation";
@@ -48,6 +49,7 @@ export function InnPage({ lang }: { lang: Locale }) {
 
   return (
     <div className="min-h-dvh bg-page text-navy">
+      <PageRings />
       {lang === "ja" && (
         <script
           type="application/ld+json"

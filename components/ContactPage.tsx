@@ -1,4 +1,5 @@
 import { InquiryForm } from "@/components/InquiryForm";
+import { PageRings } from "@/components/PageRings";
 import { Heading, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { dictionaries, localePath, type Locale } from "@/lib/i18n";
 
@@ -7,6 +8,7 @@ export function ContactPage({ lang }: { lang: Locale }) {
   const t = dictionaries[lang];
   return (
     <div className="min-h-dvh bg-page text-navy">
+      <PageRings />
       <SiteHeader lang={lang} sub="/contact" />
       <main className="mx-auto max-w-3xl px-4 pt-8 md:px-6 md:pt-12">
         <Heading en="CONTACT" ja={t.reserve.directTitle} lead={t.reserve.directBody} />
