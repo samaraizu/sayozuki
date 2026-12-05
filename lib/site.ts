@@ -28,6 +28,9 @@ export const site = {
 export const otaLinks = [
   // airbnb.com にしておくと、見る人の言語・地域に合わせて Airbnb 側で表示が切り替わる
   { name: "Airbnb", url: "https://www.airbnb.com/rooms/1783038141289534759", icon: "home" },
+  { name: "Expedia", url: "https://www.expedia.co.jp/Kaminoyama-Hotels-Sayozuki.h138699202.Hotel-Information", icon: "suitcase" },
+  // 日付（checkIn・los）と ds は付けない。固定すると過去の日付になるため
+  { name: "Agoda", url: "https://www.agoda.com/ja-jp/NewSite/ja-jp/hotel/index/99156410?adults=2&rooms=1", icon: "pin" },
   { name: "楽天トラベル", url: "", icon: "suitcase" },
   { name: "じゃらん", url: "", icon: "pin" },
 ] as const;
