@@ -31,6 +31,7 @@ export const otaLinks = [
   { name: "Expedia", url: "https://www.expedia.co.jp/Kaminoyama-Hotels-Sayozuki.h138699202.Hotel-Information", icon: "suitcase" },
   // 日付（checkIn・los）と ds は付けない。固定すると過去の日付になるため
   { name: "Agoda", url: "https://www.agoda.com/ja-jp/NewSite/ja-jp/hotel/index/99156410?adults=2&rooms=1", icon: "pin" },
+  { name: "Trip.com", url: "https://in.trip.com/hotels/kaminoyama-hotel-detail-7011740/ryokan-seizan-so/", icon: "home" },
   { name: "楽天トラベル", url: "", icon: "suitcase" },
   { name: "じゃらん", url: "", icon: "pin" },
 ] as const;
