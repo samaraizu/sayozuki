@@ -1,8 +1,8 @@
 /**
- * 小夜月 予約台帳 — Airbnb・Agoda・Expediaメールの自動取り込み（Google Apps Script）
+ * 小夜月 予約台帳 — Airbnb・Agoda・Expedia・Trip.comメールの自動取り込み（Google Apps Script）
  *
  * 5分ごとにやること
- *   1. Gmailから Airbnb・Agoda・Expedia の「予約確定」「キャンセル」「予約変更」メールを探す
+ *   1. Gmailから Airbnb・Agoda・Expedia・Trip.com の「予約確定」「キャンセル」「予約変更」メールを探す
  *   2. 中身を読んで「予約」タブに書く（AIは使わない。メールの決まった位置から文字を抜く）
  *   3. 「Airbnb」タブにiCal URLを入れたリスティングは、Airbnbのカレンダーと日程を照合する
  *   4. 同じ部屋・同じ日の重複、準備中の部屋への予約、定員超えを「要確認」に出す
@@ -19,6 +19,8 @@
  *   refreshAgoda … Agodaの読み方を直したあとに1回。直近60日のAgodaのメールを読み直して台帳を上書きする
  *   setupExpedia … Expediaの取り込みを足したときに1回だけ。「Expedia」タブを作り、媒体の選択肢にExpediaを足す
  *   refreshExpedia … Expediaの読み方を直したあとに1回。直近60日のExpediaのメールを読み直して台帳を上書きする
+ *   setupTrip … Trip.comの取り込みを足したときに1回だけ。「Trip.com」タブを作り、媒体の選択肢にTrip.comを足す
+ *   refreshTrip … Trip.comの読み方を直したあとに1回。直近60日のTrip.comのメールを読み直して台帳を上書きする
  *
  * Googleカレンダー：キャンセル以外の予約を「小夜月 予約」カレンダーに終日の予定で書く（泊まる夜の日に出る）。
  * 「仮」（HPの決済待ちなど）も【仮】を付けて灰色で出す。
@@ -55,6 +57,7 @@ const CONFIG = {
   GMAIL_LABEL: '小夜月/Airbnb取り込み済み',
   GMAIL_LABEL_AGODA: '小夜月/Agoda取り込み済み',
   GMAIL_LABEL_EXPEDIA: '小夜月/Expedia取り込み済み',
+  GMAIL_LABEL_TRIP: '小夜月/Trip.com取り込み済み',
   // Googleカレンダー連携。予約をこの名前のカレンダーに書く（なければ自動で作る）。空にすると連携しない
   CALENDAR_NAME: '小夜月 予約',
   // 満室アラート：今日から何日先までの夜を見るか
@@ -62,7 +65,7 @@ const CONFIG = {
 };
 
 // ===== シートの形 =====
-const SHEETS = { RES: '予約', ROOMS: '部屋', AIRBNB: 'Airbnb', AGODA: 'Agoda', EXPEDIA: 'Expedia', LOG: 'ログ', CLOSE: '閉じる作業' };
+const SHEETS = { RES: '予約', ROOMS: '部屋', AIRBNB: 'Airbnb', AGODA: 'Agoda', EXPEDIA: 'Expedia', TRIP: 'Trip.com', LOG: 'ログ', CLOSE: '閉じる作業' };
 
 const RES_COLS = [
   '媒体', '予約番号', 'ステータス', '要確認', '部屋', 'チェックイン', 'チェックアウト', '泊数',
@@ -82,6 +85,8 @@ const AIRBNB_COLS = ['リスティングID', 'Airbnbでの名前', '部屋', 'iC
 const AGODA_COLS = ['Agodaの部屋タイプ', '部屋', '最初に見た日'];
 // Expediaの部屋タイプ → 部屋（Agodaと同じ使い方）
 const EXPEDIA_COLS = ['Expediaの部屋タイプ', '部屋', '最初に見た日'];
+// Trip.comの部屋タイプ → 部屋（Agodaと同じ使い方）
+const TRIP_COLS = ['Trip.comの部屋タイプ', '部屋', '最初に見た日'];
 const LOG_COLS = ['日時', '種類', '予約番号', '件名', '結果', 'メッセージID', 'Gmail'];
 // 満室アラートで出た「媒体で閉じる（開け直す）」作業。1行＝媒体×対象×1泊。
 // 対象：Airbnbはリスティング ID、Agoda・Expediaは部屋タイプ。日付はその夜（チェックインの日付の形）
@@ -90,7 +95,7 @@ const CLOSE_COLS = ['状態', '媒体', '対象', '部屋', '日付', '理由', 
 // 開け直す：閉じたあとに理由が消えた（キャンセルなど）／開け直し済：開け直した
 const CLOSE_STATES = ['未', '済', '不要', '開け直す', '開け直し済'];
 
-const CHANNELS = ['Airbnb', 'Agoda', 'Expedia', '楽天', '直販'];
+const CHANNELS = ['Airbnb', 'Agoda', 'Expedia', 'Trip.com', '楽天', '直販'];
 const STATUSES = ['仮', '確定', '滞在中', 'チェックアウト済', 'キャンセル'];
 const PAY_STATUSES = ['媒体で決済済', '現地でSquare', 'HPで決済済', '未収'];
 const TAX_STATUSES = ['未', '徴収済', '対象外'];
@@ -110,6 +115,7 @@ const TAG = {
   ICAL_ONLY: '[メールなし]',
   AGODA_READ: '[Agoda要確認]',
   EXPEDIA_READ: '[Expedia要確認]',
+  TRIP_READ: '[Trip.com要確認]',
 };
 const DERIVED_TAGS = [TAG.DUP, TAG.ROOM_UNSET, TAG.NOT_FOR_SALE, TAG.OVER_CAP, TAG.TAX_CHILD];
 const NOTIFY_DERIVED = [TAG.DUP, TAG.NOT_FOR_SALE, TAG.OVER_CAP];
@@ -122,12 +128,16 @@ const AGODA_SUBJECT_RE = /Agoda\s*(?:予約\s*ID|Booking\s*ID)\s*[:：#]?\s*(\d{
 // 件名「Expedia - New Booking - Arriving on 21 Nov 2026」（Cancelled／Modified も同じ形。Hotels.com・Vrbo 経由でも件名は Expedia）
 const EXPEDIA_SUBJECT_RE = /(?:Expedia|Hotels\.com|Vrbo)\s*[-–:]\s*(New|Cancel+ed|Modified|Changed?)\s*(?:Booking|Reservation)/i;
 
+// 件名「要対応 - 新しい予約が入りました（予約番号#1359049918075219#）//Action required - New booking received (booking no. #1359049918075219#)」
+const TRIP_SUBJECT_RE = /(?:予約番号|booking\s*no\.?)\s*[:：]?\s*[#＃]?\s*(\d{8,20})/i;
+
 // 部屋タイプで部屋を決める媒体。メールには部屋タイプしか書いていないので、媒体ごとのタブで部屋に紐付ける
 const TYPED = {
   Agoda: { source: 'agoda', sheet: SHEETS.AGODA, cols: AGODA_COLS, col: 'Agodaの部屋タイプ', tag: TAG.AGODA_READ, admin: 'YCS', label: CONFIG.GMAIL_LABEL_AGODA },
   Expedia: { source: 'expedia', sheet: SHEETS.EXPEDIA, cols: EXPEDIA_COLS, col: 'Expediaの部屋タイプ', tag: TAG.EXPEDIA_READ, admin: 'Partner Central', label: CONFIG.GMAIL_LABEL_EXPEDIA },
+  'Trip.com': { source: 'trip', sheet: SHEETS.TRIP, cols: TRIP_COLS, col: 'Trip.comの部屋タイプ', tag: TAG.TRIP_READ, admin: 'eBooking', label: CONFIG.GMAIL_LABEL_TRIP },
 };
-const TYPED_BY_SOURCE = { agoda: 'Agoda', expedia: 'Expedia' };
+const TYPED_BY_SOURCE = { agoda: 'Agoda', expedia: 'Expedia', trip: 'Trip.com' };
 
 function kindLabel_(f) { return (TYPED_BY_SOURCE[f.source] ? TYPED_BY_SOURCE[f.source] + ' ' : '') + KIND_LABEL[f.kind]; }
 
@@ -144,6 +154,7 @@ function setup() {
   ensureSheet_(ss, SHEETS.AIRBNB, AIRBNB_COLS);
   ensureSheet_(ss, SHEETS.AGODA, AGODA_COLS);
   ensureSheet_(ss, SHEETS.EXPEDIA, EXPEDIA_COLS);
+  ensureSheet_(ss, SHEETS.TRIP, TRIP_COLS);
   ensureSheet_(ss, SHEETS.LOG, LOG_COLS);
   formatSheets_(ss);
 
@@ -187,6 +198,8 @@ function setupCalendar() {
 function setupAgoda() { setupTyped_('Agoda'); }
 // 同じくExpedia。Expediaの予約メールが来ると部屋タイプが足されるので、「部屋」を選ぶ
 function setupExpedia() { setupTyped_('Expedia'); }
+// 同じくTrip.com
+function setupTrip() { setupTyped_('Trip.com'); }
 
 function setupTyped_(channel) {
   const t = TYPED[channel];
@@ -246,6 +259,28 @@ function refreshExpedia() {
   const r = runCore_({ silent: true, days: 60, refresh: 'expedia' });
   if (!r) return;
   Logger.log('Expediaのメールを読み直した');
+  if (r.notes.length) Logger.log('気になる点：\n' + r.notes.join('\n'));
+}
+
+// Trip.comのメールが拾えないときの確認用。直近60日のTrip.comらしいメールを、差出人・件名・判定結果・読み取った中身つきで実行ログに出す
+function checkTripMail() {
+  const threads = GmailApp.search(TRIP_QUERY + ' newer_than:60d', 0, 50);
+  Logger.log('このスクリプトが読んでいるGmail：' + Session.getEffectiveUser().getEmail() + '／見つかったスレッド ' + threads.length + '件');
+  threads.forEach(function (th) {
+    th.getMessages().forEach(function (m) {
+      const ok = TRIP_FROM_RE.test(m.getFrom()) || isForwardedFrom_(m, TRIP_FROM_RE);
+      const kind = ok ? classifyTrip_(m.getSubject()) : '（差出人にtrip.comがない）';
+      Logger.log((kind || '読まない') + '｜' + m.getFrom() + '｜' + m.getSubject());
+      if (ok && kind) Logger.log(JSON.stringify(parseTrip_(kind, m.getSubject(), htmlText_(m.getBody()) || m.getPlainBody(), ''), null, 1));
+    });
+  });
+}
+
+// Trip.comの読み方を直したあとに1回。直近60日のTrip.comのメールを読み直して上書きする（手で選んだ部屋は残す）
+function refreshTrip() {
+  const r = runCore_({ silent: true, days: 60, refresh: 'trip' });
+  if (!r) return;
+  Logger.log('Trip.comのメールを読み直した');
   if (r.notes.length) Logger.log('気になる点：\n' + r.notes.join('\n'));
 }
 
@@ -323,9 +358,10 @@ function runCore_(opts) {
     const rooms = loadTable_(mustSheet_(ss, SHEETS.ROOMS), ROOM_COLS, [], tz);
     const agoda = loadTable_(ss.getSheetByName(SHEETS.AGODA) || ensureSheet_(ss, SHEETS.AGODA, AGODA_COLS), AGODA_COLS, ['最初に見た日'], tz);
     const expedia = loadTable_(ss.getSheetByName(SHEETS.EXPEDIA) || ensureSheet_(ss, SHEETS.EXPEDIA, EXPEDIA_COLS), EXPEDIA_COLS, ['最初に見た日'], tz);
+    const trip = loadTable_(ss.getSheetByName(SHEETS.TRIP) || ensureSheet_(ss, SHEETS.TRIP, TRIP_COLS), TRIP_COLS, ['最初に見た日'], tz);
     const log = loadTable_(mustSheet_(ss, SHEETS.LOG), LOG_COLS, [], tz, LOG_COLS.length);
     const close = loadTable_(closeSheet_(ss), CLOSE_COLS, ['日付'], tz);
-    const ctx = makeCtx_(res, airbnb, rooms, agoda, expedia);
+    const ctx = makeCtx_(res, airbnb, rooms, agoda, expedia, trip);
     const notes = [];
     const cf = cfConfig_();
 
@@ -389,6 +425,7 @@ function runCore_(opts) {
     saveTable_(airbnb, tz);
     saveTable_(agoda, tz);
     saveTable_(expedia, tz);
+    saveTable_(trip, tz);
     saveTable_(log, tz);
     saveTable_(close, tz);
     log.sheet.getRange('I1:J1').setValues([['最終実行', now]]);
@@ -409,8 +446,12 @@ const MAIL_SOURCES = [
   { source: 'airbnb', q: 'from:automated@airbnb.com {subject:予約確定 subject:キャンセル subject:"ご予約が変更されました"}', from: /airbnb\.com/i, classify: function (s) { return classify_(s); } },
   { source: 'agoda', q: '{from:agoda subject:Agoda}', from: /agoda/i, forwarded: true, classify: function (s) { return classifyAgoda_(s); } },
   { source: 'expedia', q: '{from:expedia from:expediapartnercentral subject:Expedia subject:"Hotels.com"}', from: /expedia/i, forwarded: true, classify: function (s) { return classifyExpedia_(s); } },
+  { source: 'trip', q: '{from:trip.com from:ctrip.com subject:予約番号 subject:"booking no"}', from: /trip\.com|ctrip\.com/i, forwarded: true, classify: function (s) { return classifyTrip_(s); } },
 ];
 const EXPEDIA_FROM_RE = /expedia/i;
+const TRIP_FROM_RE = /trip\.com|ctrip\.com/i;
+// 手で転送したもの（差出人が自分）も拾えるよう、件名だけでも探す
+const TRIP_QUERY = '{from:trip.com from:ctrip.com subject:予約番号 subject:"booking no"}';
 
 // 手で転送したメール（件名が「Fwd:」「転送:」で始まり、本文の転送元ヘッダーが agoda.com）も読む
 function isForwardedFrom_(m, re) {
@@ -503,7 +544,7 @@ function classify_(subject) {
 // 「…Non Smoking12 Adults0」のようにつながることがあるので、HTMLからセルごとに改行を入れて読む
 function mailText_(f) {
   const m = f.message;
-  if (f.source === 'agoda' || f.source === 'expedia') {
+  if (f.source === 'agoda' || f.source === 'expedia' || f.source === 'trip') {
     let t = '';
     try { t = htmlText_(m.getBody()); } catch (e) { t = ''; }
     if (t) return t;
@@ -538,6 +579,7 @@ function htmlText_(html) {
 function parseMail_(f, subject, body, refIso) {
   if (f.source === 'agoda') return parseAgoda_(f.kind, subject, body, refIso);
   if (f.source === 'expedia') return parseExpedia_(f.kind, subject, body, refIso);
+  if (f.source === 'trip') return parseTrip_(f.kind, subject, body, refIso);
   const kind = f.kind;
   if (kind === 'confirm') return parseConfirmation_(subject, body, refIso);
   if (kind === 'cancel') return parseCancellation_(subject, body, refIso);
@@ -914,6 +956,101 @@ function parseExpedia_(kind, subject, rawBody, refIso) {
   return out;
 }
 
+// ===== Trip.comのメールの読み取り =====
+// Trip.com eBooking の予約通知（auto_reservation@trip.com）。日本語と英語が1通に並ぶ。
+// 件名の「予約番号#…#」で予約番号、「新しい予約／キャンセル／変更」で種類を決める。
+// キャンセル・変更の「リクエスト」（宿の承認待ち）は読まない（決まったら確定のメールが来る）。
+// 本文は「見出し:値」の形（値が次の行に回ることがある）。読めなかった欄は [Trip.com要確認] に書いて台帳に出す。
+// 実物（2026-12-06 受信）の形は test/booking-system-trip.test.mjs の SHOT（名前・番号はダミー）
+
+function classifyTrip_(subject) {
+  const s = clean_(subject).replace(/\n/g, ' ');
+  if (!TRIP_SUBJECT_RE.test(s)) return null;
+  if (/リクエスト|申請|依頼|request/i.test(s)) return null;
+  if (/キャンセル|取り?消|cancel/i.test(s)) return 'cancel';
+  if (/変更|修正|modif|amend|change/i.test(s)) return 'change';
+  if (/新しい予約|新規予約|予約が入りました|new\s*booking|booking\s*received/i.test(s)) return 'confirm';
+  return null;
+}
+
+// 「Japanese Style Room with Shared Bathroom Flexible-until 1 day before arrival-Room Only-Prepay | 1室専用在庫」から
+// 料金プランの部分を落として部屋タイプだけにする（プランが変わっても同じ部屋タイプとしてタブで紐付けられるように）
+function tripRoomType_(raw) {
+  let t = String(raw || '').split(/\s*[|｜]\s*/)[0];
+  t = t.replace(/-(?:until\b|Room Only|Breakfast|Half Board|Full Board|Prepay|Pay\b|素泊|朝食|夕食|食事).*$/i, '');
+  t = t.replace(/\s+(?:Flexible|Non[- ]?refundable|Free cancell?ation|Early ?bird|Last[- ]minute|Advance|Promo(?:tion)?)\b.*$/i, '');
+  return t.trim().slice(0, 80);
+}
+
+function parseTrip_(kind, subject, rawBody, refIso) {
+  const body = clean_(String(rawBody || '').replace(/\*/g, '').replace(/<https?:[^>]*>/g, ''));
+  const code = firstGroup_(clean_(subject), TRIP_SUBJECT_RE) ||
+    firstGroup_(body, /(?:予約番号|Reservation\s*no\.?|Booking\s*no\.?)\s*[:：]?\s*[#＃]?\s*(\d{8,20})/i);
+  if (!code) return { ok: false, kind: kind, error: '予約番号が見つからない', code: '' };
+  const out = { ok: true, kind: kind, channel: 'Trip.com', code: code, warns: [] };
+
+  // 日程（宿泊日:2026年12月28日 - 2026年12月29日 | 1泊 ／ Staying period:Dec 28, 2026 - Dec 29, 2026 | 1 night(s)）
+  const seg = afterLabel_(body, '宿泊日\\s*[:：]|Staying period\\s*[:：]|Stay dates?\\s*[:：]', 120);
+  const ds = findDates_(seg);
+  out.checkIn = ds[0] || '';
+  out.checkOut = ds.filter(function (d) { return d > out.checkIn; })[0] || '';
+  if (out.checkIn && !out.checkOut) {
+    const nights = Number(firstGroup_(seg, /(\d{1,3})\s*(?:泊|nights?)/i) || 0);
+    if (nights > 0) out.checkOut = addDays_(out.checkIn, nights);
+  }
+  const n = (out.checkIn && out.checkOut) ? nights_(out.checkIn, out.checkOut) : 0;
+  if (n <= 0 || n > 120) {
+    out.checkIn = ''; out.checkOut = '';
+    if (kind === 'confirm') return { ok: false, kind: kind, error: '日程が読めない', code: code };
+  }
+  out.confirmBy = '';
+  const by = body.match(/(\d{4})年(\d{1,2})月(\d{1,2})日\s*(\d{1,2}:\d{2})\s*までに確定/);
+  if (by) out.confirmBy = Number(by[2]) + '/' + Number(by[3]) + ' ' + by[4];
+  if (kind === 'cancel') return out;
+
+  // 部屋タイプ（英語の Room Type を先に。日本語の客室タイプも中身は同じ英語名）・部屋数
+  out.roomType = tripRoomType_(expediaField_(body, 'Room Type\\s*[:：]') || expediaField_(body, '客室タイプ\\s*[:：]'));
+  if (!out.roomType) out.warns.push('部屋タイプが読めない');
+  const roomsN = Number(firstGroup_(body, /(\d+)\s*(?:室|room\(s\)|rooms?)\s*[×x]\s*\d+\s*(?:泊|night)/i) || 1);
+  if (roomsN > 1) out.warns.push(roomsN + '室の予約。台帳は1行なので、残りの部屋は手で足して');
+
+  // 人数（宿泊客（予定）:大人2名 ／ Guests (estimated):2 adults。料金の「この料金は大人2名分です」でも読む）
+  const g = expediaField_(body, '宿泊客[（(]予定[)）]\\s*[:：]|Guests\\s*\\(estimated\\)\\s*[:：]') || '';
+  const adults = g.match(/大人\s*(\d+)/) || g.match(/(\d+)\s*adults?/i) || body.match(/大人\s*(\d+)\s*名/) || body.match(/(\d+)\s*adults?(?![a-z])/i);
+  const kids = g.match(/(?:子供|子ども|こども|お子様|児童)\s*(\d+)/) || g.match(/(\d+)\s*(?:child(?:ren)?|kids?)(?![a-z])/i);
+  out.adults = adults ? Number(adults[1]) : 0;
+  out.children = kids ? Number(kids[1]) : 0;
+  if (!adults) out.warns.push('人数が読めない');
+
+  // 名前（宿泊者姓名: CHOY/JANE ＝ 姓/名。複数なら先頭の人）
+  const raw = (expediaField_(body, '宿泊者姓名\\s*[:：]|Guest Name\\s*[:：]') || '').split(/[,，、;]/)[0].trim();
+  const nm = raw.split('/').map(function (x) { return x.trim(); }).filter(Boolean);
+  out.name = nm.length === 2 ? nm[1] + ' ' + nm[0] : nm.join(' ');
+  if (/^(?:客室タイプ|Room Type)/i.test(out.name)) out.name = '';
+  if (!out.name) out.warns.push('名前が読めない');
+  // 電話はメールに出ない（eBookingの「表示」で見る）。メールは Trip.com の中継アドレス
+  out.contact = firstGroup_(body, /([\w.+-]+@guest\.trip\.com)/i);
+
+  // 食事（食事なし／No meals 以外は、何が付いているかを人が確かめて「食事」を入れる）
+  const meal = expediaField_(body, '食事\\s*[:：]|Meals\\s*[:：]') || '';
+  if (meal && !/食事なし|素泊|No meals?|Room only|None/i.test(meal)) out.warns.push('食事あり（' + meal.slice(0, 30) + '）。予約の「食事」を入れて');
+
+  // 金額。Trip.comは手数料を引いた額（貴施設への支払い額）だけが載るので、ゲスト支払額も同じ額にする
+  out.payout = agodaYen_(body, '貴施設への支払い額|Your payout');
+  out.guestTotal = agodaYen_(body, 'お客様の支払(?:い)?総?額|Guest(?:\'s)? total|Total price') || out.payout;
+  const prepaid = /前払い|事前決済|Prepaid|Prepay/i.test(body);
+  out.payAtHotel = !prepaid && /現地払い|現地決済|Pay at (?:the )?(?:hotel|property)/i.test(body);
+
+  // 要望（その他のリクエスト:角部屋以外,消臭済みの客室,駐車場,静かな客室）と、お客様の希望言語
+  const sr = body.match(/(?:その他のリクエスト|Other requests)\s*[:：]?\s*([\s\S]*?)(?:\n\s*(?:上記は|The guest's original|表示|View|キャンセルポリシー|Cancellation Policy)|$)/i);
+  let req = sr ? sr[1].replace(/\s+/g, ' ').replace(/\s*,\s*/g, '、').trim() : '';
+  if (/^(?:なし|無し|-|—|N\/?A|None)?$/i.test(req)) req = '';
+  const lang = firstGroup_(body, /お客様の希望言語\s*[:：]?\s*([^\n]+)/) || firstGroup_(body, /Guest's preferred language\s*[:：]?\s*([^\n]+)/i);
+  out.request = [req, lang && !/日本語|Japanese/i.test(lang) ? '希望言語：' + lang.trim() : ''].filter(Boolean).join(' / ').slice(0, 100);
+  out.url = 'https://ebooking.ctrip.com/ebkorderv2/orderlist.html?orderId=' + code;
+  return out;
+}
+
 // ===== iCal =====
 
 function parseIcal_(text) {
@@ -1210,7 +1347,7 @@ function calendarPlan_(r, ssUrl) {
     str_(r.v['予約URL']) ? '予約画面：' + str_(r.v['予約URL']) : '',
     '予約台帳：' + ssUrl,
   ].filter(function (x, i) { return x !== '' || i === 8; }).join('\n');
-  const color = tags.length ? 'RED' : tentative ? 'GRAY' : ({ 'Airbnb': 'ORANGE', 'Agoda': 'MAUVE', 'Expedia': 'CYAN', '楽天': 'BLUE', '直販': 'YELLOW' }[channel] || 'GRAY');
+  const color = tags.length ? 'RED' : tentative ? 'GRAY' : ({ 'Airbnb': 'ORANGE', 'Agoda': 'MAUVE', 'Expedia': 'CYAN', 'Trip.com': 'GREEN', '楽天': 'BLUE', '直販': 'YELLOW' }[channel] || 'GRAY');
   return { title: title, start: s, end: e, desc: desc, color: color, sig: hash_([title, s, e, desc, color].join('|')) };
 }
 
@@ -1549,8 +1686,10 @@ function applyTyped_(ctx, p, refIso, notes) {
     if (addTag_(r, tag)) notes.push(rowLabel_(r) + '：' + ch + 'のメールで' + p.warns.join('、'));
   }
   if (created && p.kind === 'confirm' && CONFIG.NOTIFY_NEW_BOOKING) {
-    // Expediaは予約ごとに「確認番号」をPartner Centralに入れるよう求めてくる
-    notes.push('新しい予約（' + ch + '）：' + rowLabel_(r) + (ch === 'Expedia' ? '\n  Partner Centralで確認番号（台帳の予約番号でいい）を入れて' : ''));
+    // Expediaは予約ごとに「確認番号」をPartner Centralに入れるよう求めてくる。Trip.comは期限までに「承認」を押す
+    const extra = ch === 'Expedia' ? '\n  Partner Centralで確認番号（台帳の予約番号でいい）を入れて'
+      : ch === 'Trip.com' ? '\n  eBookingかメールの「承認」で予約を確定して' + (p.confirmBy ? '（期限 ' + p.confirmBy + '）' : '') : '';
+    notes.push('新しい予約（' + ch + '）：' + rowLabel_(r) + extra);
   }
   return result;
 }
@@ -1714,7 +1853,7 @@ function applyRules_(ctx, todayIso, notes) {
 
 // ===== シートの読み書き =====
 
-function makeCtx_(res, airbnb, rooms, agoda, expedia) {
+function makeCtx_(res, airbnb, rooms, agoda, expedia, trip) {
   const byCode = {};
   res.rows.forEach(function (r) { const c = str_(r.v['予約番号']); if (c) byCode[c] = r; });
   const listings = {};
@@ -1724,15 +1863,15 @@ function makeCtx_(res, airbnb, rooms, agoda, expedia) {
     const n = str_(r.v['部屋']);
     if (n) roomInfo[n] = { cap: num_(r.v['定員']), state: str_(r.v['状態']) };
   });
-  // 部屋タイプで部屋を決める媒体（Agoda・Expedia）の「部屋タイプ → タブの行」
-  const typeTables = { Agoda: agoda || null, Expedia: expedia || null };
+  // 部屋タイプで部屋を決める媒体（Agoda・Expedia・Trip.com）の「部屋タイプ → タブの行」
+  const typeTables = { Agoda: agoda || null, Expedia: expedia || null, 'Trip.com': trip || null };
   const types = {};
   Object.keys(TYPED).forEach(function (ch) {
     types[ch] = {};
     if (typeTables[ch]) typeTables[ch].rows.forEach(function (r) { const t = str_(r.v[TYPED[ch].col]); if (t) types[ch][t] = r; });
   });
   return {
-    res: res, airbnb: airbnb, rooms: rooms, agoda: typeTables.Agoda, expedia: typeTables.Expedia,
+    res: res, airbnb: airbnb, rooms: rooms, agoda: typeTables.Agoda, expedia: typeTables.Expedia, trip: typeTables['Trip.com'],
     byCode: byCode, listings: listings, typeTables: typeTables, types: types, agodaTypes: types.Agoda, roomInfo: roomInfo,
   };
 }

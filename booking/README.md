@@ -20,7 +20,7 @@
 
 | 仕事 | 担当 |
 | --- | --- |
-| Airbnb・Agoda・Expediaのメール取り込み、AirbnbのiCal照合、重複・定員超えの検知、入湯税、Googleカレンダー反映、通知メール | 既存GAS「Booking-System」（5分ごと） |
+| Airbnb・Agoda・Expedia・Trip.comのメール取り込み、AirbnbのiCal照合、重複・定員超えの検知、入湯税、Googleカレンダー反映、通知メール | 既存GAS「Booking-System」（5分ごと） |
 | カレンダー表示、直販の入力、保存直前の空室チェック、操作ログ | このアプリ |
 
 台帳のルール（既存GASが見出し名で列を読み、行番号で差分を書くため）
