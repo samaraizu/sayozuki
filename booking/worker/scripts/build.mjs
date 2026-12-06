@@ -179,6 +179,7 @@ const css = `<style>
   .bar.airbnb { --ch: var(--airbnb); }
   .bar.agoda { --ch: var(--agoda); }
   .bar.expedia { --ch: var(--expedia); }
+  .bar.trip { --ch: var(--trip); }
   .bar.rakuten { --ch: var(--rakuten-line); }
   .bar.direct { --ch: var(--direct); }
   .bar.need-input { outline: 0; background: #3A1F25; }
