@@ -186,26 +186,27 @@ html:lang(th) body * {
     linear-gradient(135deg, #1f7f99 0%, #17667f 52%, #0f4c66 100%);
 }
 .onsen-ripple {
-  transform-box: fill-box;
-  transform-origin: center;
   opacity: 0;
-  animation: onsen-ripple 7s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+  animation: onsen-ripple 6.5s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
 }
 @keyframes onsen-ripple {
   0% {
-    transform: scale(0.05);
-    opacity: 0.55;
+    transform: scale(0.04);
+    opacity: 0.9;
+  }
+  65% {
+    opacity: 0.5;
   }
   100% {
-    transform: scale(2.4);
+    transform: scale(1);
     opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .onsen-ripple {
     animation: none;
-    opacity: 0.2;
-    transform: scale(calc(0.5 + var(--r, 0) * 0.45));
+    opacity: 0.3;
+    transform: scale(calc(0.4 + var(--r, 0) * 0.2));
   }
 }
 .shadow-soft {
