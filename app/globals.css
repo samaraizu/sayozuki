@@ -177,6 +177,14 @@ html:lang(th) body * {
     animation: none;
   }
 }
+/* 温泉のブロック。湯のような水色のグラデーションに、湯気のような白いぼかしを重ねる */
+.bg-onsen {
+  background-color: #247f9a;
+  background-image:
+    radial-gradient(ellipse 60% 55% at 12% 0%, rgba(255, 255, 255, 0.26), transparent),
+    radial-gradient(ellipse 50% 50% at 95% 100%, rgba(190, 240, 246, 0.2), transparent),
+    linear-gradient(135deg, #36a0b6 0%, #247f9a 55%, #195f7c 100%);
+}
 .shadow-soft {
   box-shadow: 0 4px 16px rgba(51, 48, 42, 0.05);
 }
