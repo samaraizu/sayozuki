@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageRings } from "@/components/PageRings";
+import { OnsenRipples } from "@/components/OnsenRipples";
 import { OtaIcon } from "@/components/OtaIcon";
 import { Photo } from "@/components/Photo";
 import { Reservation } from "@/components/Reservation";
@@ -135,26 +136,27 @@ export function InnPage({ lang }: { lang: Locale }) {
 
         {/* 温泉 */}
         {/* 温泉は苔色の帯。ページの中で一か所だけ色の面にする */}
-        <section id="onsen" className="relative grid scroll-mt-6 items-center gap-8 rounded-[32px] bg-sea p-5 text-cream md:grid-cols-2 md:gap-10 md:p-12">
+        <section id="onsen" className="relative isolate grid scroll-mt-6 items-center gap-8 rounded-[32px] bg-onsen p-5 text-white md:grid-cols-2 md:gap-10 md:p-12">
+          <OnsenRipples />
           <div className="order-2 flex flex-col gap-5 md:order-1">
             <div className="flex flex-col gap-2">
-              <p className="text-[12px] font-bold tracking-[0.24em] text-[#D6C7A8]">ONSEN</p>
+              <p className="text-[12px] font-bold tracking-[0.24em] text-[#dff7fa]">ONSEN</p>
               <h2 className="font-mincho text-[26px] font-bold leading-snug md:text-[32px]">{t.onsen.title}</h2>
             </div>
-            {/* 苔色の地では切り抜きのフチが目立つので、生成りの丸に入れる */}
+            {/* 水色の地では切り抜きのフチが目立つので、生成りの丸に入れる */}
             <div className="absolute -top-10 right-4 z-10 flex size-28 items-center justify-center rounded-full bg-cream shadow-soft md:-top-12 md:left-[calc(50%-5.5rem)] md:right-auto md:size-36">
               <Mascot pose="onsen" className="h-auto w-[88px] md:w-[116px]" />
             </div>
-            <p className="text-[15px] leading-8 text-[#DCD6C8]">{t.onsen.body}</p>
-            <div className="rounded-2xl bg-cream/10 px-4 py-3.5">
-              <p className="text-[12px] font-bold text-[#D6C7A8]">{t.onsen.qualityLabel}</p>
+            <p className="text-[15px] leading-8 text-[#effafb]">{t.onsen.body}</p>
+            <div className="rounded-2xl bg-white/12 px-4 py-3.5">
+              <p className="text-[12px] font-bold text-[#dff7fa]">{t.onsen.qualityLabel}</p>
               <p className="mt-0.5 font-bold">{t.onsen.quality}</p>
             </div>
             <div>
-              <p className="text-[12px] font-bold text-[#D6C7A8]">{t.onsen.benefitsLabel}</p>
+              <p className="text-[12px] font-bold text-[#dff7fa]">{t.onsen.benefitsLabel}</p>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {t.onsen.benefits.map((b) => (
-                  <li key={b} className="flex h-8 items-center rounded-full bg-cream/15 px-3 text-[13px]">
+                  <li key={b} className="flex h-8 items-center rounded-full bg-white/18 px-3 text-[13px]">
                     {b}
                   </li>
                 ))}
