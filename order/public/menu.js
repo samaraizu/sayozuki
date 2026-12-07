@@ -1,6 +1,6 @@
 // /menu（一覧）と /menu/<slug>（1品の紹介）。客室QRなしで開ける公開ページ。Airbnb のゲストに食事を聞くメッセージにも載せる
 import { DISHES, DISH_CATS, dishBySlug, dishFor, pickD } from './dishes.js';
-import { slidesOf, galleryHtml, dishBodyHtml, bindGallery } from './dish-view.js';
+import { slidesOf, galleryHtml, dishBodyHtml, bindGallery, underageHtml } from './dish-view.js';
 import { esc, yen, initialLang, setLang, pageHeader, loadPublicMenu, dishName } from './page-common.js';
 
 const L = {
@@ -53,7 +53,7 @@ function viewDish(d, item) {
   document.title = `${name} | 小夜月 Sayozuki`;
   const cta = d.prep ? `<div class="pg-cta"><p>${esc(l('ctaPrep'))}</p></div>` : `<div class="pg-cta"><p>${esc(l('ctaRoom'))}</p></div>`;
   return `<main class="pg-main">${galleryHtml(slides, Math.min(S.idx, slides.length - 1), S.lang)}
-    ${dishBodyHtml(d, S.lang, { name, price: item ? item.price : null })}
+    ${dishBodyHtml(d, S.lang, { name, price: item ? item.price : null, extra: item && item.alcohol ? underageHtml(S.lang) : '' })}
     ${cta}
     <div class="pg-sec" style="margin-top:14px"><a class="btn-ghost" href="/menu?lang=${S.lang}">${esc(l('all'))}</a></div>
     <p class="pg-foot">${esc(l('foot'))}</p></main>`;

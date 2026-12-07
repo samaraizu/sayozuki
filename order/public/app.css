@@ -291,3 +291,14 @@ button:active, a.row-card:active { transform: scale(0.93); transition-duration: 
 /* ヘッダーのロゴ。HPと同じ横組み（マスコット＋「湯の宿 小夜月」）を、青緑の地に合わせて文字を白くした版 */
 .brand-logo { display: block; height: 40px; width: auto; }
 .header .room { color: rgba(255,255,255,0.92); padding-left: 10px; border-left: 1px solid rgba(255,255,255,0.4); line-height: 1.3; }
+
+/* お酒：「20歳未満の者の飲酒は法律で禁止されています」と、注文前の年齢確認 */
+.legal { display: block; font-size: 11px; line-height: 1.5; color: #9A3B2B; font-weight: 500; }
+.legal .tr { display: block; font-weight: 400; color: var(--muted); }
+.cat-legal, .sheet-legal, .dv-legal { margin: 0; }
+.cat-legal { padding: 8px 12px; border-radius: 10px; background: #FBEDEA; }
+.sheet-legal { padding: 10px 12px; border-radius: 10px; background: #FBEDEA; }
+.dv-legal { margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: #FBEDEA; }
+.overlay.age { justify-content: center; align-items: center; padding: 24px; z-index: 35; }
+.age-box { width: 100%; max-width: 360px; background: var(--sheet); border-radius: 20px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; text-align: left; animation: up 0.22s var(--spring); }
+.age-box .legal { padding: 10px 12px; border-radius: 10px; background: #FBEDEA; }

@@ -1,7 +1,7 @@
 import type { Env } from '../env';
 import { ITEMS } from '../config/i18n-menu';
 import { categoryList, loadMenuMeta } from './menu';
-import { isDraft, loadDetails, loadDrafts } from './detail';
+import { isAlcohol, isDraft, loadAlcohol, loadDetails, loadDrafts } from './detail';
 import type { Menu, MenuItem } from './types';
 
 /** Square未接続でも画面と流れを確認できるモックのカタログ（価格は動作確認用のダミーで、実際の料金ではない） */
@@ -64,6 +64,7 @@ export async function mockMenu(env: Env): Promise<Menu> {
   const meta = await loadMenuMeta(env);
   const details = await loadDetails(env);
   const drafts = await loadDrafts(env);
+  const alcohol = await loadAlcohol(env);
   const items: MenuItem[] = (await mockItems(env))
     .filter((x) => !x.archived)
     .map((x) => {
@@ -84,7 +85,8 @@ export async function mockMenu(env: Env): Promise<Menu> {
         images: x.images.map((i) => i.url),
         imageIds: x.images.map((i) => i.id),
         detail: details.get(x.itemId) ?? null,
-        draft: isDraft(drafts, x.itemId, x.name)
+        draft: isDraft(drafts, x.itemId, x.name),
+        alcohol: isAlcohol(alcohol, x.itemId, x.name, x.category)
       };
     });
   return { fetchedAt: Date.now(), items, categories: categoryList() };

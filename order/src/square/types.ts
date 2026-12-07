@@ -22,6 +22,8 @@ export interface MenuItem {
   detail: MenuDetail | null;
   /** 下書き（お客様の画面に出さず、注文も受けない） */
   draft: boolean;
+  /** お酒（注文のときに20歳以上の確認が要る） */
+  alcohol: boolean;
 }
 
 export interface Menu {

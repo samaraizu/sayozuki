@@ -113,7 +113,7 @@ export async function handleGuest(req: Request, env: Env, url: URL, ctx: Executi
     // 一時停止中・下書きの品も返す（詳細ページを URL で開いて下見できるように）。一覧には出さない（paused・draft）
     const items = m.items.map((i) => ({
       name: i.name, names: i.names, desc: i.desc, descs: i.descs, price: i.price, category: i.category, images: i.images,
-      soldOut: i.soldOut, paused: i.paused, draft: i.draft, detail: i.detail
+      soldOut: i.soldOut, paused: i.paused, draft: i.draft, alcohol: i.alcohol, detail: i.detail
     }));
     const categories = m.categories.map((c) => ({ name: c.name, names: c.names, order: c.order, preorder: Boolean(c.preorder) }));
     return json({ items, categories }, 200, { 'cache-control': 'public, max-age=60' });
@@ -126,8 +126,13 @@ export async function handleGuest(req: Request, env: Env, url: URL, ctx: Executi
 
   if (path === '/api/orders' && method === 'POST') {
     const room = await roomFromHeader(req, env);
-    const body = await readJson<{ lines: { id: string; qty: number }[]; delivery: 'door' | 'hand' }>(req);
-    const r = await desk(env).placeOrder({ roomId: room.id, lines: Array.isArray(body.lines) ? body.lines.slice(0, 30) : [], delivery: body.delivery });
+    const body = await readJson<{ lines: { id: string; qty: number }[]; delivery: 'door' | 'hand'; ageConfirmed?: boolean }>(req);
+    const r = await desk(env).placeOrder({
+      roomId: room.id,
+      lines: Array.isArray(body.lines) ? body.lines.slice(0, 30) : [],
+      delivery: body.delivery,
+      ageConfirmed: body.ageConfirmed === true
+    });
     if (!r.ok) return json({ error: r.code, detail: r.detail }, r.status);
     ctx.waitUntil(notifyStaff(env, `🛎 ${r.room} 注文 ${r.lines.map((l) => `${l.name}×${l.qty}`).join('、')}（${body.delivery === 'hand' ? '手渡し' : '扉前'}）`));
     return json({ id: r.id, total: r.total });

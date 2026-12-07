@@ -20,6 +20,7 @@ const S = {
   delivery: 'door',
   sheet: false,
   langOpen: false,
+  ageAsk: false, // お酒の入った注文で「20歳以上ですか？」を出している
   viewer: null, // { id, idx, pushed, fresh } 商品の紹介モーダル
   done: false,
   sending: false,
@@ -162,6 +163,10 @@ const catName = (c) => pick(c.names, S.lang, c.name);
 const byId = (id) => S.menu && S.menu.items.find((i) => i.id === id);
 const catOf = (i) => S.menu && S.menu.categories.find((c) => c.name === i.category);
 const dishOf = (i) => dishFor(i, catOf(i));
+const cartHasAlcohol = () => Object.keys(S.cart).some((id) => byId(id)?.alcohol);
+// 「20歳未満の者の飲酒は法律で禁止されています」。日本語の画面以外でも日本語の原文を添える
+const underageNote = () =>
+  `<span class="legal">${esc(t('underage', {}, 'ja'))}${S.lang !== 'ja' ? `<span class="tr">${esc(t('underage'))}</span>` : ''}</span>`;
 // 夕食・朝食（preorder）は仕込みが要るので、注文画面では紹介だけ出して注文は受けない
 const orderable = (i) => S.menu && S.menu.open && !i.soldOut && !(catOf(i) || {}).closed && !(catOf(i) || {}).preorder;
 const maxQty = (i) => (i.left == null ? 20 : i.left);
@@ -463,6 +468,7 @@ function itemCard(i) {
     <button class="thumb" data-act="photos" data-id="${esc(i.id)}" aria-label="${esc(t('photos', { n: name }))}">${thumb}</button>
     <button class="info-btn" data-act="photos" data-id="${esc(i.id)}" aria-label="${esc(t('details', { n: name }))}"><span class="name-row"><span class="name">${esc(name)}</span>${left}</span>
       ${itemDesc(i) ? `<span class="desc">${esc(itemDesc(i))}</span>` : ''}
+      ${i.alcohol ? underageNote() : ''}
       <span class="price">${yen(i.price)}${dishOf(i) ? ` <span class="more">${esc(t('more'))}</span>` : ''}</span></button>
     ${action}
   </div>`;
@@ -479,7 +485,8 @@ function viewMenu() {
     .map((c) => {
       const items = S.menu.items.filter((i) => i.category === c.name);
       if (!items.length) return '';
-      const title = S.cat === 'all' ? `<h3 class="cat-title">${esc(catName(c))}${c.preorder ? `<small>${esc(t('preorderSub'))}</small>` : c.cutoff && !c.closed ? `<small>〜${esc(c.cutoff)}</small>` : ''}</h3>` : '';
+      const alc = items.some((i) => i.alcohol) ? `<p class="cat-legal">${underageNote()}</p>` : '';
+      const title = (S.cat === 'all' ? `<h3 class="cat-title">${esc(catName(c))}${c.preorder ? `<small>${esc(t('preorderSub'))}</small>` : c.cutoff && !c.closed ? `<small>〜${esc(c.cutoff)}</small>` : ''}</h3>` : '') + alc;
       return title + items.map(itemCard).join('');
     })
     .join('');
@@ -629,6 +636,7 @@ function overlays() {
           <span class="lead" style="margin:0">${esc(t('deliveryLabel'))}</span>
           <div class="seg"><button data-act="delivery" data-id="door" aria-pressed="${S.delivery === 'door'}">${esc(t('door'))}</button><button data-act="delivery" data-id="hand" aria-pressed="${S.delivery === 'hand'}">${esc(t('hand'))}</button></div>
         </div>
+        ${cartHasAlcohol() ? `<p class="sheet-legal">${underageNote()}</p>` : ''}
         <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lead" style="margin:0">${esc(t('roomCharge'))}</span><span style="font-family:var(--mincho);font-size:24px;font-weight:700">${yen(cartTotal())}</span></div>
         <button class="btn-primary" data-act="order" ${S.sending ? 'disabled' : ''}>${esc(t(S.sending ? 'sending' : 'placeOrder'))}</button>
       </div></div>`;
@@ -641,6 +649,15 @@ function overlays() {
       </div></div>`;
   }
   if (S.viewer) h += viewerHtml();
+  if (S.ageAsk) {
+    h += `<div class="overlay age"><div class="age-box" role="alertdialog" aria-modal="true" aria-labelledby="age-t" aria-describedby="age-d">
+        <h2 class="h2" id="age-t" style="margin:0">${esc(t('ageTitle'))}</h2>
+        <p class="lead" id="age-d" style="margin:0">${esc(t('ageLead'))}</p>
+        ${underageNote()}
+        <button class="btn-primary" data-act="age-yes" ${S.sending ? 'disabled' : ''}>${esc(t(S.sending ? 'sending' : 'ageYes'))}</button>
+        <button class="btn-ghost" data-act="age-no">${esc(t('ageNo'))}</button>
+      </div></div>`;
+  }
   if (S.done) {
     h += `<div class="done"><span style="color:var(--accent)"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><path d="M47 10a28 28 0 1 0 16 46A30 30 0 0 1 47 10z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
       <div class="t">${esc(t('doneTitle'))}</div><p>${esc(t(S.delivery === 'door' ? 'doneDoor' : 'doneHand'))}<br>${esc(t('doneNotify'))}</p>
@@ -669,7 +686,7 @@ function viewerHtml() {
     <button class="backdrop" data-act="viewer-close" aria-label="${esc(t('close'))}"></button>
     <div class="dm-card"${S.viewer.fresh ? '' : ' style="animation:none"'}>
       <button class="dm-close" data-act="viewer-close" aria-label="${esc(t('close'))}">${I.close}</button>
-      <div class="dm-scroll">${galleryHtml(slides, idx, S.lang)}${dishBodyHtml(dish, S.lang, { name: (dish && dish.name && dish.name[S.lang]) || itemName(i), desc: itemDesc(i), price: i.price, share: true })}</div>
+      <div class="dm-scroll">${galleryHtml(slides, idx, S.lang)}${dishBodyHtml(dish, S.lang, { name: (dish && dish.name && dish.name[S.lang]) || itemName(i), desc: itemDesc(i), price: i.price, share: true, extra: i.alcohol ? `<p class="dv-legal">${underageNote()}</p>` : '' })}</div>
       <div class="dm-bar">${bar}</div>
     </div>
   </div>`;
@@ -708,14 +725,20 @@ function openFromHash() {
 }
 
 // ---------- 操作 ----------
-const ERR = { sold_out: 'errSoldOut', category_closed: 'errCatClosed', ordering_closed: 'orderingClosed', preorder_only: 'errPreorder' };
+const ERR = { sold_out: 'errSoldOut', category_closed: 'errCatClosed', ordering_closed: 'orderingClosed', preorder_only: 'errPreorder', age_unconfirmed: 'errAge' };
 
-async function placeOrder() {
+// お酒が入っていれば、注文のたびに「20歳以上ですか？」を出す。「はい」を押したときだけ ageConfirmed を付けて送る
+async function placeOrder(ageConfirmed = false) {
   if (S.sending) return;
+  if (cartHasAlcohol() && !ageConfirmed) {
+    S.ageAsk = true;
+    return render();
+  }
   S.sending = true;
   render();
   try {
-    await api('/api/orders', { method: 'POST', body: { lines: Object.entries(S.cart).map(([id, qty]) => ({ id, qty })), delivery: S.delivery } });
+    await api('/api/orders', { method: 'POST', body: { lines: Object.entries(S.cart).map(([id, qty]) => ({ id, qty })), delivery: S.delivery, ageConfirmed } });
+    S.ageAsk = false;
     S.cart = {};
     S.sheet = false;
     S.done = true;
@@ -725,6 +748,7 @@ async function placeOrder() {
   } catch (e) {
     const key = ERR[e.code];
     toast(key ? t(key, { n: e.detail || '' }) : t('errNetwork'));
+    S.ageAsk = e.code === 'age_unconfirmed';
     if (e.code === 'sold_out' || e.code === 'category_closed' || e.code === 'preorder_only') await refreshMenu();
   } finally {
     S.sending = false;
@@ -766,6 +790,8 @@ app.addEventListener('click', async (ev) => {
     case 'sheet-close': S.sheet = false; return render();
     case 'delivery': S.delivery = id; return render();
     case 'order': return placeOrder();
+    case 'age-yes': return placeOrder(true);
+    case 'age-no': S.ageAsk = false; toast(t('ageNoToast')); return render();
     case 'done-close': S.done = false; S.tab = 'menu'; return render();
     case 'lang-open': S.langOpen = true; return render();
     case 'welcome-close':
@@ -829,7 +855,8 @@ if (window.visualViewport) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  if (S.viewer) return closeViewer();
+  if (S.ageAsk) S.ageAsk = false;
+  else if (S.viewer) return closeViewer();
   else if (S.langOpen) S.langOpen = false;
   else if (S.sheet) S.sheet = false;
   else return;
