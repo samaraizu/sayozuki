@@ -12,7 +12,8 @@ const L = {
   shot: { ja: '撮影予定', en: 'Photo to come', zht: '照片準備中', zhs: '照片准备中', ko: '촬영 예정' },
   share: { ja: 'このページのリンクをコピー', en: 'Copy link to this page', zht: '複製此頁連結', zhs: '复制此页链接', ko: '이 페이지 링크 복사' },
   prevPhoto: { ja: '前の写真', en: 'Previous photo', zht: '上一張', zhs: '上一张', ko: '이전 사진' },
-  nextPhoto: { ja: '次の写真', en: 'Next photo', zht: '下一張', zhs: '下一张', ko: '다음 사진' }
+  nextPhoto: { ja: '次の写真', en: 'Next photo', zht: '下一張', zhs: '下一张', ko: '다음 사진' },
+  underage: { ja: '20歳未満の者の飲酒は法律で禁止されています', en: 'Drinking alcohol under the age of 20 is prohibited by law in Japan.', zht: '依日本法律規定，未滿20歲者禁止飲酒。', zhs: '根据日本法律，未满20岁者禁止饮酒。', ko: '일본 법률상 20세 미만의 음주는 금지되어 있습니다.' }
 };
 export const dl = (k, lang) => pickD(L[k], lang);
 
@@ -87,6 +88,13 @@ export function dishBodyHtml(dish, lang, opts = {}) {
     ${opts.share ? `<button class="dv-share" data-act="dv-share" data-slug="${esc(dish.slug)}">${esc(dl('share', lang))}</button>` : ''}
     ${opts.extra || ''}
   </div>`;
+}
+
+/** お酒の品に出す「20歳未満の者の飲酒は法律で禁止されています」。日本語の画面以外でも日本語の原文を添える */
+export function underageHtml(lang) {
+  const ja = L.underage.ja;
+  const tr = lang !== 'ja' ? pickD(L.underage, lang) : '';
+  return `<p class="dv-legal"><span class="legal">${esc(ja)}${tr ? `<span class="tr">${esc(tr)}</span>` : ''}</span></p>`;
 }
 
 /** 写真のスワイプ。指に追従させて、離した位置で前後に送る。onChange(新しい番号) */

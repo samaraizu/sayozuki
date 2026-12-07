@@ -44,6 +44,14 @@ const T = {
   preorderSub: { ja: 'ご予約時のお申し込みのみ', en: 'Booked with your stay', zht: '僅限訂房時預約', zhs: '仅限订房时预订', ko: '예약 시에만 신청' },
   preorderNote: { ja: 'ご予約のときにお申し込みいただくお食事です。当日のご注文は承れません', en: 'Booked together with your stay. We cannot take orders on the day.', zht: '需於訂房時一併預約，恕不接受當天點餐', zhs: '需在订房时一并预订，恕不接受当天点餐', ko: '숙박 예약 시 함께 신청하는 식사입니다. 당일 주문은 받지 않습니다' },
   errPreorder: { ja: '{n}は事前予約制のため、当日のご注文は承れません', en: '{n} must be booked in advance', zht: '{n}需事先預約，恕不接受當天點餐', zhs: '{n}需提前预订，恕不接受当天点餐', ko: '{n}은(는) 사전 예약제라 당일 주문을 받지 않습니다' },
+  // お酒（20歳以上の確認）。underage は未成年者飲酒禁止法にもとづく表示なので、日本語は文言を変えない
+  underage: { ja: '20歳未満の者の飲酒は法律で禁止されています', en: 'Drinking alcohol under the age of 20 is prohibited by law in Japan.', zht: '依日本法律規定，未滿20歲者禁止飲酒。', zhs: '根据日本法律，未满20岁者禁止饮酒。', ko: '일본 법률상 20세 미만의 음주는 금지되어 있습니다.' },
+  ageTitle: { ja: '20歳以上ですか？', en: 'Are you 20 or older?', zht: '您是否已滿20歲？', zhs: '您是否已满20岁？', ko: '20세 이상이십니까?' },
+  ageLead: { ja: 'ご注文にお酒が含まれています。お酒は20歳以上の方にのみご提供します。', en: 'Your order includes alcohol. We serve alcohol only to guests aged 20 or older.', zht: '您的點餐包含酒類。酒類僅供應給年滿20歲的客人。', zhs: '您的点餐包含酒类。酒类仅供应给年满20岁的客人。', ko: '주문에 주류가 포함되어 있습니다. 주류는 20세 이상 고객에게만 제공합니다.' },
+  ageYes: { ja: 'はい、20歳以上です', en: 'Yes, I am 20 or older', zht: '是，我已滿20歲', zhs: '是，我已满20岁', ko: '네, 20세 이상입니다' },
+  ageNo: { ja: 'いいえ', en: 'No', zht: '否', zhs: '否', ko: '아니요' },
+  ageNoToast: { ja: '20歳未満の方はお酒をご注文いただけません。カートからお酒を外してください', en: 'Guests under 20 cannot order alcohol. Please remove it from your cart.', zht: '未滿20歲者無法點購酒類，請從購物車中移除。', zhs: '未满20岁者无法点购酒类，请从购物车中移除。', ko: '20세 미만은 주류를 주문할 수 없습니다. 장바구니에서 주류를 빼 주세요.' },
+  errAge: { ja: 'お酒のご注文には、20歳以上の確認が必要です', en: 'Please confirm you are 20 or older to order alcohol.', zht: '點購酒類需確認已滿20歲。', zhs: '点购酒类需确认已满20岁。', ko: '주류 주문에는 20세 이상 확인이 필요합니다.' },
   photoSoon: { ja: '写真準備中', en: 'Photo coming soon', zht: '照片準備中', zhs: '照片准备中', ko: '사진 준비 중' },
   addToOrder: { ja: '注文に追加・{p}', en: 'Add to order · {p}', zht: '加入點餐・{p}', zhs: '加入点餐・{p}', ko: '주문에 추가・{p}' },
   addMore: { ja: 'もう1つ追加（{q}点）', en: 'Add one more ({q})', zht: '再加一份（{q}份）', zhs: '再加一份（{q}份）', ko: '하나 더 추가({q}개)' },
@@ -131,9 +139,10 @@ const T = {
 };
 
 export function makeT(lang) {
-  return (key, vars = {}) => {
+  // as … この言語で出す（法律の表示を日本語の原文でも添えるとき）
+  return (key, vars = {}, as = lang) => {
     const e = T[key];
-    let s = (e && (e[lang] || e.ja)) || key;
+    let s = (e && (e[as] || e.ja)) || key;
     for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
     return s;
   };

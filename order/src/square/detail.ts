@@ -128,3 +128,31 @@ export async function setDraft(env: Env, itemId: string, draft: boolean) {
     .bind(DRAFT + itemId, draft ? '1' : '0')
     .run();
 }
+
+// ---------- お酒（20歳以上の確認） ----------
+// お酒の商品は、注文のときに「20歳以上ですか？」に「はい」と答えないと注文できない（サーバーでも ageConfirmed を確かめる）。
+// 画面には「20歳未満の者の飲酒は法律で禁止されています」を出す。
+// スタッフ画面の商品の編集で「お酒」にチェック。D1 の settings に `menu_alcohol:<商品id>` = '1'/'0'。
+// 行がない商品は、カテゴリ「お酒」か、名前にお酒の言葉が入っていればお酒として扱う（甘酒・ノンアルコールは除く）
+const ALCOHOL = 'menu_alcohol:';
+const ALCOHOL_WORDS = /酒|ビール|ワイン|焼酎|ウイスキー|ウィスキー|ハイボール|サワー|チューハイ|シードル|スパークリング|sake|beer|wine/i;
+const NOT_ALCOHOL = /甘酒|ノンアル|non-?alcoholic/i;
+
+export async function loadAlcohol(env: Env): Promise<Map<string, boolean>> {
+  try {
+    const r = await env.DB.prepare('SELECT key, value FROM settings WHERE key LIKE ?').bind(ALCOHOL + '%').all<{ key: string; value: string }>();
+    return new Map((r.results ?? []).map((x) => [x.key.slice(ALCOHOL.length), x.value === '1']));
+  } catch (e) {
+    console.error('menu_alcohol', e);
+    return new Map();
+  }
+}
+
+export const isAlcohol = (flags: Map<string, boolean>, itemId: string, name: string, category: string) =>
+  flags.has(itemId) ? flags.get(itemId)! : category === 'お酒' || (ALCOHOL_WORDS.test(name) && !NOT_ALCOHOL.test(name));
+
+export async function setAlcohol(env: Env, itemId: string, alcohol: boolean) {
+  await env.DB.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    .bind(ALCOHOL + itemId, alcohol ? '1' : '0')
+    .run();
+}

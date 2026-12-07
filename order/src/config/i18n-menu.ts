@@ -22,10 +22,12 @@ export const CATEGORIES: Record<string, CategoryConf> = {
   夕食: { order: 1, preorder: true, names: { en: 'Dinner', zht: '晚餐', zhs: '晚餐', ko: '저녁' } },
   夜食: { order: 2, names: { en: 'Late night', zht: '宵夜', zhs: '夜宵', ko: '야식' } },
   飲み物: { order: 3, names: { en: 'Drinks', zht: '飲品', zhs: '饮品', ko: '음료' } },
-  お菓子: { order: 4, names: { en: 'Sweets', zht: '點心', zhs: '点心', ko: '과자' } },
-  朝食: { order: 5, preorder: true, names: { en: 'Breakfast', zht: '早餐', zhs: '早餐', ko: '아침 식사' } },
-  翌朝: { order: 6, names: { en: 'Morning', zht: '隔日早晨', zhs: '次日早晨', ko: '다음날 아침' } },
-  その他: { order: 7, names: { en: 'Others', zht: '其他', zhs: '其他', ko: '기타' } }
+  // ここに入れた商品はお酒として扱う（注文のときに20歳以上の確認を出す。src/square/detail.ts の isAlcohol）
+  お酒: { order: 4, names: { en: 'Alcohol', zht: '酒類', zhs: '酒类', ko: '주류' } },
+  お菓子: { order: 5, names: { en: 'Sweets', zht: '點心', zhs: '点心', ko: '과자' } },
+  朝食: { order: 6, preorder: true, names: { en: 'Breakfast', zht: '早餐', zhs: '早餐', ko: '아침 식사' } },
+  翌朝: { order: 7, names: { en: 'Morning', zht: '隔日早晨', zhs: '次日早晨', ko: '다음날 아침' } },
+  その他: { order: 8, names: { en: 'Others', zht: '其他', zhs: '其他', ko: '기타' } }
 };
 
 export const ITEMS: Record<string, { name: Tr; desc?: Tr }> = {

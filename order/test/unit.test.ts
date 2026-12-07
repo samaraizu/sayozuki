@@ -111,3 +111,22 @@ describe('Webhookなしの支払い確認（Orders API）', () => {
     expect(await orderPaid(env, 'o1')).toBe(false);
   });
 });
+
+describe('お酒の判定', async () => {
+  const { isAlcohol } = await import('../src/square/detail');
+  const none = new Map<string, boolean>();
+  it('カテゴリ「お酒」と、名前にお酒の言葉が入った商品はお酒', () => {
+    expect(isAlcohol(none, 'A', '出羽桜 300ml', 'お酒')).toBe(true);
+    expect(isAlcohol(none, 'A', '地酒 一合', '飲み物')).toBe(true);
+    expect(isAlcohol(none, 'A', '瓶ビール 中瓶', '飲み物')).toBe(true);
+  });
+  it('甘酒・ノンアルコール・ふつうの飲み物はお酒ではない', () => {
+    expect(isAlcohol(none, 'A', '甘酒', '飲み物')).toBe(false);
+    expect(isAlcohol(none, 'A', 'ノンアルコールビール', '飲み物')).toBe(false);
+    expect(isAlcohol(none, 'A', 'ラ・フランスジュース', '飲み物')).toBe(false);
+  });
+  it('スタッフ画面のチェックが優先', () => {
+    expect(isAlcohol(new Map([['A', false]]), 'A', '地酒 一合', '飲み物')).toBe(false);
+    expect(isAlcohol(new Map([['A', true]]), 'A', '天然水', '飲み物')).toBe(true);
+  });
+});

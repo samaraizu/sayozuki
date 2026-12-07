@@ -319,7 +319,8 @@ async function staffMenu(env: Env) {
       soldOut: i.soldOut,
       images: i.images.map((url, n) => ({ id: i.imageIds[n], url })),
       detail: i.detail,
-      draft: i.draft
+      draft: i.draft,
+      alcohol: i.alcohol
     })),
     held: await heldCounts(env),
     mock: isMock(env)

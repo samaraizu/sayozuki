@@ -14,6 +14,8 @@ export interface PlaceOrderInput {
   roomId: string;
   lines: { id: string; qty: number }[];
   delivery: 'door' | 'hand';
+  /** お客様が「20歳以上ですか？」に「はい」と答えたか（お酒が入った注文で必須） */
+  ageConfirmed?: boolean;
 }
 
 /**
@@ -72,6 +74,7 @@ export class OrderDesk extends DurableObject<Env> {
           detail: i.detail,
           paused: i.paused,
           draft: i.draft,
+          alcohol: i.alcohol,
           left,
           soldOut: i.soldOut || left === 0
         };
@@ -98,7 +101,7 @@ export class OrderDesk extends DurableObject<Env> {
     return out;
   }
 
-  private async placeOrderLocked({ roomId, lines, delivery }: PlaceOrderInput) {
+  private async placeOrderLocked({ roomId, lines, delivery, ageConfirmed }: PlaceOrderInput) {
     const room = await this.env.DB.prepare('SELECT id, name FROM rooms WHERE id = ?').bind(roomId).first<{ id: string; name: string }>();
     if (!room) throw new HttpError(404, 'room_not_found');
     if (!withinWindow(this.env.ORDER_OPEN, this.env.LAST_ORDER)) throw new HttpError(409, 'ordering_closed');
@@ -122,6 +125,8 @@ export class OrderDesk extends DurableObject<Env> {
     for (const [id, qty] of merged) {
       const item = menu.items.find((i) => i.id === id);
       if (!item || item.draft) throw new HttpError(409, 'item_unavailable');
+      // お酒は「20歳以上ですか？」に「はい」と答えた注文だけ受ける
+      if (item.alcohol && ageConfirmed !== true) throw new HttpError(409, 'age_unconfirmed', item.name);
       if (CATEGORIES[item.category]?.preorder) throw new HttpError(409, 'preorder_only', item.name);
       const cutoff = CATEGORIES[item.category]?.cutoff;
       if (cutoff && now >= hhmmToMin(cutoff)) throw new HttpError(409, 'category_closed', item.name);

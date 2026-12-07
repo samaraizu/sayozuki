@@ -6,7 +6,7 @@ import { translate } from '../lib/translate';
 import { HttpError } from '../lib/util';
 import { sq, sqUpload } from './client';
 import { mockItems, saveMockItems } from './mock';
-import { assertSlugFree, parseDetail, saveDetail, type MenuDetail } from './detail';
+import { assertSlugFree, parseDetail, saveDetail, setAlcohol, type MenuDetail } from './detail';
 
 /**
  * スタッフ画面からのメニュー編集。商品そのもの（名前・説明・価格・カテゴリ・写真・在庫）は Square のカタログに書き、
@@ -27,6 +27,8 @@ export interface SaveInput {
   descs: Tr;
   /** 詳細ページ。null なら作らない（作ってあれば消す） */
   detail: MenuDetail | null;
+  /** お酒（注文のときに20歳以上の確認を出す）。undefined なら変えない */
+  alcohol?: boolean;
 }
 
 const TR_LANGS = ['en', 'zht', 'zhs', 'ko'] as const;
@@ -55,7 +57,8 @@ export function parseInput(body: any): SaveInput {
   if (!Number.isInteger(price) || price < 0 || price > 1_000_000) throw new HttpError(400, 'bad_price');
   if (!CATEGORIES[category]) throw new HttpError(400, 'bad_category');
   if (stock !== null && (!Number.isInteger(stock) || stock < 0 || stock > 9999)) throw new HttpError(400, 'bad_stock');
-  return { name, desc, price, category, tracked, stock, paused: Boolean(body?.paused), names: cleanTr(body?.names), descs: cleanTr(body?.descs), detail: parseDetail(body?.detail) };
+  return { name, desc, price, category, tracked, stock, paused: Boolean(body?.paused), names: cleanTr(body?.names), descs: cleanTr(body?.descs), detail: parseDetail(body?.detail),
+    alcohol: typeof body?.alcohol === 'boolean' ? body.alcohol : undefined };
 }
 
 /** 空いている言語だけ日本語から自動で訳す（スタッフが直した訳はそのまま） */
@@ -91,6 +94,7 @@ async function saveMeta(env: Env, itemId: string, input: SaveInput) {
     .bind(itemId, JSON.stringify(names), JSON.stringify(descs), input.paused ? 1 : 0, nowIso())
     .run();
   await saveDetail(env, itemId, input.detail, names.en ?? '');
+  if (input.alcohol !== undefined) await setAlcohol(env, itemId, input.alcohol);
 }
 
 /** 精算前の注文に入っている商品か（価格を変えると、精算時のSquareの請求額が画面の明細とずれるため止める） */

@@ -333,6 +333,7 @@ function itemStatus(i) {
   const held = menuData.held[i.id] || 0;
   const tags = [];
   if (i.draft) tags.push('<span class="tag w">下書き</span>');
+  if (i.alcohol) tags.push('<span class="tag">お酒・20歳以上</span>');
   if (i.paused) tags.push('<span class="tag w">一時停止中</span>');
   else if (i.tracked) {
     const left = Math.max(0, (i.stock || 0) - held);
@@ -512,6 +513,8 @@ function showMenuEdit(itemId, seedSlug = null) {
       <label class="stockrow"${i?.tracked ? '' : ' hidden'}>いまの在庫数<input name="stock" type="number" inputmode="numeric" min="0" step="1" value="${i?.tracked ? i.stock ?? 0 : ''}">
         <span class="muted">${held ? `精算前の注文で ${held} 個押さえ中。お客様には「在庫数 − ${held}」が残りとして出ます。` : '0にすると売り切れになります。'}</span></label>
       <label class="chk"><input type="checkbox" name="paused"${i?.paused ? ' checked' : ''}> 一時停止（お客様の画面では「売り切れ」）</label>
+      <label class="chk"><input type="checkbox" name="alcohol"${i?.alcohol ? ' checked' : ''}> お酒（注文のときに「20歳以上ですか？」を出し、「20歳未満の者の飲酒は法律で禁止されています」を表示）</label>
+      <p class="muted" style="margin-top:-8px">カテゴリ「お酒」の商品と、名前に「酒」「ビール」などが入った商品は、最初からチェックが入ります（甘酒は除く）。</p>
       <h3>写真</h3>${photos}
       ${detailFields(i)}
       <h3>ほかの言語</h3>
@@ -548,6 +551,7 @@ function formBody(f) {
     tracked,
     stock: tracked && v('stock') !== '' ? Number(v('stock')) : null,
     paused: f.elements.paused.checked,
+    alcohol: f.elements.alcohol.checked,
     // 日本語を変えたのに訳を手で直していなければ、古い訳は捨てて訳し直す
     names: tr('names', v('name').trim() !== f.dataset.origName),
     descs: tr('descs', v('desc').trim() !== f.dataset.origDesc),
