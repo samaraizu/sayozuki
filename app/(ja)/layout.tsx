@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { dictionaries } from "@/lib/i18n";
 import { fontVariables } from "@/lib/fonts";
+import { gaId } from "@/lib/analytics";
 import { site } from "@/lib/site";
 import "../globals.css";
 
@@ -17,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja" className={`${fontVariables} antialiased`}>
       <body>{children}</body>
+      {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>
   );
 }

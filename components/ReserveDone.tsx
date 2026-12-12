@@ -1,4 +1,5 @@
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { GaEvent } from "@/components/GaEvent";
 import { PageRings } from "@/components/PageRings";
 import { Moon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { bookingApi, type CheckoutStatus } from "@/lib/booking-api";
@@ -64,6 +65,18 @@ export async function ReserveDone({ lang, no, keyParam }: { lang: Locale; no: st
                 </>
               )}
             </dl>
+          )}
+          {s.status === "paid" && s.no && (
+            <GaEvent
+              name="purchase"
+              once={s.no}
+              params={{
+                transaction_id: s.no,
+                value: s.amount ?? 0,
+                currency: "JPY",
+                items: [{ item_id: s.room ?? "room", item_name: s.room ?? "宿泊", item_category: "宿泊", quantity: 1, price: s.amount ?? 0 }],
+              }}
+            />
           )}
           {s.status === "pending" && (
             <>
