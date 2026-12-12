@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { dictionaries } from "@/lib/i18n";
 import { GtmNoscript, GtmScript } from "@/components/Gtm";
 import { fontVariables } from "@/lib/fonts";
+import { gaId } from "@/lib/analytics";
 import { site } from "@/lib/site";
 import "../globals.css";
 
@@ -22,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <GtmScript />
         {children}
       </body>
+      {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>
   );
 }

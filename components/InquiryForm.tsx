@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { submitInquiry, type InquiryState } from "@/app/actions";
+import { GaEvent } from "@/components/GaEvent";
 import { roomStatus, type Availability, type RoomStatus } from "@/lib/availability";
 import { fmt, type Dict, type Locale } from "@/lib/i18n";
 import { rooms } from "@/lib/site";
@@ -26,6 +27,7 @@ export function InquiryForm({
   if (state.status === "ok") {
     return (
       <div className="rounded-[22px] bg-mint px-6 py-12 text-center" role="status">
+        <GaEvent name="generate_lead" params={{ form: "inquiry", lang }} />
         <p className="font-mincho text-xl font-semibold text-pine">{t.thanks}</p>
         <p className="mt-4 text-sm leading-7">
           {state.message ?? t.ok}
