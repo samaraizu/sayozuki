@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { dictionaries } from "@/lib/i18n";
+import { GtmNoscript, GtmScript } from "@/components/Gtm";
 import { fontVariables } from "@/lib/fonts";
 import { site } from "@/lib/site";
 import "../globals.css";
@@ -16,7 +17,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja" className={`${fontVariables} antialiased`}>
-      <body>{children}</body>
+      <body>
+        <GtmNoscript />
+        <GtmScript />
+        {children}
+      </body>
     </html>
   );
 }

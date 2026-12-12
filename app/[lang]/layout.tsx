@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { dictionaries, foreignLocales, htmlLang, isLocale, languageAlternates, pathFor } from "@/lib/i18n";
+import { GtmNoscript, GtmScript } from "@/components/Gtm";
 import { fontVariables } from "@/lib/fonts";
 import { site } from "@/lib/site";
 import "../globals.css";
@@ -31,7 +32,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!isLocale(lang) || lang === "ja") notFound();
   return (
     <html lang={htmlLang[lang]} className={`${fontVariables} antialiased`}>
-      <body>{children}</body>
+      <body>
+        <GtmNoscript />
+        <GtmScript />
+        {children}
+      </body>
     </html>
   );
 }
