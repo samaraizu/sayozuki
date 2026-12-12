@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { dictionaries } from "@/lib/i18n";
+import { ClarityScript } from "@/components/Clarity";
 import { GtmNoscript, GtmScript } from "@/components/Gtm";
 import { fontVariables } from "@/lib/fonts";
 import { gaId } from "@/lib/analytics";
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <GtmNoscript />
         <GtmScript />
+        <ClarityScript />
         {children}
       </body>
       {gaId && <GoogleAnalytics gaId={gaId} />}
