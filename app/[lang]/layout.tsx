@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { notFound } from "next/navigation";
 import { dictionaries, foreignLocales, htmlLang, isLocale, languageAlternates, pathFor } from "@/lib/i18n";
+import { GtmNoscript, GtmScript } from "@/components/Gtm";
 import { fontVariables } from "@/lib/fonts";
 import { gaId } from "@/lib/analytics";
 import { site } from "@/lib/site";
@@ -33,7 +34,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!isLocale(lang) || lang === "ja") notFound();
   return (
     <html lang={htmlLang[lang]} className={`${fontVariables} antialiased`}>
-      <body>{children}</body>
+      <body>
+        <GtmNoscript />
+        <GtmScript />
+        {children}
+      </body>
       {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>
   );
