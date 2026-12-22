@@ -2,7 +2,17 @@ import Image from "next/image";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Mascot, Sparkle } from "@/components/Mascot";
 import { dictionaries, fmt, localePath, type Locale } from "@/lib/i18n";
+import { innExtras } from "@/lib/inn-extras";
 import { intlPhone, site, telHref } from "@/lib/site";
+
+/** 受話器のアイコン */
+export function PhoneIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />
+    </svg>
+  );
+}
 
 /** 三日月。客室オーダーのロゴと同じ形 */
 export function Moon({ className = "" }: { className?: string }) {
@@ -22,13 +32,17 @@ export function SiteHeader({ lang, onTop = false, sub = "" }: { lang: Locale; on
   const t = dictionaries[lang];
   const home = localePath(lang);
   const at = (hash: string) => (onTop ? hash : `${home}${hash}`);
-  const nav = [
+  const extras = innExtras[lang];
+  const phone = lang === "ja" ? site.tel : intlPhone(site.tel);
+  const nav: (readonly [string, string])[] = [
     [at("#about"), t.nav.about],
     [at("#onsen"), t.nav.onsen],
     [at("#rooms"), t.nav.rooms],
     [at("#price"), t.nav.price],
+    // よくある質問はいま日本語だけ（lib/inn-extras.ts）
+    ...(extras ? [[at("#faq"), extras.faq.nav] as const] : []),
     [at("#access"), t.nav.access],
-  ] as const;
+  ];
   return (
     <header className="sticky top-0 z-40 border-b border-frost/70 bg-cream/70 text-navy backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pt-4 pb-3 md:px-6 md:py-5">
@@ -46,6 +60,15 @@ export function SiteHeader({ lang, onTop = false, sub = "" }: { lang: Locale; on
         </a>
         <div className="flex items-center gap-2 md:order-2">
           <LanguageSwitcher lang={lang} sub={sub} />
+          {/* 電話。スマホ幅ではヘッダーが2段に崩れるので出さない（トップの検索の下に番号がある）。広い画面では番号も出す */}
+          <a
+            href={telHref(site.tel)}
+            aria-label={`${t.access.telLabel} ${phone}`}
+            className="hidden h-10 items-center sm:flex gap-1.5 rounded-xl border border-sea/40 px-2.5 text-[13px] font-bold text-sea-deep transition-colors hover:bg-sea/5 md:px-3 md:text-[14px]"
+          >
+            <PhoneIcon className="size-[18px]" />
+            <span className="hidden tabular-nums lg:inline">{phone}</span>
+          </a>
           <a
             href={onTop ? "#reserve" : `${localePath(lang)}#reserve`}
             className="flex h-10 items-center rounded-xl bg-sea px-4 text-[13px] font-bold text-cream transition-colors hover:bg-sea-deep md:px-5 md:text-[14px]"

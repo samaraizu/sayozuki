@@ -45,6 +45,7 @@ GitHub の `main` に入ると、Cloudflare の Workers Builds が3つの Worker
 | 写真 | `public/images/` に置き、`lib/site.ts` の `photos` にパスを書く |
 | 宿のページの文章（日本語） | `lib/i18n/ja.ts` |
 | 外国語の文章（英・中・越・泰・韓） | `lib/i18n/en.ts` `zh.ts` `vi.ts` `th.ts` `ko.ts` |
+| トップの「選ばれる理由」「目的別の客室」「ご宿泊の流れ」「よくある質問」（いまは日本語だけ。訳を足した言語にだけ出る） | `lib/inn-extras.ts` |
 | 宿のページの構成 | `components/InnPage.tsx` |
 | お問い合わせページ（/contact。フォームはトップから分けた） | `components/ContactPage.tsx`（フォームは `components/InquiryForm.tsx`） |
 | 滞在中のご案内（/guide）のチェックイン・アウト、浴場の時間、駐車場 | `lib/site.ts` の `stay`（未定は null のままで「準備中」と出る） |
