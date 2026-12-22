@@ -5,11 +5,12 @@ import { OtaIcon } from "@/components/OtaIcon";
 import { Photo } from "@/components/Photo";
 import { Reservation } from "@/components/Reservation";
 import { Mascot, MascotSays, Sparkle } from "@/components/Mascot";
-import { Heading, SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { Heading, PhoneIcon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { dictionaries, fmt, formatYen, localePath, type Locale } from "@/lib/i18n";
 import { products } from "@/lib/shop";
-import { bookingRules, directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref } from "@/lib/site";
+import { innExtras, isFamilyRoom } from "@/lib/inn-extras";
+import { bookingRules, directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
 import { shopUrl } from "@/lib/urls";
 
 const field =
@@ -18,6 +19,8 @@ const field =
 /** 宿のトップページ。言語ごとに文言だけ差し替える。見た目は「湯と木」（生成り×苔×檜） */
 export function InnPage({ lang }: { lang: Locale }) {
   const t = dictionaries[lang];
+  // 選ばれる理由・目的別の客室・ご宿泊の流れ・よくある質問。訳がある言語だけ出す（いまは日本語だけ）
+  const extras = innExtras[lang];
   const yen = (n: number) => formatYen(lang, n);
   const roomName = (name: string) => t.rooms.names[name] ?? name;
   // 外国語のページでは国際表記にする（海外からかける人向け）
@@ -47,6 +50,24 @@ export function InnPage({ lang }: { lang: Locale }) {
     faxNumber: intlPhone(site.fax),
     sameAs: [site.gbpUrl],
   };
+
+  const roomCard = (r: Room) => (
+    <li key={r.name} className="flex flex-col gap-1.5 rounded-[24px] border border-frost bg-white px-5 py-4 shadow-soft">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-mincho text-xl font-semibold">{roomName(r.name)}</p>
+        <span className="rounded-lg bg-mint px-2.5 py-0.5 text-[12px] font-bold text-pine">{fmt(t.rooms.capacity, { n: r.capacity })}</span>
+      </div>
+      {r.note && <p className="text-[13px] text-slate">{t.rooms.familyNote}</p>}
+      <p className="text-[12px] text-slate tabular-nums">
+        <s>{fmt(t.book.listPrice, { price: yen(r.price) })}</s>
+        <span className="ml-2">{t.price.caption}</span>
+      </p>
+      <p className="flex items-baseline gap-2 text-lg font-bold tabular-nums">
+        <span className="text-[11px] font-bold text-umber">{t.book.officialPrice}</span>
+        {yen(directPrice(r.price))}
+      </p>
+    </li>
+  );
 
   return (
     <div className="min-h-dvh bg-page text-navy">
@@ -109,6 +130,11 @@ export function InnPage({ lang }: { lang: Locale }) {
                 {t.book.heroCta}
               </button>
             </form>
+            <a href={telHref(site.tel)} className="-mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 self-start text-[13px] text-slate">
+              <PhoneIcon className="size-4 text-wood" />
+              <span>{extras?.heroTel ?? t.access.telLabel}</span>
+              <span className="text-[18px] font-bold tracking-[0.04em] text-navy tabular-nums">{phone(site.tel)}</span>
+            </a>
           </div>
           <div className="relative order-1 md:order-2">
             <Photo src={photos.hero} alt={t.hero.alt} priority sizes="(min-width: 768px) 55vw, 100vw" className="arch h-[52svh] min-h-[360px] md:h-[600px]" />
@@ -117,6 +143,27 @@ export function InnPage({ lang }: { lang: Locale }) {
             <Sparkle className="absolute bottom-24 left-20 size-4 text-wood md:bottom-40 md:left-28 md:size-5" />
           </div>
         </section>
+
+        {/* 選ばれる理由（3点） */}
+        {extras && (
+          <section aria-labelledby="reasons-title" className="-mt-6 md:-mt-10">
+            <h2 id="reasons-title" className="mb-5 font-mincho text-[22px] font-bold md:text-[26px]">
+              {extras.reasons.title}
+            </h2>
+            <ul className="grid gap-3 md:grid-cols-3">
+              {extras.reasons.items.map((r) => (
+                <li key={r.title} className="flex flex-col gap-2 rounded-[24px] border border-frost bg-white px-6 py-5 shadow-soft">
+                  <p className="font-mincho text-[40px] font-bold leading-none text-wood tabular-nums">
+                    {r.big}
+                    <span className="ml-0.5 text-[16px]">{r.unit}</span>
+                  </p>
+                  <h3 className="font-mincho text-[18px] font-bold leading-snug">{r.title}</h3>
+                  <p className="text-[14px] leading-7 text-slate">{r.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* 小夜月について */}
         <section id="about" className="grid scroll-mt-6 items-center gap-10 md:grid-cols-2 md:gap-14">
@@ -176,25 +223,25 @@ export function InnPage({ lang }: { lang: Locale }) {
             <Photo src={photos.room} alt={t.rooms.altRoom} sizes="(min-width: 768px) 66vw, 100vw" className="aspect-[16/10] rounded-[24px]" />
             <Photo src={photos.corridor} alt={t.rooms.altCorridor} sizes="(min-width: 768px) 33vw, 100vw" className="aspect-[16/10] rounded-[24px] md:aspect-auto" />
           </div>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {rooms.map((r) => (
-              <li key={r.name} className="flex flex-col gap-1.5 rounded-[24px] border border-frost bg-white px-5 py-4 shadow-soft">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-mincho text-xl font-semibold">{roomName(r.name)}</p>
-                  <span className="rounded-lg bg-mint px-2.5 py-0.5 text-[12px] font-bold text-pine">{fmt(t.rooms.capacity, { n: r.capacity })}</span>
+          {extras ? (
+            // 目的別：3名以上で泊まれる部屋と、2名までの部屋に分けて見せる
+            <div className="mt-6 grid gap-8">
+              {([
+                [extras.roomGroups.family, rooms.filter((r) => isFamilyRoom(r.capacity))],
+                [extras.roomGroups.pair, rooms.filter((r) => !isFamilyRoom(r.capacity))],
+              ] as const).map(([g, list]) => (
+                <div key={g.title}>
+                  <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <h3 className="font-mincho text-[20px] font-bold">{g.title}</h3>
+                    <p className="text-[14px] text-slate">{g.body}</p>
+                  </div>
+                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.map(roomCard)}</ul>
                 </div>
-                {r.note && <p className="text-[13px] text-slate">{t.rooms.familyNote}</p>}
-                <p className="text-[12px] text-slate tabular-nums">
-                  <s>{fmt(t.book.listPrice, { price: yen(r.price) })}</s>
-                  <span className="ml-2">{t.price.caption}</span>
-                </p>
-                <p className="flex items-baseline gap-2 text-lg font-bold tabular-nums">
-                  <span className="text-[11px] font-bold text-umber">{t.book.officialPrice}</span>
-                  {yen(directPrice(r.price))}
-                </p>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </div>
+          ) : (
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rooms.map(roomCard)}</ul>
+          )}
         </section>
 
         {/* ご料金 */}
@@ -235,6 +282,22 @@ export function InnPage({ lang }: { lang: Locale }) {
             <Link href={shopUrl("/")} className="mt-6 inline-flex h-11 items-center rounded-xl border border-sea px-5 text-[14px] font-bold text-sea-deep">
               {t.sake.more}
             </Link>
+          </section>
+        )}
+
+        {/* ご宿泊の流れ */}
+        {extras && (
+          <section id="flow" className="scroll-mt-6">
+            <Heading en="FLOW" ja={extras.flow.title} lead={extras.flow.lead} />
+            <ol className="grid gap-3 md:grid-cols-4">
+              {extras.flow.steps.map((st, i) => (
+                <li key={st.title} className="flex flex-col gap-2 rounded-[24px] border border-frost bg-white px-5 py-5 shadow-soft">
+                  <span className="flex size-9 items-center justify-center rounded-full bg-wood font-mincho text-[16px] font-bold text-white">{i + 1}</span>
+                  <h3 className="font-mincho text-[18px] font-bold">{st.title}</h3>
+                  <p className="text-[14px] leading-7 text-slate">{st.body}</p>
+                </li>
+              ))}
+            </ol>
           </section>
         )}
 
@@ -295,6 +358,30 @@ export function InnPage({ lang }: { lang: Locale }) {
             </a>
           </div>
         </section>
+
+        {/* よくある質問 */}
+        {extras && (
+          <section id="faq" className="scroll-mt-6">
+            <Heading en="FAQ" ja={extras.faq.title} lead={extras.faq.lead} />
+            <div className="grid gap-2.5">
+              {extras.faq.items.map((f) => (
+                <details key={f.q} className="group rounded-[20px] border border-frost bg-white px-5 shadow-soft md:px-6">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
+                    <span>{f.q}</span>
+                    <span aria-hidden className="text-[22px] leading-none text-wood transition-transform group-open:rotate-45">
+                      +
+                    </span>
+                  </summary>
+                  <div className="space-y-1.5 pb-4 text-[14px] leading-7 text-slate">
+                    {f.a.map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* アクセス */}
         <section id="access" className="grid scroll-mt-6 gap-6 rounded-[32px] bg-white p-6 shadow-soft md:grid-cols-2 md:p-10">
