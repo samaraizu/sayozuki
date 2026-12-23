@@ -4,6 +4,7 @@ import { OnsenRipples } from "@/components/OnsenRipples";
 import { OtaIcon } from "@/components/OtaIcon";
 import { Photo } from "@/components/Photo";
 import { Reservation } from "@/components/Reservation";
+import { RoomSaleBadge } from "@/components/RoomSaleBadge";
 import { Mascot, MascotSays, Sparkle } from "@/components/Mascot";
 import { Heading, PhoneIcon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ProductGrid } from "@/components/shop/ProductGrid";
@@ -57,6 +58,8 @@ export function InnPage({ lang }: { lang: Locale }) {
         <p className="font-mincho text-xl font-semibold">{roomName(r.name)}</p>
         <span className="rounded-lg bg-mint px-2.5 py-0.5 text-[12px] font-bold text-pine">{fmt(t.rooms.capacity, { n: r.capacity })}</span>
       </div>
+      {/* 台帳でまだ売っていない部屋には「受付準備中」などを出す */}
+      <RoomSaleBadge room={r.name} labels={{ closed: t.form.availClosed, unknown: t.form.availUnknown }} />
       {r.note && <p className="text-[13px] text-slate">{t.rooms.familyNote}</p>}
       <p className="text-[12px] text-slate tabular-nums">
         <s>{fmt(t.book.listPrice, { price: yen(r.price) })}</s>
