@@ -5,6 +5,7 @@ import { forGuest, guestSend, openMessages } from '../lib/chat';
 import { notifyStaff } from '../lib/notify';
 import { markSettled, syncPendingPayments } from '../lib/settle';
 import { nowIso } from '../lib/time';
+import { occupancy, roomAccepting } from '../lib/stay';
 import { HttpError, json, newId, readJson } from '../lib/util';
 import type { OrderDesk } from '../desk';
 
@@ -38,6 +39,11 @@ async function roomFromHeader(req: Request, env: Env) {
   const room = await env.DB.prepare('SELECT * FROM rooms WHERE id = ?').bind(id).first<RoomRow>();
   if (!room) throw new HttpError(401, 'invalid_room');
   return room;
+}
+
+/** 滞在の登録がない部屋（前に泊まった方のスマホに残ったQRなど）からは受けない */
+async function assertStaying(env: Env, room: RoomRow) {
+  if (!(await roomAccepting(env, room, await occupancy(env)))) throw new HttpError(409, 'not_staying');
 }
 
 export const pendingSettlement = (env: Env, roomId: string) =>
@@ -96,6 +102,8 @@ export async function handleGuest(req: Request, env: Env, url: URL, ctx: Executi
     const pending = await pendingSettlement(env, room.id);
     return json({
       room: room.name,
+      // false なら注文・リクエスト・チャットを受けない（画面に案内を出す）
+      accepting: await roomAccepting(env, room, await occupancy(env)),
       dnd: Boolean(room.dnd),
       payUrl: pending?.payment_url ?? null,
       requested: (reqs.results ?? []).map((r) => r.kind),
@@ -126,6 +134,7 @@ export async function handleGuest(req: Request, env: Env, url: URL, ctx: Executi
 
   if (path === '/api/orders' && method === 'POST') {
     const room = await roomFromHeader(req, env);
+    await assertStaying(env, room);
     const body = await readJson<{ lines: { id: string; qty: number }[]; delivery: 'door' | 'hand'; ageConfirmed?: boolean }>(req);
     const r = await desk(env).placeOrder({
       roomId: room.id,
@@ -147,6 +156,7 @@ export async function handleGuest(req: Request, env: Env, url: URL, ctx: Executi
 
   if (path === '/api/requests' && method === 'POST') {
     const room = await roomFromHeader(req, env);
+    await assertStaying(env, room);
     const { kind } = await readJson<{ kind: string }>(req);
     if (!REQUEST_KINDS[kind]) throw new HttpError(400, 'bad_kind');
     const dup = await env.DB.prepare("SELECT id FROM requests WHERE room_id = ? AND kind = ? AND status = 'new'").bind(room.id, kind).first();
@@ -161,6 +171,7 @@ export async function handleGuest(req: Request, env: Env, url: URL, ctx: Executi
 
   if (path === '/api/dnd' && method === 'POST') {
     const room = await roomFromHeader(req, env);
+    await assertStaying(env, room);
     const { on } = await readJson<{ on: boolean }>(req);
     await env.DB.prepare('UPDATE rooms SET dnd = ? WHERE id = ?').bind(on ? 1 : 0, room.id).run();
     return json({ ok: true });
@@ -174,6 +185,7 @@ export async function handleGuest(req: Request, env: Env, url: URL, ctx: Executi
 
   if (path === '/api/chat' && method === 'POST') {
     const room = await roomFromHeader(req, env);
+    await assertStaying(env, room);
     const r = await guestSend(env, room, await readJson<{ text?: string; lang?: string }>(req));
     ctx.waitUntil(notifyStaff(env, r.notice, `/staff/?chat=${room.id}`));
     return json({ id: r.id, messages: (await openMessages(env, room.id)).map(forGuest) });

@@ -76,6 +76,9 @@ const ERRORS = {
   not_pending: 'お支払い待ちの精算はありません。',
   square_error: 'Squareとの通信でエラーが出ました。',
   unauthorized: 'PINが違います。',
+  too_many_attempts: 'PINのまちがいが続いたため、15分ほどログインを止めています。時間をおいて開き直してください。',
+  room_not_found: 'この部屋が見つかりません。',
+  order_not_found: 'この注文が見つかりません。読み込み直してください。',
   name_required: '商品名を入れてください。',
   name_too_long: '商品名は60文字までです。',
   desc_too_long: '説明は300文字までです。',
@@ -167,7 +170,7 @@ async function load() {
   try {
     board = await api('/board');
   } catch (e) {
-    if (e.message !== 'unauthorized') toast('読み込みに失敗しました');
+    if (e.message !== 'unauthorized') toast(ERRORS[e.code] && e.code === 'too_many_attempts' ? ERRORS[e.code] : '読み込みに失敗しました');
     return;
   }
   // お客様からの未読メッセージも「新着」として音を鳴らす
@@ -209,7 +212,8 @@ function render(fresh = new Set()) {
   const rooms = b.rooms.length
     ? b.rooms
         .map((s) => {
-          const tags = `${s.stay ? '<span class="tag">滞在中</span> ' : ''}${s.payUrl ? '<span class="tag w">お支払い待ち</span>' : ''}${s.dnd ? ' <span class="tag w">起こさないで</span>' : ''}`;
+          const noStay = s.stay === false;
+          const tags = `${s.stay ? '<span class="tag">滞在中</span> ' : ''}${noStay ? (s.open ? '<span class="tag w">今夜だけ受付中</span> ' : '<span class="tag off">滞在の登録なし・注文は受けません</span> ') : ''}${s.payUrl ? '<span class="tag w">お支払い待ち</span>' : ''}${s.dnd ? ' <span class="tag w">起こさないで</span>' : ''}`;
           const btns = s.payUrl
             ? `<button class="b p" data-act="payqr" data-id="${s.id}">支払いQR</button><button class="b" data-act="verify" data-id="${s.id}">支払いを確認</button><button class="b" data-act="reopen" data-id="${s.id}">精算をやめる</button><button class="b" data-act="settle" data-id="${s.id}">現金で受領済み</button>`
             : s.unsettled > 0
@@ -218,7 +222,9 @@ function render(fresh = new Set()) {
           const amount = s.payUrl ? `お支払い待ち <b>${yen(s.pendingTotal)}</b>${s.unsettled ? `（このあとの注文 ${yen(s.unsettled)}）` : ''}` : `未精算 <b>${yen(s.unsettled)}</b>`;
           return `<div class="item"><div class="row"><span class="room">${esc(s.name)}</span><span>${tags}</span></div>
           <div class="row"><span>${amount}</span></div>
-          <div class="btns">${btns}</div></div>`;
+          <div class="btns">${btns}<button class="b" data-act="bill" data-id="${s.id}">明細</button>${
+            noStay ? (s.open ? `<button class="b" data-act="room-close" data-id="${s.id}">受付をやめる</button>` : `<button class="b" data-act="room-open" data-id="${s.id}">注文を受ける</button>`) : ''
+          }</div></div>`;
         })
         .join('')
     : '<div class="empty">客室が登録されていません。</div>';
@@ -248,6 +254,46 @@ function render(fresh = new Set()) {
     </div>
     <section style="margin-top:16px"><div class="row"><h2>客室 ${count(stayCount)}</h2>${stayNote}</div>${rooms}</section>
   </div>`;
+}
+
+// ---------- 部屋の明細（いまのお会計と、直近の精算の履歴） ----------
+let billRoom = null;
+const ymdhm = (iso) => new Date(iso).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' });
+const ORDER_STATUS = { new: '未対応', delivered: 'お届け済み', canceled: '取り消し' };
+
+async function openBill(id) {
+  billRoom = id;
+  dlg.classList.add('menu-dlg');
+  dlg.innerHTML = '<div class="empty" style="padding:24px">読み込み中…</div>';
+  if (!dlg.open) dlg.showModal();
+  const d = await api(`/rooms/${id}/bill`);
+  const lines = (ls) => `<ul class="lines">${ls.map((l) => `<li>${esc(l.name)} × ${l.qty}<span class="muted">　${yen(l.price * l.qty)}</span></li>`).join('')}</ul>`;
+  const orders = d.orders.length
+    ? d.orders
+        .map((o) => {
+          const dead = o.status === 'canceled';
+          const tags = `<span class="tag${dead ? ' off' : ''}">${ORDER_STATUS[o.status] || o.status}</span>${o.settlement_id && !dead ? ' <span class="tag w">お支払い待ち</span>' : ''}`;
+          const btn = dead ? '' : o.settlement_id
+            ? '<span class="muted">取り消すには、先に「精算をやめる」</span>'
+            : `<button class="b d" data-act="bill-cancel" data-id="${o.id}">この注文を取り消す</button>`;
+          return `<div class="item"${dead ? ' style="opacity:.55"' : ''}><div class="row"><span class="muted">${ymdhm(o.created_at)}・${o.delivery === 'hand' ? '手渡し' : '扉前'}</span><span>${tags}</span></div>
+            ${lines(o.lines)}<div class="row"><b${dead ? ' style="text-decoration:line-through"' : ''}>${yen(o.total)}</b>${btn}</div></div>`;
+        })
+        .join('')
+    : '<div class="empty">精算前の注文はありません</div>';
+  const history = d.history.length
+    ? d.history
+        .map(
+          (h) => `<div class="item"><div class="row"><span class="muted">${ymdhm(h.settled_at)} 精算</span><span class="tag">${h.method === 'manual' ? '現金など' : 'Square'}</span></div>
+            ${lines(h.lines)}<div class="row"><b>${yen(h.total)}</b></div></div>`
+        )
+        .join('')
+    : '<div class="empty">精算の履歴はまだありません</div>';
+  dlg.innerHTML = `<div class="chat-head"><button class="b" data-act="close">← 戻る</button><span class="room">${esc(d.room.name)} 明細</span><span></span></div>
+    <div class="mbody">
+      <section class="mgroup"><h2>いまのお会計 <span class="muted" style="font-weight:400">合計 ${yen(d.total)}${d.pendingTotal ? `（うちお支払い待ち ${yen(d.pendingTotal)}）` : ''}</span></h2>${orders}</section>
+      <section class="mgroup"><h2>精算の履歴 <span class="muted" style="font-weight:400">直近10件</span></h2>${history}</section>
+    </div>`;
 }
 
 // ---------- チャット ----------
@@ -860,7 +906,22 @@ document.addEventListener('click', async (ev) => {
         toast(r.paid ? `${room.name} のお支払いを確認しました` : 'まだSquareで支払いが済んでいません');
         return load();
       }
-      case 'reopen': await api(`/rooms/${id}/reopen`, { method: 'POST' }); return load();
+      case 'reopen': if (!confirm(`${room.name} の精算をやめて、注文を未精算に戻しますか？（支払いリンクは使えなくなります）`)) return; await api(`/rooms/${id}/reopen`, { method: 'POST' }); return load();
+      case 'bill': return openBill(id);
+      case 'bill-cancel': {
+        if (!confirm('この注文を取り消しますか？お客様のお会計から外れます。')) return;
+        el.disabled = true;
+        await api(`/orders/${id}/cancel`, { method: 'POST' });
+        toast('取り消しました');
+        await openBill(billRoom);
+        return load();
+      }
+      case 'room-open': {
+        if (!confirm(`${room.name} は予約管理に滞在の登録がありません。\n今夜だけ、この部屋からの注文・リクエスト・チャットを受けますか？`)) return;
+        await api(`/rooms/${id}/open`, { method: 'POST', body: { on: true } });
+        return load();
+      }
+      case 'room-close': await api(`/rooms/${id}/open`, { method: 'POST', body: { on: false } }); return load();
       case 'settle': if (!confirm('現金などで受け取り済みとして精算を完了しますか？')) return; await api(`/rooms/${id}/settle`, { method: 'POST' }); return load();
       case 'copy': await navigator.clipboard.writeText(el.dataset.url); return toast('コピーしました');
       case 'close': return dlg.close();

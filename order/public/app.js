@@ -123,7 +123,7 @@ async function sendChat() {
     setChat(r.messages);
     stickChat = true;
   } catch (e) {
-    toast(t(e.code === 'too_many' ? 'errTooMany' : 'errNetwork'));
+    toast(t(e.code === 'too_many' ? 'errTooMany' : e.code === 'not_staying' ? 'notStaying' : 'errNetwork'));
   } finally {
     S.chatSending = false;
     render();
@@ -168,7 +168,7 @@ const cartHasAlcohol = () => Object.keys(S.cart).some((id) => byId(id)?.alcohol)
 const underageNote = () =>
   `<span class="legal">${esc(t('underage', {}, 'ja'))}${S.lang !== 'ja' ? `<span class="tr">${esc(t('underage'))}</span>` : ''}</span>`;
 // 夕食・朝食（preorder）は仕込みが要るので、注文画面では紹介だけ出して注文は受けない
-const orderable = (i) => S.menu && S.menu.open && !i.soldOut && !(catOf(i) || {}).closed && !(catOf(i) || {}).preorder;
+const orderable = (i) => S.menu && S.menu.open && !(S.session && S.session.accepting === false) && !i.soldOut && !(catOf(i) || {}).closed && !(catOf(i) || {}).preorder;
 const maxQty = (i) => (i.left == null ? 20 : i.left);
 const cartCount = () => Object.values(S.cart).reduce((a, b) => a + b, 0);
 const cartTotal = () => Object.entries(S.cart).reduce((a, [id, q]) => a + (byId(id)?.price || 0) * q, 0);
@@ -436,7 +436,9 @@ function header(full) {
   const s = S.session;
   const banner = !full
     ? ''
-    : S.menu && !S.menu.open
+    : s && s.accepting === false
+      ? `<div class="banner closed">${esc(t('notStaying'))}</div>`
+      : S.menu && !S.menu.open
       ? `<div class="banner closed">${esc(t('orderingClosed'))}</div>`
       : `<div class="banner"><span class="muted">${esc(t('lastOrder', { t: s.lastOrder }))}</span><span>${esc(t('deliveryNote'))}</span></div>`;
   return `<header class="header${scrolled ? ' scrolled' : ''}">
@@ -459,7 +461,7 @@ function itemCard(i) {
   let action;
   if (cat.preorder) action = `<span class="tag-sold">${esc(t('preorder'))}</span>`;
   else if (i.soldOut) action = `<span class="tag-sold">${esc(t('soldOut'))}</span>`;
-  else if (cat.closed || !S.menu.open) action = `<span class="tag-sold">${esc(t('closedCat'))}</span>`;
+  else if (cat.closed || !orderable(i)) action = `<span class="tag-sold">${esc(t('closedCat'))}</span>`;
   else if (!q) action = `<button class="add" data-act="inc" data-id="${esc(i.id)}" aria-label="${esc(t('add', { n: name }))}">${I.plus()}</button>`;
   else
     action = `<div class="stepper"><button data-act="dec" data-id="${esc(i.id)}" aria-label="${esc(t('dec'))}">${I.minus}</button><span class="q">${q}</span><button class="plus" data-act="inc" data-id="${esc(i.id)}" aria-label="${esc(t('inc'))}">${I.plus()}</button></div>`;
@@ -725,7 +727,7 @@ function openFromHash() {
 }
 
 // ---------- 操作 ----------
-const ERR = { sold_out: 'errSoldOut', category_closed: 'errCatClosed', ordering_closed: 'orderingClosed', preorder_only: 'errPreorder', age_unconfirmed: 'errAge' };
+const ERR = { sold_out: 'errSoldOut', category_closed: 'errCatClosed', ordering_closed: 'orderingClosed', preorder_only: 'errPreorder', age_unconfirmed: 'errAge', not_staying: 'notStaying' };
 
 // お酒が入っていれば、注文のたびに「20歳以上ですか？」を出す。「はい」を押したときだけ ageConfirmed を付けて送る
 async function placeOrder(ageConfirmed = false) {
@@ -815,13 +817,13 @@ app.addEventListener('click', async (ev) => {
       const on = !S.session.dnd;
       S.session.dnd = on;
       render();
-      try { await api('/api/dnd', { method: 'POST', body: { on } }); } catch { S.session.dnd = !on; toast(t('errNetwork')); render(); }
+      try { await api('/api/dnd', { method: 'POST', body: { on } }); } catch (e) { S.session.dnd = !on; toast(t(e.code === 'not_staying' ? 'notStaying' : 'errNetwork')); render(); }
       return;
     }
     case 'req': {
       S.requested.add(id);
       render();
-      try { await api('/api/requests', { method: 'POST', body: { kind: id } }); } catch { S.requested.delete(id); toast(t('errNetwork')); render(); }
+      try { await api('/api/requests', { method: 'POST', body: { kind: id } }); } catch (e) { S.requested.delete(id); toast(t(e.code === 'not_staying' ? 'notStaying' : 'errNetwork')); render(); }
       return;
     }
   }

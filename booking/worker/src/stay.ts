@@ -15,13 +15,26 @@ export function currentNight(now = new Date()): string {
   return hour < SWITCH_HOUR ? Lib.addDays(today, -1) : today;
 }
 
-export async function occupiedRooms(env: Env, now = new Date()): Promise<{ night: string; rooms: string[] }> {
+/**
+ * stays はその泊まりのチェックイン日つき。客室オーダーが「お客様が入れ替わった」を知るために使う
+ * （同じ部屋でもチェックイン日が変われば別のお客様。名前・人数などは出さない）
+ */
+export async function occupiedRooms(
+  env: Env,
+  now = new Date(),
+): Promise<{ night: string; rooms: string[]; stays: { room: string; checkIn: string }[] }> {
   const night = currentNight(now);
   const res = await env.DB.prepare(
-    `SELECT DISTINCT room FROM bookings
-      WHERE status <> 'キャンセル' AND room <> '' AND check_in <= ?1 AND check_out > ?1`,
+    `SELECT room, MAX(check_in) AS check_in FROM bookings
+      WHERE status <> 'キャンセル' AND room <> '' AND check_in <= ?1 AND check_out > ?1
+      GROUP BY room`,
   )
     .bind(night)
-    .all<{ room: string }>();
-  return { night, rooms: (res.results ?? []).map((r) => String(r.room)) };
+    .all<{ room: string; check_in?: string }>();
+  const rows = res.results ?? [];
+  return {
+    night,
+    rooms: rows.map((r) => String(r.room)),
+    stays: rows.map((r) => ({ room: String(r.room), checkIn: String(r.check_in ?? '') })),
+  };
 }

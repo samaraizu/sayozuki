@@ -6,17 +6,43 @@ import { HttpError, json, newId, readJson, timingSafeEqual } from '../lib/util';
 import { closeChat, forStaff, openMessages, staffSend, type MessageRow } from '../lib/chat';
 import { notifyStaff } from '../lib/notify';
 import { vapid } from '../lib/push';
-import { markSettled, syncPendingPayments } from '../lib/settle';
+import { markSettled, recordCashSale, syncPendingPayments } from '../lib/settle';
 import { createCheckoutLink, deletePaymentLink } from '../square/checkout';
 import { addImage, archiveItem, changeImage, createItem, heldCounts, parseInput, suggestTr, updateItem } from '../square/admin';
-import { desk, pendingSettlement, roomBill, type RoomRow } from './guest';
+import { desk, pendingSettlement, roomBill, settlementLines, type RoomRow } from './guest';
 import { setDraft } from '../square/detail';
+import { occupancy, openRooms, roomKey, setRoomOpen } from '../lib/stay';
 
-function authStaff(req: Request, env: Env) {
+/**
+ * PINの総当たりを止める：同じ接続元（IP）から15分のうちに8回まちがえたら、15分は正しいPINでも通さない。
+ * 回数は D1 の settings に `pin_fail:<IP>` で置く（{ n: 回数, first: 数えはじめ, until: 止めている期限 }）
+ */
+const PIN_MAX_FAILS = 8;
+const PIN_WINDOW_MS = 15 * 60_000;
+const PIN_LOCK_MS = 15 * 60_000;
+
+async function authStaff(req: Request, env: Env) {
   const pin = env.STAFF_PIN;
   if (!pin) throw new HttpError(503, 'staff_pin_not_set');
+  const key = 'pin_fail:' + (req.headers.get('cf-connecting-ip') ?? 'unknown').slice(0, 64);
+  const row = await env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string }>();
+  let f: { n: number; first: number; until?: number } | null = null;
+  try { f = row ? JSON.parse(row.value) : null; } catch { f = null; }
+  const now = Date.now();
+  if (f?.until && now < f.until) throw new HttpError(429, 'too_many_attempts');
   const got = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!got || !timingSafeEqual(got, pin)) throw new HttpError(401, 'unauthorized');
+  if (got && timingSafeEqual(got, pin)) {
+    if (row) await env.DB.prepare('DELETE FROM settings WHERE key = ?').bind(key).run();
+    return;
+  }
+  const fresh = !f || f.until !== undefined || now - f.first > PIN_WINDOW_MS;
+  const next = fresh ? { n: 1, first: now } : { n: f!.n + 1, first: f!.first };
+  const locked = next.n >= PIN_MAX_FAILS;
+  await env.DB.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    .bind(key, JSON.stringify(locked ? { ...next, until: now + PIN_LOCK_MS } : next))
+    .run();
+  if (locked) console.error('PINを続けてまちがえた接続元を止めた', key);
+  throw new HttpError(401, 'unauthorized');
 }
 
 /** 客室QRと支払い後の戻り先は、スタッフ画面を開いているドメインに合わせる */
@@ -30,7 +56,7 @@ async function getRoom(env: Env, id: string) {
 }
 
 export async function handleStaff(req: Request, env: Env, url: URL, ctx: ExecutionContext): Promise<Response> {
-  authStaff(req, env);
+  await authStaff(req, env);
   const p = url.pathname.replace(/^\/staff\/api/, '');
   const m = req.method;
   let mt: RegExpMatchArray | null;
@@ -51,13 +77,10 @@ export async function handleStaff(req: Request, env: Env, url: URL, ctx: Executi
       "SELECT room_id, COUNT(*) AS n FROM messages WHERE closed = 0 AND sender = 'guest' AND read_at IS NULL GROUP BY room_id"
     ).all<{ room_id: string; n: number }>();
     // いまお客様がいる部屋（予約管理の台帳から。名前は「201号室」と「201」のように「号室」を外して突き合わせる）
-    const roomKey = (name: string) => String(name).replace(/号室$/, '').trim();
-    let occupied: Set<string> | null = null;
-    try {
-      if (env.BOOKING) occupied = new Set((await env.BOOKING.occupied()).rooms.map(roomKey));
-    } catch (e) {
-      console.error('予約管理から滞在中の部屋を取れなかった', e);
-    }
+    const occ = await occupancy(env);
+    const occupied = occ ? new Set(occ.stays.keys()) : null;
+    // 滞在の登録がない部屋で、今夜だけ「注文を受ける」にしてある部屋
+    const opened = occ ? await openRooms(env, occ.night) : new Set<string>();
     const list = [];
     for (const r of rooms.results ?? []) {
       const bill = await roomBill(env, r.id);
@@ -71,6 +94,7 @@ export async function handleStaff(req: Request, env: Env, url: URL, ctx: Executi
         payUrl: bill.payUrl,
         url: roomUrl(url, r.id),
         stay: occupied ? occupied.has(roomKey(r.name)) : null,
+        open: opened.has(r.id),
         chat: last ? { unread: (unread.results ?? []).find((u) => u.room_id === r.id)?.n ?? 0, last: forStaff(last) } : null
       });
     }
@@ -109,6 +133,28 @@ export async function handleStaff(req: Request, env: Env, url: URL, ctx: Executi
 
   if ((mt = p.match(/^\/requests\/([\w-]+)\/done$/)) && m === 'POST') {
     await env.DB.prepare("UPDATE requests SET status = 'done', done_at = ? WHERE id = ?").bind(nowIso(), mt[1]).run();
+    return json({ ok: true });
+  }
+
+  // 部屋の明細：いまのお会計（未精算・お支払い待ちの注文）と、直近の精算の履歴
+  if ((mt = p.match(/^\/rooms\/([\w-]+)\/bill$/)) && m === 'GET') {
+    const room = await getRoom(env, mt[1]);
+    const bill = await roomBill(env, room.id);
+    const past = await env.DB.prepare(
+      "SELECT id, total, method, settled_at FROM settlements WHERE room_id = ? AND status = 'settled' ORDER BY settled_at DESC LIMIT 10"
+    )
+      .bind(room.id)
+      .all<{ id: string; total: number; method: string | null; settled_at: string }>();
+    const history = [];
+    for (const s of past.results ?? []) history.push({ ...s, lines: await settlementLines(env, s.id) });
+    return json({ room: { id: room.id, name: room.name }, ...bill, history });
+  }
+
+  // 滞在の登録がない部屋でも、今夜だけ注文を受ける（台帳に入れ忘れた・部屋が未設定のとき）
+  if ((mt = p.match(/^\/rooms\/([\w-]+)\/open$/)) && m === 'POST') {
+    const room = await getRoom(env, mt[1]);
+    const { on } = await readJson<{ on?: boolean }>(req);
+    await setRoomOpen(env, room.id, on !== false);
     return json({ ok: true });
   }
 
@@ -187,6 +233,7 @@ export async function handleStaff(req: Request, env: Env, url: URL, ctx: Executi
         ),
         env.DB.prepare(`UPDATE orders SET settlement_id = ? WHERE id IN (${targets.map(() => '?').join(',')})`).bind(sid, ...targets.map((o) => o.id))
       ]);
+      await recordCashSale(env, sid);
     }
     await env.DB.batch([env.DB.prepare('UPDATE rooms SET dnd = 0 WHERE id = ?').bind(room.id), closeChat(env, room.id)]);
     await desk(env).purgeMenu();

@@ -130,3 +130,25 @@ describe('お酒の判定', async () => {
     expect(isAlcohol(new Map([['A', true]]), 'A', '天然水', '飲み物')).toBe(true);
   });
 });
+
+describe('滞在の入れ替わり', async () => {
+  const { roomAccepting, roomKey } = await import('../src/lib/stay');
+  const env = (open: string | null) =>
+    ({ DB: { prepare: () => ({ bind: () => ({ first: async () => (open ? { value: open } : null) }) }) } }) as any;
+  const occ = { night: '2026-12-24', stays: new Map([['201', '2026-12-23']]) };
+  it('「号室」を外して突き合わせる', () => {
+    expect(roomKey('201号室')).toBe('201');
+    expect(roomKey('蔵王')).toBe('蔵王');
+  });
+  it('滞在中の部屋は受ける。登録がない部屋は受けない', async () => {
+    expect(await roomAccepting(env(null), { id: 'a', name: '201号室' }, occ)).toBe(true);
+    expect(await roomAccepting(env(null), { id: 'b', name: '301号室' }, occ)).toBe(false);
+  });
+  it('スタッフが今夜だけ開けた部屋は受ける（前の夜の分は効かない）', async () => {
+    expect(await roomAccepting(env('2026-12-24'), { id: 'b', name: '301号室' }, occ)).toBe(true);
+    expect(await roomAccepting(env('2026-12-23'), { id: 'b', name: '301号室' }, occ)).toBe(false);
+  });
+  it('予約管理に聞けないときは止めない', async () => {
+    expect(await roomAccepting(env(null), { id: 'b', name: '301号室' }, null)).toBe(true);
+  });
+});

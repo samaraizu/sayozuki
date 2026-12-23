@@ -1,6 +1,8 @@
 import type { Env } from '../env';
 import { isMock } from '../env';
 import { orderPaid } from '../square/checkout';
+import { sq } from '../square/client';
+import { mockItems, saveMockItems } from '../square/mock';
 import { desk } from '../routes/guest';
 import { closeChat } from './chat';
 import { notifyStaff } from './notify';
@@ -16,8 +18,58 @@ export async function markSettled(env: Env, settlementId: string, roomId: string
     env.DB.prepare('UPDATE rooms SET dnd = 0 WHERE id = ?').bind(roomId),
     closeChat(env, roomId)
   ]);
+  const changed = (r.meta.changes ?? 0) > 0;
+  if (changed && method === 'manual') await recordCashSale(env, settlementId);
   await desk(env).purgeMenu();
-  return (r.meta.changes ?? 0) > 0;
+  return changed;
+}
+
+/**
+ * 現金などで受け取った精算：数を決めて売る品の在庫を Square で減らす（IN_STOCK → SOLD）。
+ * Square の支払いリンクで払われた分は Square が売上として扱うが、現金の分は Square を通らないので、
+ * ここで減らさないと、精算が済んだとたんに「押さえ」が外れて売れた数が在庫に戻ってしまう。
+ * 同じ精算で2回呼ばれても二重に減らない（idempotency_key を精算idにする）。失敗しても精算は止めず、スタッフに知らせる
+ */
+export async function recordCashSale(env: Env, settlementId: string) {
+  const r = await env.DB.prepare(
+    `SELECT l.variation_id AS id, MAX(l.name) AS name, SUM(l.qty) AS qty FROM order_lines l JOIN orders o ON o.id = l.order_id
+      WHERE o.settlement_id = ? AND o.status != 'canceled' AND l.tracked = 1 GROUP BY l.variation_id`
+  )
+    .bind(settlementId)
+    .all<{ id: string; name: string; qty: number }>();
+  const lines = r.results ?? [];
+  if (!lines.length) return;
+  try {
+    if (isMock(env)) {
+      const items = await mockItems(env);
+      for (const l of lines) {
+        const x = items.find((i) => i.varId === l.id);
+        if (x && x.tracked) x.stock = Math.max(0, (x.stock ?? 0) - Number(l.qty));
+      }
+      await saveMockItems(env, items);
+      return;
+    }
+    const at = new Date().toISOString();
+    await sq(env, '/v2/inventory/changes/batch-create', {
+      body: {
+        idempotency_key: settlementId,
+        changes: lines.map((l) => ({
+          type: 'ADJUSTMENT',
+          adjustment: {
+            catalog_object_id: l.id,
+            from_state: 'IN_STOCK',
+            to_state: 'SOLD',
+            location_id: env.SQUARE_LOCATION_ID,
+            quantity: String(l.qty),
+            occurred_at: at
+          }
+        }))
+      }
+    });
+  } catch (e) {
+    console.error('現金精算の在庫を減らせなかった', settlementId, e);
+    await notifyStaff(env, `⚠️ 現金精算の在庫を Square で減らせませんでした（${lines.map((l) => `${l.name}×${l.qty}`).join('、')}）。メニューの在庫数を直してください`);
+  }
 }
 
 /** 同じ精算をSquareに問い合わせる間隔（Webhookの代わりに画面の読み込みから確かめるので、間を空ける） */

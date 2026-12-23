@@ -1,6 +1,7 @@
 import type { Env } from './env';
 import { HttpError, json } from './lib/util';
 import { syncPendingPayments } from './lib/settle';
+import { sweepStays } from './lib/stay';
 import { handleGuest } from './routes/guest';
 import { handleStaff } from './routes/staff';
 import { handleSquareWebhook } from './routes/webhook';
@@ -27,5 +28,7 @@ export default {
   // Webhookが届かなくても、お支払い待ちの精算を毎分Squareに確かめる
   async scheduled(_ctl: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(syncPendingPayments(env, { force: true }));
+    // お客様が入れ替わった部屋のチャットなどを、次のお客様向けに戻す
+    ctx.waitUntil(sweepStays(env).catch((e) => console.error('sweepStays', e)));
   }
 } satisfies ExportedHandler<Env>;

@@ -23,14 +23,18 @@ describe('いまお客様がいる部屋', () => {
           return {
             bind: (...a: unknown[]) => {
               bound = a;
-              return { all: async () => ({ results: [{ room: '301' }, { room: '月山' }] }) };
+              return { all: async () => ({ results: [{ room: '301', check_in: '2026-11-13' }, { room: '月山', check_in: '2026-11-14' }] }) };
             },
           };
         },
       },
     } as unknown as Env;
     const r = await occupiedRooms(env, jst('2026-11-15', 9));
-    expect(r).toEqual({ night: '2026-11-14', rooms: ['301', '月山'] });
+    expect(r).toEqual({
+      night: '2026-11-14',
+      rooms: ['301', '月山'],
+      stays: [{ room: '301', checkIn: '2026-11-13' }, { room: '月山', checkIn: '2026-11-14' }],
+    });
     expect(bound).toEqual(['2026-11-14']);
     expect(sql).toContain("status <> 'キャンセル'");
     expect(sql).toContain('check_in <= ?1 AND check_out > ?1');

@@ -52,6 +52,7 @@ const T = {
   ageNo: { ja: 'いいえ', en: 'No', zht: '否', zhs: '否', ko: '아니요' },
   ageNoToast: { ja: '20歳未満の方はお酒をご注文いただけません。カートからお酒を外してください', en: 'Guests under 20 cannot order alcohol. Please remove it from your cart.', zht: '未滿20歲者無法點購酒類，請從購物車中移除。', zhs: '未满20岁者无法点购酒类，请从购物车中移除。', ko: '20세 미만은 주류를 주문할 수 없습니다. 장바구니에서 주류를 빼 주세요.' },
   errAge: { ja: 'お酒のご注文には、20歳以上の確認が必要です', en: 'Please confirm you are 20 or older to order alcohol.', zht: '點購酒類需確認已滿20歲。', zhs: '点购酒类需确认已满20岁。', ko: '주류 주문에는 20세 이상 확인이 필요합니다.' },
+  notStaying: { ja: 'ただいまこのお部屋からのご注文は受け付けていません。フロントへお声がけください', en: 'Orders from this room are not being accepted right now. Please contact the front desk.', zht: '目前暫不接受此客房的點餐，請洽櫃台。', zhs: '目前暂不接受此客房的点餐，请联系前台。', ko: '현재 이 객실의 주문은 받지 않습니다. 프런트에 문의해 주세요.' },
   photoSoon: { ja: '写真準備中', en: 'Photo coming soon', zht: '照片準備中', zhs: '照片准备中', ko: '사진 준비 중' },
   addToOrder: { ja: '注文に追加・{p}', en: 'Add to order · {p}', zht: '加入點餐・{p}', zhs: '加入点餐・{p}', ko: '주문에 추가・{p}' },
   addMore: { ja: 'もう1つ追加（{q}点）', en: 'Add one more ({q})', zht: '再加一份（{q}份）', zhs: '再加一份（{q}份）', ko: '하나 더 추가({q}개)' },
