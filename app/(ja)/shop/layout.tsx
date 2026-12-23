@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: { default: `${shop.name}｜山形の地酒`, template: `%s｜${shop.name}` },
   description:
     "かみのやま温泉の宿「小夜月」でお出ししている厳選した山形の地酒を、ご自宅へお届けします。山形の米と水で醸した、地産地消の日本酒。",
+  // 販売を始める（lib/shop.ts の shop.open を true にする）までは、サンプル商品と仮の表記なので検索に出さない
+  ...(shop.open ? {} : { robots: { index: false, follow: false } }),
 };
 
 const nav = [

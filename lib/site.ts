@@ -49,6 +49,8 @@ export const photos = {
   room: "/images/sayozuki_09.jpg",
   corridor: "/images/sayozuki_06.jpg",
   meal: null as string | null,
+  /** SNSで共有したときに出る画像（1200×630）。hero の写真にロゴを載せたもの */
+  og: "/images/og.jpg",
 };
 
 export const onsen = {

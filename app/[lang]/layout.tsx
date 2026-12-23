@@ -6,7 +6,7 @@ import { ClarityScript } from "@/components/Clarity";
 import { GtmNoscript, GtmScript } from "@/components/Gtm";
 import { fontVariables } from "@/lib/fonts";
 import { gaId } from "@/lib/analytics";
-import { site } from "@/lib/site";
+import { photos, site } from "@/lib/site";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -26,7 +26,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     title: t.meta.title,
     description: t.meta.description,
     alternates: { canonical: pathFor(lang), languages: languageAlternates },
-    openGraph: { title: t.meta.title, description: t.meta.description, locale: ogLocale[lang], type: "website" },
+    openGraph: { title: t.meta.title, description: t.meta.description, locale: ogLocale[lang], type: "website", images: [{ url: photos.og, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image" },
   };
 }
 
