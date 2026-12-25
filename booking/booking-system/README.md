@@ -5,7 +5,7 @@ Webアプリ（`booking/src/`）とは**別のGASプロジェクト**。ここ�
 
 ## やっていること（5分ごと）
 
-1. 台帳の持ち主のGmailから、Airbnbの「予約確定」「キャンセル」「ご予約が変更されました」メールと、Agodaの「Agoda予約ID 〜 - 予約確定／キャンセル／変更」メール、Expediaの「Expedia - New／Cancelled／Modified Booking」メール、Trip.comの「新しい予約が入りました（予約番号#…#）」などのメールを探す
+1. 台帳の持ち主のGmailから、Airbnbの「予約確定」「キャンセル」「ご予約が変更されました」メールと、Agodaの「Agoda予約ID 〜 - 予約確定／キャンセル／変更」メール、Expediaの「Expedia - New Booking／Booking Cancellation／Booking Update」メール、Trip.comの「新しい予約が入りました（予約番号#…#）」などのメールを探す
 2. 本文の決まった位置から文字を抜いて、「予約」タブに書く（AIは使わない）
 3. 「Airbnb」タブにiCal URLを入れたリスティングは、Airbnbのカレンダーと日程を突き合わせる。変更メールには新しい日程が載らないので、日程はiCalから直す
 4. 札を付け直す（下の表）
@@ -108,7 +108,8 @@ iCal URLは「Airbnb」タブにだけある。リポジトリやドキュメン
 
 ## Expediaの取り込み（2026-11-20〜）
 
-- 件名「Expedia - New Booking - Arriving on 21 Nov 2026」で種類を決める（New＝確定、Cancelled＝キャンセル、Modified＝変更）。Hotels.com・Vrbo 経由の予約も件名は Expedia
+- 件名「Expedia - New Booking - Arriving on 21 Nov 2026」で種類を決める（New Booking＝確定、Booking Cancellation＝キャンセル、Booking Update＝変更。Cancelled Booking／Modified Booking の語順も読む）。Hotels.com・Vrbo 経由の予約も件名は Expedia
+- 変更メールは「Original Reservation」（変更前）と「Updated Reservation」（変更後）が続けて入り、最後に「Summary of changes」がある。変更後だけを読む。Summary of changes が None（中身の変更なし。2026-12 に届いた2通はこれ）なら台帳は触らず、札も通知も出さない
 - 送り主に `expedia` が入ったメールだけ読む。手で転送したメール（Fwd:）も読む
 - 予約番号は本文の Reservation ID（数字）。「リスティングID」列には Room Type Name（Room Type Code が「RoomCode」のような中身のない値のことがあるので名前を使う）
 - 読むもの：Check-In／Check-Out、Adults、Kids/Ages、Guest（名前と次の行の電話）、Room Type Name、Special Request、合計金額

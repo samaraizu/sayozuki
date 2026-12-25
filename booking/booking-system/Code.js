@@ -125,8 +125,9 @@ const CODE_RE = /HM[A-Z0-9]{8}(?![A-Z0-9])/;
 // 件名「Agoda予約ID 1700000001 - 予約確定 Hotel ホテル所在国: Japan」（英語版は Agoda Booking ID）
 const AGODA_SUBJECT_RE = /Agoda\s*(?:予約\s*ID|Booking\s*ID)\s*[:：#]?\s*(\d{6,12})/i;
 
-// 件名「Expedia - New Booking - Arriving on 21 Nov 2026」（Cancelled／Modified も同じ形。Hotels.com・Vrbo 経由でも件名は Expedia）
-const EXPEDIA_SUBJECT_RE = /(?:Expedia|Hotels\.com|Vrbo)\s*[-–:]\s*(New|Cancel+ed|Modified|Changed?)\s*(?:Booking|Reservation)/i;
+// 件名「Expedia - New Booking - Arriving on 21 Nov 2026」。Hotels.com・Vrbo 経由でも件名は Expedia。
+// 実物（2026-12）のキャンセルと変更は語順が逆で「Expedia - Booking Cancellation - …」「Expedia - Booking Update - …」。どちらの語順も読む
+const EXPEDIA_SUBJECT_RE = /(?:Expedia|Hotels\.com|Vrbo)\s*[-–:]\s*(?:(New|Cancel+ed|Modified|Changed?|Updated?)\s*(?:Booking|Reservation)|(?:Booking|Reservation)\s*(Cancel+(?:ation|ed)|Updated?|Changed?|Modif(?:ied|ication)))\b/i;
 
 // 件名「要対応 - 新しい予約が入りました（予約番号#1359049918075219#）//Action required - New booking received (booking no. #1359049918075219#)」
 const TRIP_SUBJECT_RE = /(?:予約番号|booking\s*no\.?)\s*[:：]?\s*[#＃]?\s*(\d{8,20})/i;
@@ -832,9 +833,9 @@ function parseAgoda_(kind, subject, rawBody, refIso) {
 function classifyExpedia_(subject) {
   const m = clean_(subject).replace(/\n/g, ' ').match(EXPEDIA_SUBJECT_RE);
   if (!m) return null;
-  const k = m[1].toLowerCase();
+  const k = (m[1] || m[2]).toLowerCase();
   if (/^cancel/.test(k)) return 'cancel';
-  if (/^(?:modified|change)/.test(k)) return 'change';
+  if (/^(?:modif|change|update)/.test(k)) return 'change';
   return 'confirm';
 }
 
@@ -875,13 +876,28 @@ function expediaGrid_(body) {
   return out;
 }
 
+// 変更メールは「Original Reservation」（変更前）と「Updated Reservation」（変更後）が同じ形で続き、最後に「Summary of changes」が付く。
+// 変更後だけを body に残す。Summary of changes が None なら中身の変更はない（unchanged）
+function expediaUpdated_(body) {
+  const sum = body.match(/(?:^|\n)[ \t]*Summary of changes[ \t]*[:：]?\s*([^\n]*)/i);
+  const head = sum ? body.slice(0, sum.index) : body;
+  const u = head.search(/(?:^|\n)[ \t]*Updated Reservation\b/i);
+  return { body: u < 0 ? body : head.slice(u), unchanged: !!sum && /^None\.?$/i.test(sum[1].trim()) };
+}
+
 function parseExpedia_(kind, subject, rawBody, refIso) {
-  const body = clean_(String(rawBody || '').replace(/\*/g, '').replace(/<https?:[^>]*>/g, ''));
+  let body = clean_(String(rawBody || '').replace(/\*/g, '').replace(/<https?:[^>]*>/g, ''));
+  let unchanged = false;
+  if (kind === 'change') {
+    const up = expediaUpdated_(body);
+    body = up.body;
+    unchanged = up.unchanged;
+  }
   const rawAll = String(rawBody || '');
   const code = expediaField_(body, '(?:Expedia\\s+)?Reservation\\s*(?:ID|#|Number)|Itinerary\\s*(?:ID|#|Number)', /(\d{6,14})/) ||
                firstGroup_(rawAll, /reservationIds?=(\d{6,14})/i);
   if (!code) return { ok: false, kind: kind, error: 'Reservation IDが見つからない', code: '' };
-  const out = { ok: true, kind: kind, channel: 'Expedia', code: code, warns: [] };
+  const out = { ok: true, kind: kind, channel: 'Expedia', code: code, warns: [], unchanged: unchanged };
 
   // 実物（2026-11）は日程・人数が表で、見出しの行のあとに値の行が並ぶ
   //   Check-In Check-Out Adults Kids/Ages Room Nights Hotel Conf
@@ -922,6 +938,7 @@ function parseExpedia_(kind, subject, rawBody, refIso) {
     expediaField_(body, 'Kids(?:\\s*\\/\\s*Ages)?\\s*[:：]|Children\\s*[:：]|Number of Children\\s*[:：]?', /^(\d+)\b/) || firstGroup_(body, /(\d+)\s*(?:Child(?:ren)?|Kids?)(?![a-z])/i);
   out.adults = adults ? Number(adults) : 0;
   out.children = kids ? Number(kids) : 0;
+  out.noChildren = kids !== '' && Number(kids) === 0; // 「0人」と書いてある（読めなかったのとは別）
   if (!adults) out.warns.push('人数が読めない');
 
   // 名前・電話（Guest: TARO TEST のあとの行に 81 9000000000）
@@ -1631,6 +1648,11 @@ function applyChange_(ctx, p, notes) {
 function applyTyped_(ctx, p, refIso, notes) {
   const ch = p.channel, t = TYPED[ch];
   if (p.kind === 'cancel') return applyTypedCancel_(ctx, p, notes);
+  // 中身の変更がない「変更」メール（ExpediaのSummary of changes が None）。台帳にあれば何もせず、なければ予約として足す
+  if (p.kind === 'change' && p.unchanged) {
+    if (ctx.byCode[p.code]) return '中身の変更なし（台帳はそのまま）';
+    p.kind = 'confirm';
+  }
   ensureType_(ctx, ch, p.roomType, refIso, notes);
   const memoHead = ch + 'の要望：';
   const memo = p.request ? memoHead + p.request : '';
@@ -1661,6 +1683,7 @@ function applyTyped_(ctx, p, refIso, notes) {
       notes.push(p.code + ' の日程が' + ch + 'で変わった：' + md_(oi) + '〜' + md_(oo) + ' → ' + md_(p.checkIn) + '〜' + md_(p.checkOut));
     }
     ['大人', '子ども', '代表者名', 'ゲスト支払額', '受取額'].forEach(function (k) { if (!isBlank_(vals[k])) set_(r, k, vals[k]); });
+    if (p.noChildren) set_(r, '子ども', '');
     if (p.roomType && str_(r.v['リスティングID']) !== p.roomType) { set_(r, 'リスティングID', p.roomType); set_(r, '部屋', ''); }
     result = '変更を反映した';
   } else if (p.refresh) {

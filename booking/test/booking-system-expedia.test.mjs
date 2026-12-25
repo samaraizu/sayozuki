@@ -198,3 +198,106 @@ test('実物の形（HTML本文・getPlainBody とも）：表の日程・人数
     assert.deepStrictEqual([...p.warns], []);
   }
 });
+
+// 2026-12 受信の実物（Expedia経由・Expedia Collect）のキャンセル・変更メールの構造（名前・電話・番号・金額・日時はダミー）。
+// 冒頭のリンクは実物も </a> で閉じていない。変更メールは変更前・変更後が同じ形で続き、最後に Summary of changes
+const SUBJ_CANCEL = 'Expedia - Booking Cancellation - Arriving on 21 Nov 2026';
+const SUBJ_UPDATE = 'Expedia - Booking Update - Arriving on 21 Nov 2026';
+const MAIL_HEAD = (title) => `<html><head><TITLE>${title}</TITLE><STYLE><!-- TD {font-size:13px;} --></STYLE></head><body>
+<font face="arial" size="-1"> NOTICE: The following notice is for hotel partners only.<br><b>HOTEL RESERVATION CONFIRMATIONS: Please provide booking confirmation code.</b><br>Enter confirmation code at <a href="http://x.awstrack.me/L0/http:%2F%2Fwww.expediapartnercentral.com/1/abc=474">www.expediapartnercentral.com <a> <br><br>
+<table width="700"><tr><td class="pageNotificationType">${title}</td><td colspan="2"></td></tr>
+<tr><td rowspan="4"><img src="https://x/logo.png" alt="Expedia Logo"></td><td CLASS="pageHeading">Sayozuki</td></tr><tr><td>Kaminoyama,Yamagata,JPN</td></tr></table><br>
+<table cellpadding="0" cellspacing="0" width="700">
+`;
+const MAIL_BLOCK = (o) => `<tr><td colspan="3"><table><tr><td colspan="3" ALIGN="center">Guest has PRE-PAID</td></tr></table></td></tr>
+<tr><td style="width:30%"><b>Reservation ID: </b><a href="https://x.awstrack.me/L0/https:%2F%2Fapps.expediapartnercentral.com%2Flodging%2Freservations%2FreservationDetails.html%3FreservationIds=2600000001%26htid=1/1/abc=474">2600000001</a></td><td style="width:30%"><b>Guest: </b>TARO  TEST</td><td style="width:40%" align="right">${o.on}</td></tr>
+<tr><td style="width:30%"></td><td style="width:30%">81 9000000000</td></tr>
+<tr><td colspan="3"><b>Guest Email: </b>dummy@m.expediapartnercentral.com</td></tr>
+<tr><td colspan="3">Room Type Code: RoomCode</td></tr>
+<tr><td colspan="3"><table><tr><td>Room Type Name: </td><td style="width:4px"></td><td>${o.room || 'Quadruple Room - Standard'}</td></tr></table></td></tr>
+<tr><td colspan="3">Pricing Model: Per Day Pricing</td></tr>
+<tr><td colspan="3">Payment Instructions: Expedia collects payment from traveler: Hotel invoices Expedia.<div style="display:none;">NotificationType: BookingChange</div></td></tr>
+${o.extra || ''}<tr><td colspan="3"><table width="700"><tr valign="bottom"><td>Check-In</td><td>Check-Out</td><td>Adults</td><td>Kids/Ages</td><td>Room Nights</td><td>Hotel Conf</td>${o.extra ? '<td>Hotel Cancel Conf</td>' : ''}</tr>
+<tr valign="top"><td>${o.in}</td><td>${o.out}</td><td>${o.adults}</td><td>${o.kids}</td><td>${o.nights}</td><td>モバイルアプリで確定済み</td></tr></table>
+<tr valign="bottom"><td colspan="3"><b>Special Request</b></td></tr><tr Valign="BOTTOM"><td colspan="3"></td></tr></td></tr>
+<tr><td colspan="3"><table><tr valign="top"><td><table><tr><td colspan="7"><b>Daily Base Rate - 15,200 JPY</b></td></tr><tr><td>Sat, Nov 21</td><td></td></tr></table></td><td align="right"><table>
+<tr><td align="right">Extra Person: </td><td align="right">3,000 JPY</td></tr><tr><td align="right">Taxes: </td><td align="right">1,800 JPY</td></tr>
+<tr><td align="right"><b>Total Booking Amount: </b></td><td align="right"><b>${o.total} JPY</b></td></tr>
+<tr><td align="right"><b>Amount to Charge Expedia Group: </b></td><td align="right"><b>0 JPY</b></td></tr></table></td></tr></table></td></tr>
+`;
+const MAIL_FOOT = `</table><table width="700"><tr><td align="CENTER">DO NOT DISCLOSE CONTRACTED RATES TO GUESTS</td></tr></table></body></html>`;
+const ORIGINAL = { on: 'Booked on: Nov 1, 2026 9:00 AM PST', in: 'Nov 21, 2026', out: 'Nov 22, 2026', adults: 3, kids: '1\n /12', nights: 1, total: '20,000' };
+const cancelHtml = MAIL_HEAD('Cancellation') + MAIL_BLOCK({ ...ORIGINAL, extra: '<tr><td align="right" colspan="3"><b>Cancelled on: Nov 10, 2026 10:00 AM PST</b></td></tr><tr><td align="right" colspan="3"><b>Cancelled by: Traveler</b></td></tr>' }) + MAIL_FOOT;
+const updateHtml = (after, summary) => MAIL_HEAD('Change') +
+  '<tr><td colspan="3" align="center"><b>Original Reservation</b></td></tr>' + MAIL_BLOCK(ORIGINAL) +
+  '<tr><td colspan="3" align="center"><b>Updated Reservation - please make these changes</b></td></tr>' + MAIL_BLOCK({ ...ORIGINAL, on: 'Changed on:  Nov 10, 2026 10:00 AM PST', ...after }) +
+  `<tr><td colspan="3"><b>Summary of changes</b></td></tr><tr><td colspan="3">${summary}</td></tr>` + MAIL_FOOT;
+const ledger = (over) => {
+  const res = table([{ '媒体': 'Expedia', '予約番号': '2600000001', 'ステータス': '確定', '部屋': '301', 'チェックイン': '2026-11-21', 'チェックアウト': '2026-11-22', '大人': 3, '子ども': 1, '代表者名': 'TARO TEST', 'リスティングID': 'Quadruple Room - Standard', 'ゲスト支払額': 20000, ...over }]);
+  const c = X.makeCtx_(res, table([]), table(ROOMS), table([]), table([{ 'Expediaの部屋タイプ': 'Quadruple Room - Standard', '部屋': '301' }]));
+  return { res, c, notes: [] };
+};
+
+test('実物の件名：Booking Cancellation＝キャンセル、Booking Update＝変更', () => {
+  assert.strictEqual(X.classifyExpedia_(SUBJ_CANCEL), 'cancel');
+  assert.strictEqual(X.classifyExpedia_(SUBJ_UPDATE), 'change');
+  assert.strictEqual(X.classifyExpedia_('Fwd: ' + SUBJ_CANCEL), 'cancel');
+  assert.strictEqual(X.classifyExpedia_('Expedia - Booking trends for your property'), null);
+});
+
+test('キャンセル（実物の形）：台帳の行がキャンセルになる。2回目は何もしない', () => {
+  const { res, c, notes } = ledger();
+  const parse = () => X.parseExpedia_(X.classifyExpedia_(SUBJ_CANCEL), SUBJ_CANCEL, X.htmlText_(cancelHtml), '2026-11-11');
+  const p = parse();
+  assert.strictEqual(p.ok, true);
+  assert.strictEqual(p.code, '2600000001');
+  assert.strictEqual(p.checkIn, '2026-11-21');
+  assert.strictEqual(p.checkOut, '2026-11-22');
+  assert.strictEqual(X.applyMail_(c, p, '2026-11-11', notes), 'キャンセルにした');
+  assert.strictEqual(res.rows[0].v['ステータス'], 'キャンセル');
+  assert.strictEqual(notes.length, 1);
+  assert.strictEqual(X.applyMail_(c, parse(), '2026-11-11', notes), '既にキャンセルだった');
+  assert.strictEqual(notes.length, 1);
+});
+
+test('変更（実物の形）：変更前ではなく変更後（Updated Reservation）を台帳に入れる', () => {
+  const { res, c, notes } = ledger();
+  const html = updateHtml({ in: 'Nov 22, 2026', out: 'Nov 24, 2026', adults: 2, kids: 0, nights: 2, total: '30,000' }, 'Check-In date changed');
+  const p = X.parseExpedia_(X.classifyExpedia_(SUBJ_UPDATE), SUBJ_UPDATE, X.htmlText_(html), '2026-11-11');
+  assert.strictEqual(p.unchanged, false);
+  assert.deepStrictEqual([...p.warns], []);
+  assert.strictEqual(p.payAtHotel, false);
+  assert.strictEqual(X.applyMail_(c, p, '2026-11-11', notes), '変更を反映した');
+  const v = res.rows[0].v;
+  assert.strictEqual(v['チェックイン'], '2026-11-22');
+  assert.strictEqual(v['チェックアウト'], '2026-11-24');
+  assert.strictEqual(v['大人'], 2);
+  assert.strictEqual(v['子ども'], ''); // 1人 → 0人
+  assert.strictEqual(v['ゲスト支払額'], 30000);
+  assert.strictEqual(v['代表者名'], 'TARO TEST');
+  assert.strictEqual(v['部屋'], '301');
+  assert.ok(X.tagsOf_(res.rows[0]).some((t) => t.startsWith(X.TAG.CHANGED)));
+  assert.ok(notes.some((n) => /11\/21〜11\/22 → 11\/22〜11\/24/.test(n)));
+});
+
+test('変更（Summary of changes が None）：台帳にあれば触らず通知も札も出さない。なければ予約として足す', () => {
+  const html = updateHtml({}, 'None');
+  const parse = () => X.parseExpedia_('change', SUBJ_UPDATE, X.htmlText_(html), '2026-11-11');
+  assert.strictEqual(parse().unchanged, true);
+  const { res, c, notes } = ledger({ '部屋': '月山', '大人': 4 }); // 人が直した値
+  assert.match(X.applyMail_(c, parse(), '2026-11-11', notes), /変更なし/);
+  assert.deepStrictEqual(Object.keys(res.rows[0].dirty), []);
+  assert.strictEqual(res.rows[0].v['大人'], 4);
+  assert.deepStrictEqual(notes, []);
+
+  const cancelled = ledger({ 'ステータス': 'キャンセル' });
+  X.applyMail_(cancelled.c, parse(), '2026-11-11', cancelled.notes);
+  assert.strictEqual(cancelled.res.rows[0].v['ステータス'], 'キャンセル');
+
+  const res2 = table([]); res2.sheet = null;
+  const c2 = X.makeCtx_(res2, table([]), table(ROOMS), table([]), table([{ 'Expediaの部屋タイプ': 'Quadruple Room - Standard', '部屋': '301' }]));
+  const notes2 = [];
+  assert.strictEqual(X.applyMail_(c2, parse(), '2026-11-11', notes2), '追加');
+  assert.strictEqual(res2.rows[0].v['チェックイン'], '2026-11-21');
+  assert.ok(!X.tagsOf_(res2.rows[0]).some((t) => t.startsWith(X.TAG.CHANGED)));
+});
