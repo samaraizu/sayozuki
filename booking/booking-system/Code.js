@@ -799,7 +799,7 @@ function parseAgoda_(kind, subject, rawBody, refIso) {
   out.children = kids ? Number(kids[1]) : 0;
   if (!adults) out.warns.push('人数が読めない');
 
-  // 名前・電話（予約者情報：顧客情報 - 氏名: YI WAH TSANG, 電話番号:000 00000）
+  // 名前・電話（予約者情報：顧客情報 - 氏名: HANAKO TEST, 電話番号:000 00000）
   out.name = (firstGroup_(body, /氏名[ \t]*[:：][ \t]*([^,，\n]+)/) || '').trim();
   if (!out.name) {
     const first = firstGroup_(body, /(?:宿泊者氏名[（(]名[)）]|Customer First Name)[^\n]*\n([^\n]+)/i).trim();
@@ -1022,7 +1022,7 @@ function parseTrip_(kind, subject, rawBody, refIso) {
   out.children = kids ? Number(kids[1]) : 0;
   if (!adults) out.warns.push('人数が読めない');
 
-  // 名前（宿泊者姓名: CHOY/JANE ＝ 姓/名。複数なら先頭の人）
+  // 名前（宿泊者姓名: TEST/TARO ＝ 姓/名。複数なら先頭の人）
   const raw = (expediaField_(body, '宿泊者姓名\\s*[:：]|Guest Name\\s*[:：]') || '').split(/[,，、;]/)[0].trim();
   const nm = raw.split('/').map(function (x) { return x.trim(); }).filter(Boolean);
   out.name = nm.length === 2 ? nm[1] + ' ' + nm[0] : nm.join(' ');
