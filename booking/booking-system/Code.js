@@ -129,7 +129,7 @@ const AGODA_SUBJECT_RE = /Agoda\s*(?:予約\s*ID|Booking\s*ID)\s*[:：#]?\s*(\d{
 // 実物（2026-12）のキャンセルと変更は語順が逆で「Expedia - Booking Cancellation - …」「Expedia - Booking Update - …」。どちらの語順も読む
 const EXPEDIA_SUBJECT_RE = /(?:Expedia|Hotels\.com|Vrbo)\s*[-–:]\s*(?:(New|Cancel+ed|Modified|Changed?|Updated?)\s*(?:Booking|Reservation)|(?:Booking|Reservation)\s*(Cancel+(?:ation|ed)|Updated?|Changed?|Modif(?:ied|ication)))\b/i;
 
-// 件名「要対応 - 新しい予約が入りました（予約番号#1359049918075219#）//Action required - New booking received (booking no. #1359049918075219#)」
+// 件名「要対応 - 新しい予約が入りました（予約番号#1300000000000001#）//Action required - New booking received (booking no. #1300000000000001#)」
 const TRIP_SUBJECT_RE = /(?:予約番号|booking\s*no\.?)\s*[:：]?\s*[#＃]?\s*(\d{8,20})/i;
 
 // 部屋タイプで部屋を決める媒体。メールには部屋タイプしか書いていないので、媒体ごとのタブで部屋に紐付ける
@@ -800,7 +800,7 @@ function parseAgoda_(kind, subject, rawBody, refIso) {
   out.children = kids ? Number(kids[1]) : 0;
   if (!adults) out.warns.push('人数が読めない');
 
-  // 名前・電話（予約者情報：顧客情報 - 氏名: YI WAH TSANG, 電話番号:000 00000）
+  // 名前・電話（予約者情報：顧客情報 - 氏名: HANAKO TEST, 電話番号:000 00000）
   out.name = (firstGroup_(body, /氏名[ \t]*[:：][ \t]*([^,，\n]+)/) || '').trim();
   if (!out.name) {
     const first = firstGroup_(body, /(?:宿泊者氏名[（(]名[)）]|Customer First Name)[^\n]*\n([^\n]+)/i).trim();
@@ -1039,7 +1039,7 @@ function parseTrip_(kind, subject, rawBody, refIso) {
   out.children = kids ? Number(kids[1]) : 0;
   if (!adults) out.warns.push('人数が読めない');
 
-  // 名前（宿泊者姓名: CHOY/JANE ＝ 姓/名。複数なら先頭の人）
+  // 名前（宿泊者姓名: TEST/TARO ＝ 姓/名。複数なら先頭の人）
   const raw = (expediaField_(body, '宿泊者姓名\\s*[:：]|Guest Name\\s*[:：]') || '').split(/[,，、;]/)[0].trim();
   const nm = raw.split('/').map(function (x) { return x.trim(); }).filter(Boolean);
   out.name = nm.length === 2 ? nm[1] + ' ' + nm[0] : nm.join(' ');
