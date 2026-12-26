@@ -128,7 +128,7 @@ const AGODA_SUBJECT_RE = /Agoda\s*(?:予約\s*ID|Booking\s*ID)\s*[:：#]?\s*(\d{
 // 件名「Expedia - New Booking - Arriving on 21 Nov 2026」（Cancelled／Modified も同じ形。Hotels.com・Vrbo 経由でも件名は Expedia）
 const EXPEDIA_SUBJECT_RE = /(?:Expedia|Hotels\.com|Vrbo)\s*[-–:]\s*(New|Cancel+ed|Modified|Changed?)\s*(?:Booking|Reservation)/i;
 
-// 件名「要対応 - 新しい予約が入りました（予約番号#1359049918075219#）//Action required - New booking received (booking no. #1359049918075219#)」
+// 件名「要対応 - 新しい予約が入りました（予約番号#1300000000000001#）//Action required - New booking received (booking no. #1300000000000001#)」
 const TRIP_SUBJECT_RE = /(?:予約番号|booking\s*no\.?)\s*[:：]?\s*[#＃]?\s*(\d{8,20})/i;
 
 // 部屋タイプで部屋を決める媒体。メールには部屋タイプしか書いていないので、媒体ごとのタブで部屋に紐付ける
