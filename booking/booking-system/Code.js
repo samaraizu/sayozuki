@@ -31,7 +31,7 @@
  *
  * スクリプトプロパティ（コードは公開リポジトリにも置くので、アドレスはここに書かない）
  *   NOTIFY_TO  … 通知メールを足す宛先（カンマ区切り）。スクリプトを作ったアカウントには何もしなくても送る
- *   SLACK_WEBHOOK_URL … 通知メールと同じ文を送る Slack の Incoming Webhook。空なら送らない
+ *   SLACK_WEBHOOK_URL … 通知メールと同じ文を送る Slack の Incoming Webhook。空なら送らない。満室アラートはメールに載せず、ここにだけ送る
  *   calendarId … setupCalendar が自動で入れる。手で触らない
  *   CF_SYNC_URL   … Cloudflare版の予約管理（https://booking.sayozuki.com）。空なら同期しない
  *   CF_SYNC_TOKEN … Cloudflare版と同じ合言葉（Worker の Secret SYNC_TOKEN と同じ値）
@@ -485,19 +485,31 @@ function searchMail_(days, processed, opts) {
 
 function sendNotes_(ss, notes) {
   if (!notes.length) return;
-  const extra = String(PropertiesService.getScriptProperties().getProperty('NOTIFY_TO') || '')
-    .split(',').map(function (s) { return s.trim(); });
-  const to = [Session.getEffectiveUser().getEmail()].concat(extra).filter(Boolean).join(',');
-  const subject = notes.length === 1
-    ? '【小夜月】' + notes[0].split('\n')[0].slice(0, 60)
-    : '【小夜月】要確認 ' + notes.length + '件';
-  const body = notes.map(function (n) { return '・' + n; }).join('\n') + '\n\n予約台帳：' + ss.getUrl();
-  GmailApp.sendEmail(to, subject, body);
-  postSlack_(subject, notes, ss.getUrl());
+  // 満室アラートは Slack だけ。メールには載せない（満室アラートだけの回はメールを出さない）
+  const mailNotes = notes.filter(function (n) { return !isSlackOnlyNote_(n); });
+  if (mailNotes.length) {
+    const extra = String(PropertiesService.getScriptProperties().getProperty('NOTIFY_TO') || '')
+      .split(',').map(function (s) { return s.trim(); });
+    const to = [Session.getEffectiveUser().getEmail()].concat(extra).filter(Boolean).join(',');
+    const body = mailNotes.map(function (n) { return '・' + n; }).join('\n') + '\n\n予約台帳：' + ss.getUrl();
+    GmailApp.sendEmail(to, noteSubject_(mailNotes), body);
+  }
+  postSlack_(noteSubject_(notes), notes, ss.getUrl());
 }
 
-// 通知メールと同じ中身を Slack にも送る（スクリプトプロパティ SLACK_WEBHOOK_URL を入れたときだけ）。
-// 失敗してもメールは送ってあるので、実行ログに残すだけで止めない
+function noteSubject_(notes) {
+  return notes.length === 1
+    ? '【小夜月】' + notes[0].split('\n')[0].slice(0, 60)
+    : '【小夜月】要確認 ' + notes.length + '件';
+}
+
+// メールには載せず Slack だけに出す通知
+function isSlackOnlyNote_(note) {
+  return /^満室アラート：/.test(String(note));
+}
+
+// 通知を Slack にも送る（スクリプトプロパティ SLACK_WEBHOOK_URL を入れたときだけ）。満室アラートはここにだけ出る。
+// 失敗しても実行ログに残すだけで止めない
 function postSlack_(subject, notes, ssUrl) {
   const url = String(PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK_URL') || '').trim();
   if (!url) return false;
