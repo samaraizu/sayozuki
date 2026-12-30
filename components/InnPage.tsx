@@ -4,6 +4,7 @@ import { OnsenRipples } from "@/components/OnsenRipples";
 import { OtaIcon } from "@/components/OtaIcon";
 import { FoodMap } from "@/components/FoodMap";
 import { Photo } from "@/components/Photo";
+import { CouponTicket } from "@/components/CouponTicket";
 import { Reservation } from "@/components/Reservation";
 import { RoomSaleBadge } from "@/components/RoomSaleBadge";
 import { Mascot, MascotSays, Sparkle } from "@/components/Mascot";
@@ -11,9 +12,10 @@ import { SkiPanorama } from "@/components/SkiScene";
 import { Heading, PhoneIcon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { dictionaries, fmt, formatYen, localePath, type Locale } from "@/lib/i18n";
+import { foodPublished } from "@/lib/food";
 import { products } from "@/lib/shop";
 import { innExtras, isFamilyRoom } from "@/lib/inn-extras";
-import { bookingRules, directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
+import { directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
 import { skiDict } from "@/lib/ski";
 import { shopUrl } from "@/lib/urls";
 
@@ -98,9 +100,8 @@ export function InnPage({ lang }: { lang: Locale }) {
               <br />
               {t.about.lead[1]}
             </h1>
-            <a href={reserveHref} className="flex flex-wrap items-center gap-x-3 gap-y-1 self-start rounded-2xl border border-wood/40 bg-white/70 px-4 py-2.5">
-              <span className="rounded-full bg-wood px-3 py-0.5 text-[12px] font-bold text-white">{fmt(t.book.bestRateBadge, { pct: bookingRules.directDiscount })}</span>
-              <span className="text-[14px] font-bold">{t.book.bestRateTitle}</span>
+            <a href={reserveHref} className="block transition-transform hover:-translate-y-0.5">
+              <CouponTicket t={t} />
             </a>
 
             {/* 空室を見る：日程を下の空室カレンダー（#reserve）へ持っていく */}
@@ -289,8 +290,8 @@ export function InnPage({ lang }: { lang: Locale }) {
           </div>
         </section>
 
-        {/* 近くのごはん（/food）への入口。いまは日本語だけ */}
-        {lang === "ja" && (
+        {/* 近くのごはん（/food）への入口。公開したら出す。いまは日本語だけ */}
+        {foodPublished && lang === "ja" && (
           <section aria-labelledby="food-title" className="grid overflow-hidden rounded-[32px] bg-white shadow-soft md:grid-cols-[1.25fr_1fr]">
             <FoodMap shape="phone" className="md:hidden" />
             <FoodMap shape="card" className="hidden md:block" />

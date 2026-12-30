@@ -118,14 +118,16 @@ export const bookingRules = {
   /** 入湯税（大人1人1泊）。現地払い */
   bathTax: 300,
   /**
-   * 公式サイト（HPの事前決済）限定の割引（%）。室料だけに掛け、食事・入湯税は対象外。
-   * 「他の予約サイトより最安値」とうたうので、OTA の料金は lib/site.ts の rooms の定価より下げないこと
+   * 公式サイト限定クーポン（%）。いつでも自動で付く。室料だけに掛け、食事・入湯税は対象外。
+   * 早割と足した割引に決済手数料を加えても、OTA の手数料を下回るように決める（計算は Notion のタスクにある）
    */
-  directDiscount: 10,
+  directDiscount: 5,
+  /** 早割。ご到着の daysBefore 日前までの予約に、クーポンへ上乗せする（%） */
+  earlyBird: { daysBefore: 30, pct: 3 },
 };
 
-/** 公式サイト価格（室料の定価から directDiscount を引いた額） */
-export const directPrice = (list: number) => list - Math.round((list * bookingRules.directDiscount) / 100);
+/** 公式サイト価格（室料の定価からクーポンを引いた額。早割は含まない） */
+export const directPrice = (list: number, pct: number = bookingRules.directDiscount) => list - Math.round((list * pct) / 100);
 
 /**
  * キャンセル料（事前決済の予約）。日数はご到着日の何日前か。上から順に当てはめる。

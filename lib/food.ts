@@ -2,6 +2,9 @@
  * 近くのごはん（/food）の店。2026-12-30 に各サイトを照らし合わせたもの。載せる前に各店へ確かめる。
  * at は宿からの距離（東へ m, 北へ m）。国土地理院の住所検索で出した位置
  */
+/** 近くのごはんページを公開したら true。予約の確認メールにリンクが入る（日本語だけ） */
+export const foodPublished = false;
+
 export type Way = "walk" | "bus" | "car";
 export type FoodShop = {
   id: string;

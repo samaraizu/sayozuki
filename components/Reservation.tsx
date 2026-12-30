@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
+import { CouponTicket } from "@/components/CouponTicket";
 import { GaEvent, sendGa } from "@/components/GaEvent";
 import { startReservation, type ReserveState } from "@/app/reserve-actions";
 import { addDays, roomStatus, type Availability, type RoomStatus } from "@/lib/availability";
 import { fmt, formatYen, htmlLang, type Dict, type Locale } from "@/lib/i18n";
-import { isBusyNight, quote, type MealPlan } from "@/lib/pricing";
+import { isBusyNight, isEarlyBird, quote, type MealPlan } from "@/lib/pricing";
 import { ARRIVAL_TIMES, HOLD_MINUTES } from "@/lib/reserve-config";
 import { bookingRules, meals, rooms } from "@/lib/site";
 
@@ -126,8 +127,9 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
     return out;
   }, [data, checkIn, nights, guests]);
   const freeRooms = rooms.filter((r) => statuses[r.name] === "free");
+  const early = !!data && !!checkIn && isEarlyBird(checkIn, data.today);
   const pickedRoom = room && statuses[room] === "free" ? room : "";
-  const q = pickedRoom && checkIn && nights ? quote(pickedRoom, checkIn, nights, guests, plan) : null;
+  const q = pickedRoom && checkIn && nights ? quote(pickedRoom, checkIn, nights, guests, plan, early) : null;
 
   const errorText =
     state.error === "unavailable"
@@ -210,7 +212,7 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
     lang,
     items: [{ item_id: pickedRoom, item_name: pickedRoom, price: value, quantity: 1 }],
   });
-  const roomOnly = pickedRoom && checkIn && nights ? quote(pickedRoom, checkIn, nights, guests, "none") : null;
+  const roomOnly = pickedRoom && checkIn && nights ? quote(pickedRoom, checkIn, nights, guests, "none", early) : null;
 
   return (
     <form
@@ -221,17 +223,16 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
         <GaEvent name="search_rooms" params={{ check_in: checkIn, nights, guests, free_rooms: freeRooms.length, lang }} />
       )}
       {roomOnly && <GaEvent name="select_item" params={{ ...gaItem(roomOnly.roomTotal), nights, guests }} />}
-      {/* 公式サイト最安値のお知らせ。割引率は lib/site.ts の bookingRules.directDiscount */}
-      <div className="flex flex-col gap-1 rounded-[20px] border border-wood/40 bg-kinari/60 px-5 py-4 lg:col-span-2 md:flex-row md:items-center md:gap-4">
-        <span className="self-start rounded-full bg-wood px-3 py-1 text-[12px] font-bold text-white md:self-auto">{fmt(b.bestRateBadge, { pct: bookingRules.directDiscount })}</span>
-        <span className="font-mincho text-[17px] font-bold">{b.bestRateTitle}</span>
-        <span className="text-[13px] text-slate">{fmt(b.bestRateBody, { pct: bookingRules.directDiscount })}</span>
+      {/* いつでも付くクーポンと早割。率は lib/site.ts の bookingRules */}
+      <div className="lg:col-span-2">
+        <CouponTicket t={t} wide early={early} />
       </div>
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="room" value={pickedRoom} />
       <input type="hidden" name="checkIn" value={checkIn ?? ""} />
       <input type="hidden" name="nights" value={nights || ""} />
       <input type="hidden" name="guests" value={guests} />
+      <input type="hidden" name="early" value={early ? "1" : ""} />
       <input type="hidden" name="meal" value={plan} />
 
       <div className="flex min-w-0 flex-col gap-4">
@@ -308,7 +309,7 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
                 const st = statuses[r.name] ?? "unknown";
                 const can = st === "free";
                 const on = pickedRoom === r.name;
-                const rq = can ? quote(r.name, checkIn, nights, guests, "none") : null;
+                const rq = can ? quote(r.name, checkIn, nights, guests, "none", early) : null;
                 return (
                   <li key={r.name}>
                     <button
@@ -445,6 +446,12 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
               <p className="flex justify-between gap-3 font-bold text-umber">
                 <span>{fmt(b.discountLine, { pct: bookingRules.directDiscount })}</span>
                 <span className="tabular-nums">−{yen(q.discount)}</span>
+              </p>
+            )}
+            {q.earlyDiscount > 0 && (
+              <p className="flex justify-between gap-3 font-bold text-umber">
+                <span>{fmt(b.earlyLine, { pct: bookingRules.earlyBird.pct })}</span>
+                <span className="tabular-nums">−{yen(q.earlyDiscount)}</span>
               </p>
             )}
             {q.breakfast > 0 && (

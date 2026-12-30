@@ -12,12 +12,14 @@ export type Quote = {
   room: Room;
   nights: number;
   guests: number;
-  /** 1泊ずつの室料（追加人数・繁忙期込み）。list は定価、amount は公式サイト割引後 */
+  /** 1泊ずつの室料（追加人数・繁忙期込み）。list は定価、amount はクーポンと早割を引いた額 */
   perNight: { date: string; list: number; amount: number; busy: boolean }[];
   /** 室料の定価の合計 */
   roomList: number;
-  /** 公式サイト割引の額 */
+  /** 公式サイト限定クーポンの額 */
   discount: number;
+  /** 早割の額（対象でなければ 0） */
+  earlyDiscount: number;
   /** 割引後の室料 */
   roomTotal: number;
   extraGuests: number;
@@ -39,20 +41,28 @@ export function isBusyNight(date: string) {
 /** 1名追加ごとの額（2名料金の半分） */
 export const extraGuestPrice = (room: Room) => Math.round(room.price / 2);
 
-export function quote(roomName: string, checkIn: string, nights: number, guests: number, plan: MealPlan): Quote | null {
+/** 早割の対象か。today は日本時間の今日 */
+export const isEarlyBird = (checkIn: string, today: string) => checkIn >= addDays(today, bookingRules.earlyBird.daysBefore);
+
+/** 日本時間の今日（yyyy-MM-dd） */
+export const todayJst = (now = Date.now()) => new Date(now + 9 * 3600_000).toISOString().slice(0, 10);
+
+export function quote(roomName: string, checkIn: string, nights: number, guests: number, plan: MealPlan, early: boolean): Quote | null {
   const room = rooms.find((r) => r.name === roomName);
   if (!room || !/^\d{4}-\d{2}-\d{2}$/.test(checkIn)) return null;
   if (!Number.isInteger(nights) || nights < 1 || nights > bookingRules.maxNights) return null;
   if (!Number.isInteger(guests) || guests < 1 || guests > room.capacity) return null;
   const extraGuests = Math.max(0, guests - bookingRules.baseGuests);
+  const pct = bookingRules.directDiscount + (early ? bookingRules.earlyBird.pct : 0);
   const perNight = Array.from({ length: nights }, (_, i) => {
     const date = addDays(checkIn, i);
     const busy = isBusyNight(date);
     const list = room.price + extraGuests * extraGuestPrice(room) + (busy ? bookingRules.busySurcharge : 0);
-    return { date, busy, list, amount: directPrice(list) };
+    return { date, busy, list, amount: directPrice(list, pct) };
   });
   const roomList = perNight.reduce((s, n) => s + n.list, 0);
   const roomTotal = perNight.reduce((s, n) => s + n.amount, 0);
+  const discount = perNight.reduce((s, n) => s + n.list - directPrice(n.list), 0);
   const breakfast = plan === "breakfast" || plan === "both" ? mealPrices.breakfast * guests * nights : 0;
   const dinner = plan === "dinner" || plan === "both" ? mealPrices.dinner * guests * nights : 0;
   return {
@@ -61,7 +71,8 @@ export function quote(roomName: string, checkIn: string, nights: number, guests:
     guests,
     perNight,
     roomList,
-    discount: roomList - roomTotal,
+    discount,
+    earlyDiscount: roomList - roomTotal - discount,
     roomTotal,
     extraGuests,
     busyNights: perNight.filter((n) => n.busy).length,

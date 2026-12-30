@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { FoodFinder, InnDinner, Noren } from "@/components/FoodPage";
 import { PageRings } from "@/components/PageRings";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { foodPublished } from "@/lib/food";
 
 // デザイン確認用の下書き。店の位置と夜の営業は、公開の前に確かめる
 export const metadata: Metadata = { title: "近くのごはん｜小夜月", robots: { index: false } };
 
 export default function Food() {
+  if (!foodPublished && process.env.NODE_ENV === "production") notFound();
   return (
     <div className="min-h-dvh bg-page text-navy">
       <PageRings />

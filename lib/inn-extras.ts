@@ -54,7 +54,7 @@ const jaExtras: InnExtras = {
       {
         big: String(bookingRules.directDiscount),
         unit: "%オフ",
-        title: "公式サイトがいちばんお得",
+        title: "公式サイト限定クーポン",
         body: `公式サイトからのご予約は室料${bookingRules.directDiscount}%オフ。お支払いが済んだ時点でご予約が確定します。`,
       },
     ],
@@ -101,8 +101,8 @@ const jaExtras: InnExtras = {
         : []),
       ...(bath ? [{ q: "温泉は何時まで入れますか？", a: [`大浴場は${bath}`] }] : []),
       {
-        q: "いちばんお得な予約方法は？",
-        a: [`公式サイトからのご予約です。室料が${bookingRules.directDiscount}%オフになり、公式サイト価格は1室${yenJa(minDirect)}からです（素泊まり・2名様1室）。`],
+        q: "公式サイトのクーポンはどう使いますか？",
+        a: [`公式サイトからご予約いただくと、自動で室料が${bookingRules.directDiscount}%オフになります。ご到着の${bookingRules.earlyBird.daysBefore}日前までなら、早割でさらに${bookingRules.earlyBird.pct}%オフ。クーポンを引いた価格は1室${yenJa(minDirect)}からです（素泊まり・2名様1室）。`],
       },
       {
         q: "支払い方法は？",
