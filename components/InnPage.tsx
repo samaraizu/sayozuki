@@ -15,7 +15,7 @@ import { dictionaries, fmt, formatYen, localePath, type Locale } from "@/lib/i18
 import { foodPublished } from "@/lib/food";
 import { products } from "@/lib/shop";
 import { innExtras, isFamilyRoom } from "@/lib/inn-extras";
-import { directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
+import { dayBath, directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
 import { skiDict } from "@/lib/ski";
 import { shopUrl } from "@/lib/urls";
 
@@ -220,6 +220,55 @@ export function InnPage({ lang }: { lang: Locale }) {
           </div>
           <Photo src={photos.onsen} alt={t.onsen.alt} sizes="(min-width: 768px) 50vw, 100vw" className="order-1 aspect-[4/3] rounded-[24px] md:order-2 md:aspect-auto md:h-[420px]" />
         </section>
+
+        {/* 日帰り温泉（宿泊なしの入浴）。訳がある言語だけ出す（いまは日本語だけ） */}
+        {extras && (
+          <section id="dayuse" aria-labelledby="dayuse-title" className="-mt-8 scroll-mt-6 rounded-[32px] bg-white p-6 shadow-soft md:-mt-14 md:p-10">
+            <div className="grid gap-6 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-10">
+              <div className="flex flex-col gap-2">
+                <p className="text-[12px] font-bold tracking-[0.24em] text-teal">DAY USE</p>
+                <h2 id="dayuse-title" className="font-mincho text-[26px] font-bold leading-snug md:text-[32px]">{extras.dayBath.title}</h2>
+                <p className="text-[15px] leading-8 text-slate">{extras.dayBath.lead}</p>
+              </div>
+              <div className="flex flex-col gap-3">
+                {extras.dayBath.plans.map((p) => (
+                  <div key={p.name} className="flex items-center justify-between gap-3 rounded-2xl bg-sky px-4 py-3.5">
+                    <span className="flex flex-col">
+                      <span className="font-bold">{p.name}</span>
+                      <span className="text-[12px] text-slate">{p.note}</span>
+                    </span>
+                    <span className="text-lg font-bold tabular-nums">{p.price}</span>
+                  </div>
+                ))}
+                {extras.dayBath.info.length > 0 && (
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-1 text-[14px]">
+                    {extras.dayBath.info.map((i) => (
+                      <div key={i.label} className="contents">
+                        <dt className="font-bold">{i.label}</dt>
+                        <dd className="text-slate">{i.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                <p className="px-1 text-[13px] leading-6 text-slate">{extras.dayBath.lineNote}</p>
+                {dayBath.lineUrl ? (
+                  <a
+                    href={dayBath.lineUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-12 items-center justify-center rounded-2xl bg-[#06c755] px-6 text-[15px] font-bold text-white transition-opacity hover:opacity-90"
+                  >
+                    {extras.dayBath.lineCta}
+                  </a>
+                ) : (
+                  <span aria-disabled className="flex h-12 items-center justify-center rounded-2xl bg-frost px-6 text-[15px] font-bold text-slate">
+                    {extras.dayBath.lineSoon}
+                  </span>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* スキー場ページへの入口 */}
         <section aria-labelledby="ski-title" className="relative isolate overflow-hidden rounded-[32px]">

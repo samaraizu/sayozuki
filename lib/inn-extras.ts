@@ -6,7 +6,7 @@
  */
 import { ja } from "@/lib/i18n/ja";
 import type { Locale } from "@/lib/i18n";
-import { bookingRules, directPrice, meals, rooms, site, stay } from "@/lib/site";
+import { bookingRules, dayBath, directPrice, meals, rooms, site, stay } from "@/lib/site";
 
 export type InnExtras = {
   heroTel: string;
@@ -14,6 +14,15 @@ export type InnExtras = {
   roomGroups: { family: { title: string; body: string }; pair: { title: string; body: string } };
   flow: { title: string; lead: string; steps: { title: string; body: string }[] };
   faq: { nav: string; title: string; lead: string; items: { q: string; a: string[] }[] };
+  dayBath: {
+    title: string;
+    lead: string;
+    plans: { name: string; note: string; price: string }[];
+    info: { label: string; value: string }[];
+    lineCta: string;
+    lineSoon: string;
+    lineNote: string;
+  };
 };
 
 /** 3名以上で泊まれる部屋（ご家族・グループ向け）かどうか */
@@ -33,9 +42,25 @@ const capList = [...new Set(familyCaps)]
   .join("、");
 const busyList = bookingRules.busySeasons.map((s) => `${s.label}（${mmdd(s.from)}〜${mmdd(s.to)}）`).join("・");
 const bath = stay.bathHours === "24h" ? "24時間いつでもお入りいただけます。" : null;
+const dayBathPrivate = `${dayBath.privateRoomUnit ?? ""}${yenJa(dayBath.privateRoom)}`;
 
 const jaExtras: InnExtras = {
   heroTel: "お電話でのお問い合わせ",
+  dayBath: {
+    title: "日帰り温泉",
+    lead: "ご宿泊でなくても、かみのやまの湯に浸かっていただけます。湯上がりは個室でひと休みも。",
+    plans: [
+      { name: "日帰り入浴", note: "温泉のみ", price: `お一人様${yenJa(dayBath.bathOnly)}` },
+      { name: "個室休憩", note: "休憩用の個室とドリンク付き", price: dayBathPrivate },
+    ],
+    info: [
+      ...(dayBath.hours ? [{ label: "受付時間", value: dayBath.hours }] : []),
+      ...(dayBath.closedDays ? [{ label: "定休日", value: dayBath.closedDays }] : []),
+    ],
+    lineCta: "公式LINEで日帰り温泉を申し込む",
+    lineSoon: "公式LINE（準備中）",
+    lineNote: "日帰り温泉のご案内・お申し込みは、公式LINEで承ります。",
+  },
   reasons: {
     title: "小夜月が選ばれる理由",
     items: [
@@ -100,6 +125,10 @@ const jaExtras: InnExtras = {
         ? [{ q: "チェックイン・チェックアウトの時間は？", a: [`チェックインは${stay.checkIn}から、チェックアウトは${stay.checkOut}です。`] }]
         : []),
       ...(bath ? [{ q: "温泉は何時まで入れますか？", a: [`大浴場は${bath}`] }] : []),
+      {
+        q: "日帰りで温泉だけ入れますか？",
+        a: [`はい。日帰り入浴はお一人様${yenJa(dayBath.bathOnly)}、休憩用の個室とドリンク付きは${dayBathPrivate}です。ご案内・お申し込みは公式LINEで承ります。`],
+      },
       {
         q: "公式サイトのクーポンはどう使いますか？",
         a: [`公式サイトからご予約いただくと、自動で室料が${bookingRules.directDiscount}%オフになります。ご到着の${bookingRules.earlyBird.daysBefore}日前までなら、早割でさらに${bookingRules.earlyBird.pct}%オフ。クーポンを引いた価格は1室${yenJa(minDirect)}からです（素泊まり・2名様1室）。`],

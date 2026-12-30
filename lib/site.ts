@@ -166,6 +166,25 @@ export const stay = {
   roomOrder: { open: "6:00", lastOrder: "22:30" }, // 夕食・朝食は事前予約制で、客室オーダーでは受けない
 };
 
+/**
+ * 日帰り温泉（宿泊なしの入浴）。トップの「日帰り温泉」ブロックとよくある質問で使う（いまは日本語だけ）。
+ * 受付時間・定休日・予約の要否はまだ決まっていないので null。決まったら入れると画面に出る。
+ * lineUrl は公式LINEの友だち追加URL。空のあいだはボタンを「準備中」として出す。
+ */
+export const dayBath = {
+  /** 入浴のみ（お一人様、円） */
+  bathOnly: 600,
+  /** 個室（休憩スペース）とドリンク付き（円） */
+  privateRoom: 1500,
+  /** 個室料金の単位（例 "お一人様"、"1室"）。未確認のあいだは null で単位を出さない */
+  privateRoomUnit: null as string | null,
+  /** 受付時間（例 "11:00〜15:00"）。未定は null */
+  hours: null as string | null,
+  /** 定休日（例 "水曜日"）。未定は null */
+  closedDays: null as string | null,
+  lineUrl: "",
+};
+
 /** 国内表記の番号を国際表記（+81-23-…）にする。外国語のページと tel: リンク用 */
 export const intlPhone = (n: string) => `+81-${n.replace(/^0/, "")}`;
 export const telHref = (n: string) => `tel:+81${n.replace(/^0/, "").replace(/-/g, "")}`;
