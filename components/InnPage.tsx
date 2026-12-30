@@ -6,12 +6,14 @@ import { Photo } from "@/components/Photo";
 import { Reservation } from "@/components/Reservation";
 import { RoomSaleBadge } from "@/components/RoomSaleBadge";
 import { Mascot, MascotSays, Sparkle } from "@/components/Mascot";
+import { SkiPanorama } from "@/components/SkiScene";
 import { Heading, PhoneIcon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { dictionaries, fmt, formatYen, localePath, type Locale } from "@/lib/i18n";
 import { products } from "@/lib/shop";
 import { innExtras, isFamilyRoom } from "@/lib/inn-extras";
 import { bookingRules, directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
+import { skiDict } from "@/lib/ski";
 import { shopUrl } from "@/lib/urls";
 
 const field =
@@ -29,6 +31,7 @@ export function InnPage({ lang }: { lang: Locale }) {
   const mapQuery = encodeURIComponent(`${site.address} ${site.name}`);
   // 空室カレンダーはこのページの「ご予約」にある。上の検索は日程をクエリにして同じページの #reserve へ
   const reserveHref = `${localePath(lang)}#reserve`;
+  const ski = skiDict[lang].teaser;
   const contactHref = localePath(lang, "/contact");
 
   const jsonLd = {
@@ -214,6 +217,16 @@ export function InnPage({ lang }: { lang: Locale }) {
             </div>
           </div>
           <Photo src={photos.onsen} alt={t.onsen.alt} sizes="(min-width: 768px) 50vw, 100vw" className="order-1 aspect-[4/3] rounded-[24px] md:order-2 md:aspect-auto md:h-[420px]" />
+        </section>
+
+        {/* スキー場ページへの入口 */}
+        <section aria-labelledby="ski-title" className="relative isolate overflow-hidden rounded-[32px]">
+          <SkiPanorama />
+          <Link href={localePath(lang, "/ski")} className="group flex min-h-[340px] flex-col items-start gap-3 p-6 text-white md:min-h-[480px] md:p-12">
+            <h2 id="ski-title" className="break-keep text-balance text-[26px] font-bold leading-snug md:text-[34px]">{ski.title}</h2>
+            <p className="text-[15px] font-bold leading-7">{ski.body}</p>
+            <span className="mt-1 flex h-12 items-center rounded-2xl bg-white px-6 text-[15px] font-bold text-[#17507d] transition-colors group-hover:bg-[#eaf4fa]">{ski.cta} →</span>
+          </Link>
         </section>
 
         {/* 客室 */}

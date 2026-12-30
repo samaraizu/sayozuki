@@ -48,6 +48,7 @@ GitHub の `main` に入ると、Cloudflare の Workers Builds が3つの Worker
 | トップの「選ばれる理由」「目的別の客室」「ご宿泊の流れ」「よくある質問」（いまは日本語だけ。訳を足した言語にだけ出る） | `lib/inn-extras.ts` |
 | 宿のページの構成 | `components/InnPage.tsx` |
 | お問い合わせページ（/contact。フォームはトップから分けた） | `components/ContactPage.tsx`（フォームは `components/InquiryForm.tsx`） |
+| スキー場ページ（/ski、6言語）の料金・バスの時刻・営業期間・文章。毎年11月ごろ公式サイトで見直す | `lib/ski.ts`（構成は `components/SkiPage.tsx`） |
 | 滞在中のご案内（/guide）のチェックイン・アウト、浴場の時間、駐車場 | `lib/site.ts` の `stay`（未定は null のままで「準備中」と出る） |
 | 滞在中のご案内の文章（日・英・中・韓） | `lib/guide.ts` |
 | お取り寄せの商品・販売設定・特商法の表記 | `lib/shop.ts` |

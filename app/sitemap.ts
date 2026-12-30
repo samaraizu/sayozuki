@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { foreignLocales, htmlLang, localePath, pathFor } from "@/lib/i18n";
 import { products, shop } from "@/lib/shop";
 import { site } from "@/lib/site";
+import { skiAlternates } from "@/lib/ski";
 import { shopUrl } from "@/lib/urls";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -13,6 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...foreignLocales.map((l) => ({ url: `${site.url}${pathFor(l)}`, alternates: { languages } })),
     // 予約ページ（空室カレンダー）
     ...(["ja", ...foreignLocales] as const).map((l) => ({ url: `${site.url}${localePath(l, "/reserve")}` })),
+    // スキー場ページ
+    ...(["ja", ...foreignLocales] as const).map((l) => ({
+      url: `${site.url}${localePath(l, "/ski")}`,
+      alternates: { languages: Object.fromEntries(Object.entries(skiAlternates).map(([k, p]) => [k, `${site.url}${p}`])) },
+    })),
     // お問い合わせページ
     ...(["ja", ...foreignLocales] as const).map((l) => ({ url: `${site.url}${localePath(l, "/contact")}` })),
     // サブドメインに分けていないときは shopUrl が /shop〜 を返すので、宿のURLを前に付ける
