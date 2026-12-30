@@ -28,31 +28,14 @@ export function FoodPage({ lang }: { lang: Locale }) {
       <PageRings />
       <SiteHeader lang={lang} sub="/food" />
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-6 md:gap-12 md:px-6 md:pt-14">
-        <div className="flex flex-col-reverse gap-6 md:flex-row md:items-center md:justify-between md:gap-12">
-          <div>
-            <h1 className="font-mincho text-[30px] font-bold leading-[1.4] md:text-[52px]">{t.h1[0]}<br />{t.h1[1]}</h1>
-            <p className="mt-2 text-balance text-[16px] leading-8 md:text-[18px]"><span className="inline-block">{fmt(t.lead[0], { n: shops.length })}</span>{" "}<span className="inline-block">{t.lead[1]}</span></p>
-          </div>
-          <Noren className="mx-3 md:mr-6 md:w-[430px] md:shrink-0" />
+        <div>
+          <h1 className="font-mincho text-[30px] font-bold leading-[1.4] md:text-[52px]">{t.h1[0]}<br />{t.h1[1]}</h1>
+          <p className="mt-2 text-balance text-[16px] leading-8 md:text-[18px]"><span className="inline-block">{fmt(t.lead[0], { n: shops.length })}</span>{" "}<span className="inline-block">{t.lead[1]}</span></p>
         </div>
         <FoodFinder t={t} all={shops} days={days} ja={ja} />
         <InnDinner lang={lang} />
       </main>
       <SiteFooter lang={lang} />
-    </div>
-  );
-}
-
-/** ページの頭にかける暖簾 */
-function Noren({ className = "" }: { className?: string }) {
-  return (
-    <div aria-hidden className={`relative ${className}`}>
-      <span className="absolute -inset-x-3 top-0 z-10 h-2.5 rounded-full bg-[#a8744a] md:h-3" />
-      <div className="flex gap-[3px] pt-1">
-        {["ご", "は", "ん"].map((c, i) => (
-          <span key={c} style={{ clipPath: "polygon(0 0,100% 0,98% 97%,50% 100%,2% 96%)" }} className={`flex h-[92px] flex-1 items-center justify-center font-mincho text-[42px] font-bold text-[#fff4e2] md:h-[170px] md:text-[78px] ${i === 1 ? "bg-[#6b4030]" : "bg-wood"}`}>{c}</span>
-        ))}
-      </div>
     </div>
   );
 }
