@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageRings } from "@/components/PageRings";
 import { OnsenRipples } from "@/components/OnsenRipples";
 import { OtaIcon } from "@/components/OtaIcon";
+import { FoodMap } from "@/components/FoodMap";
 import { Photo } from "@/components/Photo";
 import { Reservation } from "@/components/Reservation";
 import { RoomSaleBadge } from "@/components/RoomSaleBadge";
@@ -10,6 +11,7 @@ import { SkiPanorama } from "@/components/SkiScene";
 import { Heading, PhoneIcon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { dictionaries, fmt, formatYen, localePath, type Locale } from "@/lib/i18n";
+import { foodShops } from "@/lib/food";
 import { products } from "@/lib/shop";
 import { innExtras, isFamilyRoom } from "@/lib/inn-extras";
 import { bookingRules, directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
@@ -287,6 +289,18 @@ export function InnPage({ lang }: { lang: Locale }) {
             </div>
           </div>
         </section>
+
+        {/* 近くのごはん（/food）への入口。いまは日本語だけ */}
+        {lang === "ja" && (
+          <section aria-labelledby="food-title" className="grid overflow-hidden rounded-[32px] bg-white shadow-soft md:grid-cols-[1.25fr_1fr]">
+            <FoodMap way="walk" pins={foodShops.filter((f) => f.way === "walk").map((f) => ({ id: f.id, label: f.kind, at: f.pin ?? f.at }))} />
+            <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
+              <h2 id="food-title" className="font-mincho text-[26px] font-bold leading-snug md:text-[32px]">小夜月の近くで、<br />ごはん。</h2>
+              <p className="text-[15px] leading-8 text-slate">歩いて行ける店、バスで行ける店、車で行く店。今日開いているところを、地図で探せます。</p>
+              <Link href="/food" className="flex h-[52px] items-center justify-center rounded-2xl bg-wood px-8 text-[15px] font-bold text-white shadow-cta transition-colors hover:bg-wood-deep md:self-start">詳しくはこちら</Link>
+            </div>
+          </section>
+        )}
 
         {/* お取り寄せ（site.showSakeSection で出し入れ） */}
         {site.showSakeSection && (
