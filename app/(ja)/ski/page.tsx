@@ -65,7 +65,7 @@ export default function Ski() {
         </section>
 
         <section id="resorts">
-          <Heading en="SKI RESORTS" ja="宿から行けるスキー場" lead="時間は、かみのやま温泉からの車でのめやすです。雪の日は余裕をもってお出かけください。" />
+          <Heading en="SKI RESORTS" ja="小夜月から行けるスキー場" lead="時間は、かみのやま温泉からの車でのめやすです。雪の日は余裕をもってお出かけください。" />
           <ul className="grid gap-4 md:grid-cols-3">
             {resorts.map((r) => (
               <li key={r.name} className="flex flex-col overflow-hidden rounded-[24px] border border-frost bg-white shadow-soft">
