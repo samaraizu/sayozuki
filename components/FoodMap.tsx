@@ -1,83 +1,155 @@
 import Image from "next/image";
-import type { Way } from "@/lib/food";
+import { FoodIcon } from "@/components/FoodIcon";
+import { foodShops, type FoodShop, type Way } from "@/lib/food";
 
-/** 見える範囲（宿からの m）。[西端, 北端, 横幅]。縦は 4:3 */
-const views: Record<Way, [number, number, number]> = {
-  walk: [-330, 790, 1330],
-  bus: [560, 1060, 1200],
-  car: [-5200, 1450, 10400],
+/**
+ * 手描き風の地図に店を置く。下絵の public/images/food-map.svg は OpenStreetMap の道・川・線路・建物から起こしたもの。
+ * 位置はどれも宿からの m（東, 北）。下絵の範囲は base
+ */
+const base = { west: -1000, north: 1450, width: 3900, height: 3100 };
+
+/** 地図の形。px は重なりをよけるときに使う、表示のおおよその横幅 */
+const shapes = {
+  wide: { ratio: 1100 / 680, px: 1100, pin: 50, names: true },
+  phone: { ratio: 1 / 1.08, px: 350, pin: 36, names: false },
+  card: { ratio: 4 / 3, px: 600, pin: 46, names: false },
 };
-const place = (way: Way, [e, n]: [number, number]) => {
-  const [w, top, width] = views[way];
-  return { left: `${((e - w) / width) * 100}%`, top: `${((top - n) / (width * 0.75)) * 100}%` };
+type Shape = keyof typeof shapes;
+type View = [west: number, north: number, width: number];
+const views: Record<Shape, Record<Way | "all", View>> = {
+  wide: { all: [-420, 1190, 2600], walk: [-520, 850, 1650], bus: [380, 1130, 1560], car: [-420, 830, 2800] },
+  phone: { all: [-480, 1230, 2450], walk: [-470, 900, 1430], bus: [470, 1170, 1180], car: [-300, 850, 2400] },
+  card: { all: [-380, 1190, 2350], walk: [-380, 900, 1350], bus: [470, 1170, 1180], car: [-380, 850, 2450] },
 };
 
-const rings: Record<Way, { r: number; label: string }[]> = {
-  walk: [{ r: 308, label: "徒歩5分" }, { r: 615, label: "10分" }, { r: 923, label: "15分" }],
-  bus: [],
-  car: [{ r: 1600, label: "車5分" }, { r: 3200, label: "10分" }, { r: 4800, label: "15分" }],
-};
-/** 目じるし（宿からの m） */
-const marks: { name: string; at: [number, number]; on: Way[] }[] = [
-  { name: "上山市役所", at: [431, 155], on: ["walk"] },
-  { name: "かみのやま温泉駅", at: [1380, 410], on: ["bus"] },
-  { name: "上山城", at: [1211, 934], on: ["bus"] },
-];
+const inn: [number, number] = [0, 0];
+const station: [number, number] = [1380, 410];
+const castle: [number, number] = [1211, 934];
 
-export type Pin = { id: string; label: string; name?: string; at: [number, number]; on?: boolean; active?: boolean };
+type Box = { x: number; y: number; w: number; h: number };
+type Placed = Box & { shop: FoodShop; tx: number; ty: number; far: boolean };
 
-/** 宿を中心に、店を本当の方角と距離で置く地図。道は描かない（行き方は Google マップへ） */
-export function FoodMap({ way, pins, onPick, className = "" }: { way: Way; pins: Pin[]; onPick?: (id: string) => void; className?: string }) {
-  const [w, top, width] = views[way];
-  const k = 1000 / width;
-  const x = -w * k;
-  const y = top * k;
+/** 店の印を本当の位置に置き、重なるぶんだけ少しずつ押しのける */
+function layout(shops: FoodShop[], shape: Shape, view: View) {
+  const { ratio, px, pin, names } = shapes[shape];
+  const k = px / view[2];
+  const H = px / ratio;
+  const at = ([e, n]: [number, number]) => ({ x: (e - view[0]) * k, y: (view[1] - n) * k });
+  const mark = (p: [number, number], w: number, h: number): Box => ({ ...at(p), w, h });
+  const small = shape === "phone";
+  const fixed = [mark(inn, small ? 54 : 84, small ? 58 : 92), mark(station, small ? 58 : 110, small ? 30 : 40), mark(castle, small ? 44 : 76, small ? 40 : 60)];
+  const pins: Placed[] = shops.map((shop) => {
+    const t = at(shop.at);
+    const w = names ? Math.max(pin, shop.name.length * 13.5 + 14) : pin;
+    const h = names ? pin + 22 : pin;
+    return { shop, tx: t.x, ty: t.y, x: t.x, y: t.y, w: w + 4, h: h + 4, far: t.x < 0 || t.x > px || t.y < 0 || t.y > H };
+  });
+  const clamp = (p: Placed) => {
+    p.x = Math.min(px - p.w / 2 - 6, Math.max(p.w / 2 + 6, p.x));
+    p.y = Math.min(H - p.h / 2 - (small ? 20 : 24), Math.max(p.h / 2 + 6, p.y));
+  };
+  const push = (p: Placed, o: Box, share: number) => {
+    const dx = p.x - o.x || 0.1;
+    const dy = p.y - o.y || 0.1;
+    const ox = (p.w + o.w) / 2 - Math.abs(dx);
+    const oy = (p.h + o.h) / 2 - Math.abs(dy);
+    if (ox <= 0 || oy <= 0) return;
+    const [mx, my] = ox < oy ? [Math.sign(dx) * ox * share, 0] : [0, Math.sign(dy) * oy * share];
+    p.x += mx;
+    p.y += my;
+    if (share < 1) {
+      o.x -= mx;
+      o.y -= my;
+    }
+  };
+  for (let i = 0; i < 260; i++) {
+    for (const p of pins) {
+      if (i < 200) {
+        p.x += (p.tx - p.x) * 0.04;
+        p.y += (p.ty - p.y) * 0.04;
+      }
+      for (const o of pins) if (o !== p) push(p, o, 0.5);
+      for (const o of fixed) push(p, o, 1);
+      clamp(p);
+    }
+  }
+  return { pins, H, px, at };
+}
+
+const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
+
+export function FoodMap({ shops = foodShops, way = "all", shape, active, onPick, className = "" }: { shops?: FoodShop[]; way?: Way | "all"; shape: Shape; active?: string | null; onPick?: (id: string) => void; className?: string }) {
+  const view = views[shape][way];
+  const { ratio, pin, names } = shapes[shape];
+  const small = shape === "phone";
+  const { pins, H, px, at } = layout(shops, shape, view);
+  const height = view[2] / ratio;
+  const pos = (x: number, y: number) => ({ left: pct(x, px), top: pct(y, H) });
+  const spot = (p: [number, number]) => pos(at(p).x, at(p).y);
+  const inView = (p: [number, number]) => at(p).x > 0 && at(p).x < px && at(p).y > 0 && at(p).y < H;
+  const label = `whitespace-nowrap rounded-md bg-[#5d5147] font-bold text-white ${small ? "px-1.5 text-[10px] leading-4" : "px-2 text-[13px] leading-6"}`;
   return (
-    <div className={`relative aspect-[4/3] overflow-hidden bg-[#f4e9d8] ${className}`}>
-      <svg viewBox="0 0 1000 750" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
-        {[...rings[way]].reverse().map(({ r }, i) => (
-          <circle key={r} cx={x} cy={y} r={r * k} fill={["#f8efe0", "#fbf4e8", "#fffaf2"][i]} stroke={["#d9ccba", "#e3b48f", "#e39a6b"][i]} strokeWidth={i === 2 ? 3 : 2} />
+    <div className={`relative overflow-hidden bg-[#f7ecd9] ${className}`} style={{ aspectRatio: ratio }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- 位置合わせのため、比率のまま拡大して敷く */}
+      <img
+        src="/images/food-map.svg"
+        alt=""
+        className="absolute max-w-none transition-all duration-500 motion-reduce:transition-none"
+        style={{
+          width: pct(base.width, view[2]),
+          left: pct(base.west - view[0], view[2]),
+          top: pct(view[1] - base.north, height),
+        }}
+      />
+      {/* 印をずらした店は、本当の位置まで線を引く */}
+      <svg viewBox={`0 0 ${px} ${H}`} className="absolute inset-0 size-full" aria-hidden>
+        {pins.filter((p) => !p.far && Math.hypot(p.x - p.tx, p.y - p.ty) > pin * 0.45).map((p) => (
+          <g key={p.shop.id}>
+            <path d={`M${p.tx} ${p.ty}L${p.x} ${p.y - (names ? 11 : 0)}`} stroke="#795143" strokeWidth={small ? 1.2 : 1.8} />
+            <circle cx={p.tx} cy={p.ty} r={small ? 2.5 : 4} fill="#795143" stroke="#fff" strokeWidth="1.2" />
+          </g>
         ))}
-        {way === "bus" && (
-          <>
-            <circle cx={(1380 - w) * k} cy={(top - 410) * k} r="250" fill="#fbf4e8" />
-            <circle cx={(1211 - w) * k} cy={(top - 934) * k} r="160" fill="#e3e6cd" />
-          </>
-        )}
       </svg>
-      {rings[way].map(({ r, label }, i) => (
-        <span key={r} style={place(way, way === "car" ? [-r * 0.985, -r * 0.17] : [r * 0.96 * [0.9, 1, 1.02][i], -r * [0.5, 0.26, 0.17][i]])} className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-white/85 px-2 text-[11px] font-bold leading-5 text-[#8a5a35] md:text-[13px]">{label}</span>
-      ))}
-      {marks.filter((m) => m.on.includes(way)).map((m) => (
-        <span key={m.name} style={place(way, m.at)} className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-[#6f6459] px-2 py-0.5 text-[11px] font-bold text-white md:text-[13px]">{m.name}</span>
-      ))}
-      {way === "bus" ? (
-        <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-wood py-1 pl-1.5 pr-3 text-[12px] font-bold text-white md:text-[14px]">
-          <Image src="/images/mascot/oyasumi.png" alt="" width={60} height={60} className="h-auto w-7 rounded-full bg-cream p-0.5" />
-          <span><span className="md:hidden">← </span>小夜月<span className="hidden md:inline">はこの方向</span></span>
-        </span>
-      ) : (
-        <span style={place(way, [0, 0])} className="absolute z-10 flex -translate-x-1/2 -translate-y-[85%] flex-col items-center">
-          <span className="flex size-11 items-center justify-center rounded-full border-[3px] border-wood bg-cream md:size-[68px]">
-            <Image src="/images/mascot/oyasumi.png" alt="" width={120} height={120} className="h-auto w-8 md:w-12" />
-          </span>
-          <span className="-mt-1.5 rounded-full bg-wood px-2.5 text-[11px] font-bold leading-5 text-white md:text-[13px]">小夜月</span>
+
+      {inView(castle) && (
+        <span style={spot(castle)} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+          <svg viewBox="0 0 48 40" className={small ? "w-7" : "w-12"} aria-hidden>
+            <path d="M8 40 11 30h26l3 10Z" fill="#9b8f80" /><path d="M13 22h22v8H13zM17 11h14v7H17z" fill="#fffdf7" /><path d="M7 24 13 17h22l6 7ZM12 13 24 3l12 10Z" fill="#4c5a63" /><path d="M19 25h2v3h-2zM27 25h2v3h-2zM23 13h2v3h-2z" fill="#4c5a63" />
+          </svg>
+          <span className={label}>上山城</span>
         </span>
       )}
+      {inView(station) && <span style={spot(station)} className={`absolute -translate-x-1/2 -translate-y-1/2 ${label}`}>{small ? "温泉駅" : "かみのやま温泉駅"}</span>}
+      {inView(inn) ? (
+        <span style={spot(inn)} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+          <span className={`flex items-center justify-center rounded-full border-wood bg-cream shadow-soft ${small ? "size-11 border-2" : "size-[72px] border-[3px]"}`}>
+            <Image src="/images/mascot/oyasumi.png" alt="" width={120} height={120} className={small ? "h-auto w-8" : "h-auto w-[52px]"} />
+          </span>
+          <span className={`-mt-2 rounded-full bg-wood font-bold text-white ${small ? "px-2 text-[11px] leading-4" : "px-3 text-[14px] leading-6"}`}>小夜月</span>
+        </span>
+      ) : (
+        <span className={`absolute bottom-7 left-2 rounded-full bg-wood font-bold text-white ${small ? "px-2.5 text-[12px] leading-6" : "px-4 text-[14px] leading-8"}`}>← 小夜月</span>
+      )}
+
       {pins.map((p) => {
-        const cls = `absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center ${p.active ? "z-30" : p.on === false ? "z-10" : "z-20"}`;
+        const on = active === p.shop.id;
+        const cls = `absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center ${on ? "z-30" : "z-20"}`;
         const body = (
           <>
-            <span className={`flex h-8 min-w-8 items-center justify-center whitespace-nowrap rounded-full border-2 border-white px-2 text-[13px] font-bold tabular-nums text-white shadow-soft md:h-10 md:min-w-10 md:text-[17px] ${p.on === false ? "bg-[#a89c8c]" : "bg-[#b9501a]"} ${p.active ? "ring-4 ring-[#b9501a]/35" : ""}`}>{p.label}</span>
-            {p.name && <span className={`mt-0.5 hidden whitespace-nowrap rounded bg-white/90 px-1.5 text-[12px] font-bold leading-5 md:block ${p.on === false ? "text-slate" : ""}`}>{p.name}</span>}
+            <span style={{ width: pin, height: pin }} className={`relative flex items-center justify-center rounded-full border-2 bg-[#fffaf0] shadow-[0_3px_8px_rgba(90,60,30,0.28)] transition-transform ${on ? "scale-125 border-[#b9501a]" : "border-[#c98f5c]"}`}>
+              <FoodIcon kind={p.shop.kind} className="size-[74%]" />
+              {p.far && <span aria-hidden className={`absolute -bottom-1.5 flex items-center justify-center rounded-full bg-[#b9501a] font-bold leading-none text-white ${small ? "size-3.5 text-[9px]" : "size-5 text-[12px]"}`}>↓</span>}
+            </span>
+            {names && <span className="mt-0.5 whitespace-nowrap rounded bg-white/90 px-1.5 text-[13px] font-bold leading-5">{p.shop.name}</span>}
           </>
         );
         return onPick ? (
-          <button key={p.id} type="button" aria-label={p.name} onClick={() => onPick(p.id)} style={place(way, p.at)} className={cls}>{body}</button>
+          <button key={p.shop.id} type="button" aria-label={`${p.shop.name}を見る`} onClick={() => onPick(p.shop.id)} style={pos(p.x, p.y)} className={cls}>{body}</button>
         ) : (
-          <span key={p.id} style={place(way, p.at)} className={cls}>{body}</span>
+          <span key={p.shop.id} style={pos(p.x, p.y)} className={cls}>{body}</span>
         );
       })}
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="absolute bottom-0 right-0 z-10 rounded-tl-md bg-white/80 px-1.5 text-[10px] leading-4 text-slate">© OpenStreetMap, Overture Maps</a>
     </div>
   );
 }

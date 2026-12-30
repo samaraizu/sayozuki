@@ -11,7 +11,6 @@ import { SkiPanorama } from "@/components/SkiScene";
 import { Heading, PhoneIcon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { dictionaries, fmt, formatYen, localePath, type Locale } from "@/lib/i18n";
-import { foodShops } from "@/lib/food";
 import { products } from "@/lib/shop";
 import { innExtras, isFamilyRoom } from "@/lib/inn-extras";
 import { bookingRules, directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
@@ -293,7 +292,8 @@ export function InnPage({ lang }: { lang: Locale }) {
         {/* 近くのごはん（/food）への入口。いまは日本語だけ */}
         {lang === "ja" && (
           <section aria-labelledby="food-title" className="grid overflow-hidden rounded-[32px] bg-white shadow-soft md:grid-cols-[1.25fr_1fr]">
-            <FoodMap way="walk" pins={foodShops.filter((f) => f.way === "walk").map((f) => ({ id: f.id, label: f.kind, at: f.pin ?? f.at }))} />
+            <FoodMap shape="phone" className="md:hidden" />
+            <FoodMap shape="card" className="hidden md:block" />
             <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
               <h2 id="food-title" className="font-mincho text-[26px] font-bold leading-snug md:text-[32px]">小夜月の近くで、<br />ごはん。</h2>
               <p className="text-[15px] leading-8 text-slate">歩いて行ける店、バスで行ける店、車で行く店。今日開いているところを、地図で探せます。</p>
