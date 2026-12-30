@@ -237,7 +237,7 @@ export const ja = {
     mailGreeting: "{name} 様\n\n小夜月をご予約いただき、ありがとうございます。\n以下の内容でご予約が確定しました。",
     mailLinks: "滞在の前に",
     mailSki: "スキー場くらべ・無料バスの時刻",
-    mailFood: "近くのごはん",
+    mailFood: "近くのお食事とカフェ",
     mailFooter: "ご変更・ご不明な点は、このメールにご返信ください。\n当日お会いできるのを楽しみにしております。",
   },
   access: {

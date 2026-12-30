@@ -29,7 +29,7 @@ export function FoodPage({ lang }: { lang: Locale }) {
       <SiteHeader lang={lang} sub="/food" />
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-6 md:gap-12 md:px-6 md:pt-14">
         <div>
-          <h1 className="font-mincho text-[30px] font-bold leading-[1.4] md:text-[52px]">{t.h1[0]}<br />{t.h1[1]}</h1>
+          <h1 className="font-mincho text-[30px] font-bold leading-[1.4] md:text-[52px]">{t.h1}</h1>
           <p className="mt-2 text-balance text-[16px] leading-8 md:text-[18px]"><span className="inline-block">{fmt(t.lead[0], { n: shops.length })}</span>{" "}<span className="inline-block">{t.lead[1]}</span></p>
         </div>
         <FoodFinder t={t} all={shops} days={days} ja={ja} />

@@ -7,14 +7,14 @@ export type Kind = "ラーメン" | "そば" | "カフェ" | "魚" | "寿司" | 
 export const foodAlternates = Object.fromEntries([...locales.map((l) => [htmlLang[l], localePath(l, "/food")]), ["x-default", "/food"]]);
 
 const ja = {
-  metaTitle: "かみのやま温泉のごはんとカフェの地図｜湯の宿 小夜月",
+  metaTitle: "かみのやま温泉のお食事とカフェの地図｜湯の宿 小夜月",
   metaDesc: "かみのやま温泉の宿、小夜月から歩き・バス・車で行ける食事どころとカフェの地図。曜日とランチ・ディナーで、開いている店を探せます。",
   teaser: {
-    title: ["小夜月の近くで、", "ごはん。"],
+    title: ["小夜月の近くの", "お食事とカフェ"],
     body: "歩いて行ける店、バスで行ける店、車で行く店。今日開いているところを、地図で探せます。",
     cta: "詳しくはこちら",
   },
-  h1: ["小夜月の近くで、", "ごはん。"],
+  h1: "お食事とカフェ",
   lead: ["歩いて、バスで、車で行ける{n}軒。", "夜は早く閉まる店が多めです。"],
   today: "今日は{n}軒",
   onDay: "{day}は{n}軒",
@@ -84,8 +84,8 @@ export const foodText: Record<Locale, FoodText> = {
   en: {
     metaTitle: "Restaurants and cafes near Kaminoyama Onsen | Sayozuki",
     metaDesc: "A map of restaurants and cafes you can reach on foot, by bus or by car from Sayozuki, an inn in Kaminoyama Onsen. See what is open each day for lunch or dinner.",
-    teaser: { title: ["Places to eat", "near Sayozuki"], body: "Find places on foot, by bus or by car, and see on the map what is open today.", cta: "See the map" },
-    h1: ["Places to eat", "near Sayozuki"],
+    teaser: { title: ["Restaurants & Cafes", "near Sayozuki"], body: "Find places on foot, by bus or by car, and see on the map what is open today.", cta: "See the map" },
+    h1: "Restaurants & Cafes",
     lead: ["{n} places on foot, by bus or by car.", "Many close early in the evening."],
     today: "{n} open today",
     onDay: "{n} open on {day}",
@@ -111,7 +111,7 @@ export const foodText: Record<Locale, FoodText> = {
     metaTitle: "上山温泉附近的餐厅和咖啡馆地图｜小夜月",
     metaDesc: "从上山温泉旅馆小夜月步行、乘巴士或开车可到的餐厅和咖啡馆地图。可按星期、午餐或晚餐查看营业的店。",
     teaser: { title: ["小夜月附近的", "餐厅和咖啡馆"], body: "步行、巴士、开车可到的店，在地图上查看今天营业的店。", cta: "查看地图" },
-    h1: ["小夜月附近的", "餐厅和咖啡馆"],
+    h1: "餐厅和咖啡馆",
     lead: ["步行、巴士、开车可到的{n}家店。", "晚上不少店关门较早。"],
     today: "今天{n}家营业",
     onDay: "{day}{n}家营业",
@@ -136,8 +136,8 @@ export const foodText: Record<Locale, FoodText> = {
   vi: {
     metaTitle: "Quán ăn và cà phê gần Kaminoyama Onsen | Sayozuki",
     metaDesc: "Bản đồ quán ăn và cà phê có thể đi bộ, đi xe buýt hoặc ô tô từ nhà trọ Sayozuki ở Kaminoyama Onsen. Xem quán nào mở cửa theo ngày, bữa trưa hoặc bữa tối.",
-    teaser: { title: ["Quán ăn", "gần Sayozuki"], body: "Quán đi bộ, đi xe buýt hoặc ô tô đều có trên bản đồ. Xem quán nào mở cửa hôm nay.", cta: "Xem bản đồ" },
-    h1: ["Quán ăn", "gần Sayozuki"],
+    teaser: { title: ["Quán ăn & cà phê", "gần Sayozuki"], body: "Quán đi bộ, đi xe buýt hoặc ô tô đều có trên bản đồ. Xem quán nào mở cửa hôm nay.", cta: "Xem bản đồ" },
+    h1: "Quán ăn & cà phê",
     lead: ["{n} quán đi bộ, xe buýt hoặc ô tô.", "Nhiều quán đóng cửa sớm vào buổi tối."],
     today: "Hôm nay {n} quán mở",
     onDay: "{day}: {n} quán mở",
@@ -162,8 +162,8 @@ export const foodText: Record<Locale, FoodText> = {
   th: {
     metaTitle: "ร้านอาหารและคาเฟ่ใกล้คามิโนยามะออนเซ็น | Sayozuki",
     metaDesc: "แผนที่ร้านอาหารและคาเฟ่ที่เดิน นั่งรถบัส หรือขับรถไปได้จากเรียวกัง Sayozuki ในคามิโนยามะออนเซ็น ดูร้านที่เปิดตามวัน มื้อกลางวัน หรือมื้อเย็น",
-    teaser: { title: ["ร้านอาหาร", "ใกล้ Sayozuki"], body: "ร้านที่เดินไปได้ นั่งรถบัสไปได้ หรือขับรถไป ดูร้านที่เปิดวันนี้บนแผนที่", cta: "ดูแผนที่" },
-    h1: ["ร้านอาหาร", "ใกล้ Sayozuki"],
+    teaser: { title: ["ร้านอาหารและคาเฟ่", "ใกล้ Sayozuki"], body: "ร้านที่เดินไปได้ นั่งรถบัสไปได้ หรือขับรถไป ดูร้านที่เปิดวันนี้บนแผนที่", cta: "ดูแผนที่" },
+    h1: "ร้านอาหารและคาเฟ่",
     lead: ["{n} ร้าน เดิน นั่งรถบัส หรือขับรถไปได้", "ตอนเย็นหลายร้านปิดเร็ว"],
     today: "วันนี้เปิด {n} ร้าน",
     onDay: "{day} เปิด {n} ร้าน",
@@ -189,7 +189,7 @@ export const foodText: Record<Locale, FoodText> = {
     metaTitle: "가미노야마 온천 근처 식당과 카페 지도｜사요즈키",
     metaDesc: "가미노야마 온천 료칸 사요즈키에서 도보, 버스, 자동차로 갈 수 있는 식당과 카페 지도. 요일과 점심·저녁으로 영업 중인 가게를 찾을 수 있습니다.",
     teaser: { title: ["사요즈키 근처", "식당과 카페"], body: "걸어서, 버스로, 자동차로 갈 수 있는 가게. 오늘 여는 곳을 지도에서 찾아보세요.", cta: "지도 보기" },
-    h1: ["사요즈키 근처", "식당과 카페"],
+    h1: "식당과 카페",
     lead: ["도보, 버스, 자동차로 갈 수 있는 {n}곳.", "저녁에는 일찍 닫는 가게가 많습니다."],
     today: "오늘 {n}곳 영업",
     onDay: "{day} {n}곳 영업",
