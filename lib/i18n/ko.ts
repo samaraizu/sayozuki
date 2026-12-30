@@ -71,6 +71,8 @@ export const ko: Dict = {
   price: {
     title: "요금",
     caption: "1실・2인 이용・식사 불포함 (세금 포함)",
+    /** 定員1名の部屋 */
+    captionSingle: "1실・1인 이용・식사 불포함 (세금 포함)",
     thRoom: "객실",
     thCapacity: "정원",
     thPrice: "요금",

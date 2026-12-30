@@ -71,6 +71,8 @@ export const zh: Dict = {
   price: {
     title: "价格",
     caption: "每间房・2人入住・不含餐（含税）",
+    /** 定員1名の部屋 */
+    captionSingle: "每间房・1人入住・不含餐（含税）",
     thRoom: "客房",
     thCapacity: "可住人数",
     thPrice: "价格",

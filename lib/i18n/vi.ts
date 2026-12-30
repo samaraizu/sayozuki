@@ -71,6 +71,8 @@ export const vi: Dict = {
   price: {
     title: "Giá phòng",
     caption: "Mỗi phòng, 2 người, không kèm bữa ăn (đã gồm thuế)",
+    /** 定員1名の部屋 */
+    captionSingle: "Mỗi phòng, 1 người, không kèm bữa ăn (đã gồm thuế)",
     thRoom: "Phòng",
     thCapacity: "Sức chứa",
     thPrice: "Giá",

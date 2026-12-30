@@ -75,7 +75,7 @@ export const onsen = {
 
 export type Room = {
   name: string;
-  /** 素泊まり・2名利用時の1室料金（税込） */
+  /** 素泊まり・2名利用時の1室料金（税込）。定員1名の部屋は1名利用時 */
   price: number;
   capacity: number;
   note?: string;
@@ -86,7 +86,7 @@ export const rooms: Room[] = [
   { name: "蔵王", price: 13500, capacity: 4 },
   { name: "月山", price: 13500, capacity: 4 },
   { name: "301号室", price: 13500, capacity: 4 },
-  { name: "302号室", price: 11000, capacity: 2 },
+  { name: "302号室", price: 11000, capacity: 1 },
   { name: "304号室", price: 10000, capacity: 2 },
 ];
 

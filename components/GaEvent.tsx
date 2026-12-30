@@ -8,6 +8,11 @@ declare global {
   }
 }
 
+/** 押したときに GA4 のイベントを送る。gtag が無ければ何もしない。氏名・メール・電話などは渡さないこと */
+export function sendGa(name: string, params: Record<string, unknown>) {
+  window.gtag?.("event", name, params);
+}
+
 /**
  * 表示されたときに GA4 のイベントを1回だけ送る。
  * once を渡すと、同じタブで再読み込みしても送り直さない（予約番号など）。
