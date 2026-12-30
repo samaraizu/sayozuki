@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
+import { GaEvent, sendGa } from "@/components/GaEvent";
 import { startReservation, type ReserveState } from "@/app/reserve-actions";
 import { addDays, roomStatus, type Availability, type RoomStatus } from "@/lib/availability";
 import { fmt, formatYen, htmlLang, type Dict, type Locale } from "@/lib/i18n";
@@ -202,8 +203,24 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
     );
   };
 
+  // GA4 に送る予約の途中経過：空室検索 → 部屋選び → 支払いへ進む（完了は ReserveDone の purchase）
+  const gaItem = (value: number) => ({
+    currency: "JPY",
+    value,
+    lang,
+    items: [{ item_id: pickedRoom, item_name: pickedRoom, price: value, quantity: 1 }],
+  });
+  const roomOnly = pickedRoom && checkIn && nights ? quote(pickedRoom, checkIn, nights, guests, "none") : null;
+
   return (
-    <form action={action} className="grid gap-4 lg:grid-cols-[1fr_360px] lg:items-start">
+    <form
+      action={action}
+      onSubmit={() => q && sendGa("begin_checkout", { ...gaItem(q.total), nights, guests, meal: plan })}
+      className="grid gap-4 lg:grid-cols-[1fr_360px] lg:items-start">
+      {data && checkIn && nights > 0 && (
+        <GaEvent name="search_rooms" params={{ check_in: checkIn, nights, guests, free_rooms: freeRooms.length, lang }} />
+      )}
+      {roomOnly && <GaEvent name="select_item" params={{ ...gaItem(roomOnly.roomTotal), nights, guests }} />}
       {/* 公式サイト最安値のお知らせ。割引率は lib/site.ts の bookingRules.directDiscount */}
       <div className="flex flex-col gap-1 rounded-[20px] border border-wood/40 bg-kinari/60 px-5 py-4 lg:col-span-2 md:flex-row md:items-center md:gap-4">
         <span className="self-start rounded-full bg-wood px-3 py-1 text-[12px] font-bold text-white md:self-auto">{fmt(b.bestRateBadge, { pct: bookingRules.directDiscount })}</span>

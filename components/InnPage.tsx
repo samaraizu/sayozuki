@@ -66,7 +66,7 @@ export function InnPage({ lang }: { lang: Locale }) {
       {r.note && <p className="text-[13px] text-slate">{t.rooms.familyNote}</p>}
       <p className="text-[12px] text-slate tabular-nums">
         <s>{fmt(t.book.listPrice, { price: yen(r.price) })}</s>
-        <span className="ml-2">{t.price.caption}</span>
+        <span className="ml-2">{r.capacity === 1 ? t.price.captionSingle : t.price.caption}</span>
       </p>
       <p className="flex items-baseline gap-2 text-lg font-bold tabular-nums">
         <span className="text-[11px] font-bold text-umber">{t.book.officialPrice}</span>

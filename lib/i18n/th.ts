@@ -71,6 +71,8 @@ export const th: Dict = {
   price: {
     title: "ราคา",
     caption: "ต่อห้อง 2 ท่าน ไม่รวมอาหาร (รวมภาษีแล้ว)",
+    /** 定員1名の部屋 */
+    captionSingle: "ต่อห้อง 1 ท่าน ไม่รวมอาหาร (รวมภาษีแล้ว)",
     thRoom: "ห้องพัก",
     thCapacity: "จำนวนผู้เข้าพัก",
     thPrice: "ราคา",

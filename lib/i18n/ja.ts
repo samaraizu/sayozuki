@@ -74,6 +74,8 @@ export const ja = {
   price: {
     title: "ご料金",
     caption: "素泊まり・2名様1室あたり（税込）",
+    /** 定員1名の部屋 */
+    captionSingle: "素泊まり・1名様1室あたり（税込）",
     thRoom: "客室",
     thCapacity: "定員",
     thPrice: "料金",

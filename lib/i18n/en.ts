@@ -55,7 +55,7 @@ export const en: Dict = {
   rooms: {
     title: "Rooms",
     body: "We have {n} guest rooms, from cozy rooms for two to larger rooms for families and groups — including “Zao” and “Gassan,” named after the mountains of Yamagata.",
-    capacity: "Up to {n} guests",
+    capacity: "Sleeps {n}",
     names: {
       "201号室": "Room 201",
       蔵王: "Zao",
@@ -71,6 +71,8 @@ export const en: Dict = {
   price: {
     title: "Rates",
     caption: "Per room, 2 guests, room only (tax included)",
+    /** 定員1名の部屋 */
+    captionSingle: "Per room, 1 guest, room only (tax included)",
     thRoom: "Room",
     thCapacity: "Capacity",
     thPrice: "Rate",
