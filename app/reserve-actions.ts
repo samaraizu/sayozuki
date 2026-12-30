@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { addDays, ledgerName, roomStatus } from "@/lib/availability";
 import { bookingApi, forgetAvailability, getAvailability } from "@/lib/booking-api";
 import { dictionaries, fmt, formatYen, isLocale, localePath, type Locale } from "@/lib/i18n";
-import { mealPlans, payLines, quote, type MealPlan } from "@/lib/pricing";
+import { foodPublished } from "@/lib/food";
+import { isEarlyBird, mealPlans, payLines, quote, todayJst, type MealPlan } from "@/lib/pricing";
 import { bookingRules, site } from "@/lib/site";
 import { ARRIVAL_TIMES, HOLD_MINUTES } from "@/lib/reserve-config";
 
@@ -42,7 +43,9 @@ export async function startReservation(_prev: ReserveState, formData: FormData):
   if (!name) fields.push("name");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.push("email");
   if (!tel) fields.push("tel");
-  const q = quote(room, checkIn, nights, guests, plan);
+  // 画面で早割が付いていたら、開いているあいだに日付が変わっても1日だけ待つ
+  const early = isEarlyBird(checkIn, get("early") === "1" ? addDays(todayJst(), -1) : todayJst());
+  const q = quote(room, checkIn, nights, guests, plan, early);
   if (!q) fields.push("stay");
   if (fields.length || !q) return { error: "invalid", fields };
   if (get("agree") !== "on") return { error: "agree" };
@@ -77,8 +80,15 @@ export async function startReservation(_prev: ReserveState, formData: FormData):
     `${d.book.summaryMeal}：${mealLabel(d)}`,
     `${fmt(d.book.stay, { n: nights })}：${y(q.roomList)}`,
     `${fmt(d.book.discountLine, { pct: bookingRules.directDiscount })}：−${y(q.discount)}`,
+    ...(q.earlyDiscount ? [`${fmt(d.book.earlyLine, { pct: bookingRules.earlyBird.pct })}：−${y(q.earlyDiscount)}`] : []),
     `${d.book.total}：${y(q.total)}`,
     fmt(d.book.bathTax, { price: y(q.bathTax) }),
+  ];
+  // 滞在の前に見てもらうページ。スキー場は12〜3月のご到着だけ
+  const link = (path: string) => `${site.url}${localePath(lang, path)}?utm_source=booking_mail&utm_medium=email`;
+  const links = [
+    ...(foodPublished && lang === "ja" ? [`・${t.book.mailFood}\n  ${link("/food")}`] : []),
+    ...(["12", "01", "02", "03"].includes(checkIn.slice(5, 7)) ? [`・${t.book.mailSki}\n  ${link("/ski")}`] : []),
   ];
   const guestBody = [
     fmt(t.book.mailGreeting, { name }),
@@ -89,6 +99,7 @@ export async function startReservation(_prev: ReserveState, formData: FormData):
     ...t.book.policy.map((p) => `・${p}`),
     t.book.policyNote,
     "",
+    ...(links.length ? [`■ ${t.book.mailLinks}`, ...links, ""] : []),
     t.book.mailFooter,
     "",
     `${site.name}（${site.roman}）`,

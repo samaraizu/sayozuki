@@ -52,7 +52,7 @@ GitHub の `main` に入ると、Cloudflare の Workers Builds が3つの Worker
 | 滞在中のご案内（/guide）のチェックイン・アウト、浴場の時間、駐車場 | `lib/site.ts` の `stay`（未定は null のままで「準備中」と出る） |
 | 滞在中のご案内の文章（日・英・中・韓） | `lib/guide.ts` |
 | お取り寄せの商品・販売設定・特商法の表記 | `lib/shop.ts` |
-| 予約（事前決済）の料金の決まり：追加1名・繁忙期の期間と加算・最長泊数 | `lib/site.ts` の `bookingRules` |
+| 予約（事前決済）の料金の決まり：追加1名・繁忙期の期間と加算・最長泊数、公式サイト限定クーポンと早割の率 | `lib/site.ts` の `bookingRules`（見た目は `components/CouponTicket.tsx`） |
 | キャンセル規定 | `lib/site.ts` の `cancellationPolicy` と `lib/i18n/*.ts` の `book.policy`（6言語とも） |
 | 予約ページ・完了画面の文言 | `lib/i18n/*.ts` の `book` |
 | 宿のページの色（客室オーダーと同じ青緑） | `app/globals.css` の後半（`--color-sea` など） |
