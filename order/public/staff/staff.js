@@ -613,7 +613,8 @@ async function setPublished(el, publish) {
 async function publishSeed(el) {
   const s = DISHES.find((x) => x.slug === el.dataset.id);
   if (!s) return;
-  if (s.price == null) return showMenuEdit(null, s.slug); // 価格が決まっていなければ編集画面で入れる
+  // 価格かアレルゲンが決まっていなければ編集画面で入れる
+  if (s.price == null || s.allergens == null) return showMenuEdit(null, s.slug);
   if (!confirm(`「${s.key}」を ${yen(s.price)} で公開しますか？\nSquare に商品を作り、お客様の注文画面と /menu に出ます。価格などはあとから直せます。`)) return;
   el.disabled = true;
   el.textContent = '公開中…';

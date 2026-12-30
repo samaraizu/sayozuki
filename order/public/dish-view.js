@@ -7,6 +7,7 @@ const L = {
   portion: { ja: '量', en: 'Portion', zht: '份量', zhs: '份量', ko: '양' },
   allergens: { ja: 'アレルゲン', en: 'Allergens', zht: '過敏原', zhs: '过敏原', ko: '알레르기' },
   noAllergens: { ja: '特定原材料は使っていません', en: 'None of the major allergens', zht: '不含主要過敏原', zhs: '不含主要过敏原', ko: '주요 알레르기 성분 없음' },
+  allergensTbd: { ja: '確認中です。お問い合わせください', en: 'Being confirmed. Please ask us', zht: '確認中，請洽詢', zhs: '确认中，请咨询', ko: '확인 중입니다. 문의해 주세요' },
   allergyNote: { ja: 'アレルギーのある方は、ご注文の前にお知らせください。', en: 'Please tell us about any allergies before ordering.', zht: '如有過敏，請於點餐前告知。', zhs: '如有过敏，请在点餐前告知。', ko: '알레르기가 있으시면 주문 전에 알려 주세요.' },
   prep: { ja: '事前予約制', en: 'Pre-order only', zht: '需事先預約', zhs: '需提前预订', ko: '사전 예약제' },
   shot: { ja: '撮影予定', en: 'Photo to come', zht: '照片準備中', zhs: '照片准备中', ko: '촬영 예정' },
@@ -66,7 +67,8 @@ export function dishBodyHtml(dish, lang, opts = {}) {
   if (!dish) {
     return `<div class="dv-body"><h2 class="dv-title">${esc(name)}</h2>${opts.desc ? `<p class="dv-story">${esc(opts.desc)}</p>` : ''}${priceRow}${opts.extra || ''}</div>`;
   }
-  const al = (dish.allergens || []).length ? dish.allergens.map((a) => pickD(ALLERGENS[a], lang)).join('・') : dl('noAllergens', lang);
+  const al =
+    dish.allergens == null ? dl('allergensTbd', lang) : dish.allergens.length ? dish.allergens.map((a) => pickD(ALLERGENS[a], lang)).join('・') : dl('noAllergens', lang);
   const facts = [
     pickD(dish.serve, lang) ? [dl('serve', lang), pickD(dish.serve, lang)] : null,
     [dl('allergens', lang), al]

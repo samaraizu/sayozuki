@@ -106,9 +106,9 @@ const DRAFT = 'menu_draft:';
 
 /**
  * 最初から下書きに入れておく商品（Square の商品名）。settings に行がない間だけ下書き扱いになり、一度でも公開・下書きにすると行の値に従う。
- * public/dishes.js に紹介を用意してある3品
+ * public/dishes.js に紹介を用意してある品（2026-12-30 に朝食をブッフェにし、夕食の定食などを足した）
  */
-export const DRAFT_SEEDS = ['山形牛すき焼き', 'クロワッサンサンドの朝食', 'おにぎりと漬物の朝食'];
+export const DRAFT_SEEDS = ['山形牛すき焼き', '朝食ブッフェ', '唐揚げ定食', 'お魚定食', '夜鳴きそば', '鍋（団体様向け）'];
 
 export async function loadDrafts(env: Env): Promise<Map<string, boolean>> {
   try {

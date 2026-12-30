@@ -69,13 +69,25 @@ export const ITEMS: Record<string, { name: Tr; desc?: Tr }> = {
     name: { en: 'Morning coffee', zht: '隔日早晨咖啡', zhs: '次日早晨咖啡', ko: '다음날 아침 커피' },
     desc: { en: 'At your door when you wake', zht: '於起床時間送到門前', zhs: '于起床时间送到门前', ko: '기상 시간에 문 앞으로' }
   },
-  クロワッサンサンドの朝食: {
-    name: { en: 'Croissant sandwich breakfast', zht: '可頌三明治早餐', zhs: '可颂三明治早餐', ko: '크루아상 샌드위치 아침 식사' },
-    desc: { en: 'For 1, with a drink', zht: '1人份・附飲品', zhs: '1人份・附饮品', ko: '1인분・음료 포함' }
+  朝食ブッフェ: {
+    name: { en: 'Breakfast buffet', zht: '自助早餐', zhs: '自助早餐', ko: '조식 뷔페' },
+    desc: { en: 'Per person', zht: '每位', zhs: '每位', ko: '1인' }
   },
-  おにぎりと漬物の朝食: {
-    name: { en: 'Rice ball breakfast with pickles', zht: '飯糰與醬菜早餐', zhs: '饭团与酱菜早餐', ko: '주먹밥과 절임 반찬 아침 식사' },
-    desc: { en: 'For 1, with a drink', zht: '1人份・附飲品', zhs: '1人份・附饮品', ko: '1인분・음료 포함' }
+  唐揚げ定食: {
+    name: { en: 'Karaage set meal', zht: '日式炸雞定食', zhs: '日式炸鸡定食', ko: '가라아게 정식' },
+    desc: { en: 'For 1', zht: '1人份', zhs: '1人份', ko: '1인분' }
+  },
+  お魚定食: {
+    name: { en: 'Fish set meal', zht: '魚定食', zhs: '鱼定食', ko: '생선 정식' },
+    desc: { en: 'For 1', zht: '1人份', zhs: '1人份', ko: '1인분' }
+  },
+  夜鳴きそば: {
+    name: { en: 'Yonaki soba (shoyu ramen)', zht: '夜鳴拉麵（醬油拉麵）', zhs: '夜鸣拉面（酱油拉面）', ko: '요나키 소바(간장 라멘)' },
+    desc: { en: 'For 1', zht: '1人份', zhs: '1人份', ko: '1인분' }
+  },
+  '鍋（団体様向け）': {
+    name: { en: 'Hot pot (for groups)', zht: '火鍋（團體用）', zhs: '火锅（团体用）', ko: '나베(단체용)' },
+    desc: { en: 'Per person', zht: '每位', zhs: '每位', ko: '1인' }
   },
   レイトチェックアウト: {
     name: { en: 'Late check-out', zht: '延遲退房', zhs: '延迟退房', ko: '레이트 체크아웃' },

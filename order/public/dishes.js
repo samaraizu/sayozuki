@@ -8,6 +8,7 @@
 // prep: true … 仕込みが要る事前予約制の品（夕食・朝食）。注文画面では注文できず、予約のとき（Airbnbは宿がメッセージで聞いて予約管理に入れる）に申し込む
 // photos … Squareに写真が無いときに使う写真のパス。空のあいだは shots（撮る予定のカット）を写真枠に出す
 // 本文・内容・アレルゲンはモック用の仮の文章。料理長に確かめてから差し替える
+// allergens: null … アレルゲンが未確認。お客様の画面には「確認中」と出し、スタッフ画面の1回で公開は使えない（編集画面で確かめて入れる）
 // 文章は日本語と英語。繁体字・簡体字・韓国語は英語で出す（pickD）
 
 export const DISH_CATS = {
@@ -58,50 +59,69 @@ export const DISHES = [
     note: { ja: '仕入れの都合で、ご予約のときにお申し込みいただく事前予約制です。', en: 'Book together with your stay; not available on the day.' },
     photos: ['/images/menu/sukiyaki.jpg', '/images/menu/sukiyaki-udon.jpg']
   },
+  // 2026-12-30 現地での打ち合わせ（ユキさん・海斗さん）で決めた朝食・夕食。
+  // 価格・お届けの時間・内容・アレルゲンは未定なので空けてある（allergens: null は「確認中」と出す）。
+  // 決まったらスタッフ画面の「メニュー」で入れて公開する
   {
-    slug: 'croissant',
-    price: 1000, // まだ Square に無い品をスタッフ画面から入れるときの初期値（HP の朝食と同じ1人1,000円）
-    key: 'クロワッサンサンドの朝食',
-    name: { ja: 'クロワッサンサンドの朝食', en: 'Croissant sandwich breakfast' },
+    slug: 'breakfast-buffet',
+    price: 1000, // HP の朝食と同じ1人1,000円（lib/site.ts の meals.breakfast）
+    key: '朝食ブッフェ',
+    name: { ja: '朝食ブッフェ', en: 'Breakfast buffet' },
     cat: 'breakfast',
     prep: true,
-    kicker: { ja: 'バターの香るクロワッサンに、ハムとチーズ', en: 'Buttery croissant with ham and cheese' },
-    story: {
-      ja: 'さくっと軽いクロワッサンに、粗挽き胡椒のハム、チーズ、たっぷりのレタスをはさみました。朝風呂のあとに、お好きなお飲み物と一緒にお部屋で。',
-      en: 'A light, flaky croissant filled with pepper-crusted ham, cheese and plenty of lettuce. Enjoy it in your room after a morning soak, with a drink of your choice.'
-    },
-    contents: [
-      { ja: 'クロワッサンサンド（ハム・チーズ・レタス）', en: 'Croissant sandwich (ham, cheese, lettuce)' },
-      { ja: 'コーヒー・紅茶・抹茶・日本茶から1杯（無料）', en: 'Coffee, black tea, matcha or Japanese green tea (free)' }
-    ],
-    serve: { ja: '7:30〜9:00 のご希望の時間に扉前へ', en: 'Left at your door at your chosen time, 7:30–9:00' },
-    portion: { ja: '1人前・お飲み物付き', en: 'For 1, with a drink' },
-    allergens: ['wheat', 'milk', 'egg', 'pork', 'soy'],
-    note: { ja: 'お飲み物はセットで無料です。ご予約のときにお申し込みいただく事前予約制です。', en: 'The drink is included free. Book together with your stay; not available on the day.' },
-    photos: ['/images/menu/breakfast-croissant.jpg']
+    kicker: { ja: '朝はブッフェで、お好きなものを', en: 'Help yourself at the morning buffet' },
+    portion: { ja: '1名様', en: 'Per person' },
+    allergens: null,
+    note: { ja: 'ご予約のときにお申し込みいただく事前予約制です。', en: 'Book together with your stay; not available on the day.' },
+    photos: []
   },
   {
-    slug: 'onigiri',
-    price: 1000, // まだ Square に無い品をスタッフ画面から入れるときの初期値（HP の朝食と同じ1人1,000円）
-    key: 'おにぎりと漬物の朝食',
-    name: { ja: 'おにぎりと漬物の朝食', en: 'Rice ball breakfast with pickles' },
-    cat: 'breakfast',
+    slug: 'karaage-set',
+    key: '唐揚げ定食',
+    name: { ja: '唐揚げ定食', en: 'Karaage set meal' },
+    cat: 'dinner',
     prep: true,
-    kicker: { ja: '菜めしのおにぎりと、ぽりぽりの漬物', en: 'Greens rice balls and crunchy pickles' },
-    story: {
-      ja: '刻んだ青菜を混ぜ込んだご飯を、ふんわり握ったおにぎり2つ。たくあんとしば漬けを添えました。温かいお茶と一緒に、軽く済ませたい朝に。',
-      en: 'Two softly pressed rice balls mixed with chopped greens, served with takuan and shibazuke pickles. A light breakfast, best with a cup of hot tea.'
-    },
-    contents: [
-      { ja: '菜めしのおにぎり 2個', en: '2 rice balls with greens' },
-      { ja: 'たくあん・しば漬け', en: 'Takuan and shibazuke pickles' },
-      { ja: 'コーヒー・紅茶・抹茶・日本茶から1杯（無料）', en: 'Coffee, black tea, matcha or Japanese green tea (free)' }
-    ],
-    serve: { ja: '7:30〜9:00 のご希望の時間に扉前へ', en: 'Left at your door at your chosen time, 7:30–9:00' },
-    portion: { ja: '1人前・お飲み物付き', en: 'For 1, with a drink' },
-    allergens: [],
-    note: { ja: 'お飲み物はセットで無料です。ご予約のときにお申し込みいただく事前予約制です。', en: 'The drink is included free. Book together with your stay; not available on the day.' },
-    photos: ['/images/menu/breakfast-onigiri.jpg']
+    kicker: { ja: '揚げたての唐揚げの定食', en: 'Japanese fried chicken set meal' },
+    portion: { ja: '1人前', en: 'For 1' },
+    allergens: null,
+    note: { ja: 'ご予約のときにお申し込みいただく事前予約制です。', en: 'Book together with your stay; not available on the day.' },
+    photos: []
+  },
+  {
+    slug: 'fish-set',
+    key: 'お魚定食',
+    name: { ja: 'お魚定食', en: 'Fish set meal' },
+    cat: 'dinner',
+    prep: true,
+    kicker: { ja: 'お魚の定食', en: 'Japanese set meal with fish' },
+    portion: { ja: '1人前', en: 'For 1' },
+    allergens: null,
+    note: { ja: 'ご予約のときにお申し込みいただく事前予約制です。', en: 'Book together with your stay; not available on the day.' },
+    photos: []
+  },
+  {
+    slug: 'yonaki-soba',
+    key: '夜鳴きそば',
+    name: { ja: '夜鳴きそば', en: 'Yonaki soba (shoyu ramen)' },
+    cat: 'dinner',
+    prep: true,
+    kicker: { ja: '昔ながらの醤油ラーメン', en: 'Old-style soy sauce ramen' },
+    portion: { ja: '1人前', en: 'For 1' },
+    allergens: null,
+    note: { ja: 'ご予約のときにお申し込みいただく事前予約制です。', en: 'Book together with your stay; not available on the day.' },
+    photos: []
+  },
+  {
+    slug: 'nabe-group',
+    key: '鍋（団体様向け）',
+    name: { ja: '鍋（団体様向け）', en: 'Hot pot (for groups)' },
+    cat: 'dinner',
+    prep: true,
+    kicker: { ja: '団体でのご宿泊に、みんなで囲む鍋', en: 'A shared hot pot for group stays' },
+    portion: { ja: '1名様', en: 'Per person' },
+    allergens: null,
+    note: { ja: '団体様向けです。ご予約のときにお申し込みください。', en: 'For groups. Book together with your stay.' },
+    photos: []
   }
 ];
 
