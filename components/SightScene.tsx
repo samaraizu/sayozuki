@@ -192,3 +192,59 @@ export function SightScene({ name, className = "" }: { name: SightKey; className
     </svg>
   );
 }
+
+/** ロケ地の3枚。映画のスクリーンに映った場面のように見せる（人物は描かない） */
+export function FilmScene({ name }: { name: "cello" | "trunk" | "snow" }) {
+  return (
+    <svg aria-hidden viewBox="0 0 480 270" className="block h-auto w-full">
+      {name === "cello" && (
+        <>
+          <path d="M0 0H480V270H0Z" fill="#c98a4e" /><path d="M0 205H480V270H0Z" fill="#6b3f26" />
+          <path d="M290 0H440V205H290Z" fill="#e9b978" /><path d="M302 14H360V96H302ZM370 14H428V96H370ZM302 106H360V192H302ZM370 106H428V192H370Z" fill="#fff0c9" />
+          <path d="M302 192 210 270H400L428 192Z" fill="#a8693c" opacity=".7" />
+          <g transform="translate(158,250) rotate(-8)">
+            <path d="M-3 0H3V22H-3Z" fill="#2b1a12" />
+            <path d="M0-118C28-118 42-102 38-84 35-72 27-68 28-60 30-50 50-46 50-22 50 0 28 6 0 6S-50 0-50-22C-50-46-30-50-28-60-27-68-35-72-38-84-42-102-28-118 0-118Z" fill="#8a3b1c" />
+            <path d="M0-108C20-108 31-97 28-84 25-74 18-70 19-60 21-48 40-42 40-22 40-6 22-3 0-3Z" fill="#a94f28" />
+            <path d="M-9-196H9L12-62H-12Z" fill="#24150f" /><path d="M-9-214C-9-226 9-226 9-214V-194H-9Z" fill="#5d2a16" />
+            <path d="M-20-206H-9M9-206H20M-20-198H-9M9-198H20" stroke="#24150f" strokeWidth="5" strokeLinecap="round" />
+            <path d="M-20-40H20V-34H-20Z" fill="#24150f" /><path d="M-5-190V-14M-1-190V-14M3-190V-14" stroke="#f0d9b5" strokeWidth="1.3" />
+            <path d="M-27-54Q-20-40-27-26M27-54Q20-40 27-26" fill="none" stroke="#24150f" strokeWidth="3" strokeLinecap="round" />
+          </g>
+          <path d="M232 62 262 248" stroke="#24150f" strokeWidth="5" strokeLinecap="round" /><path d="M239 66 268 244" stroke="#f6e7cd" strokeWidth="2" />
+        </>
+      )}
+      {name === "trunk" && (
+        <>
+          <path d="M0 0H480V270H0Z" fill="#9fc6d8" /><path d="M0 150 90 96 170 136 260 80 360 130 480 90V270H0Z" fill="#7ba3ae" /><path d="M0 200H480V270H0Z" fill="#cdb48a" />
+          <path d="M292 122H424V204H292Z" fill="#a4422d" /><path d="M306 138H340V204H306ZM376 138H410V204H376Z" fill="#7a2c1e" /><path d="M344 132H372V204H344Z" fill="#40201a" />
+          <Roof x={358} y={124} w={196} h={58} snow="#4c5660" />
+          {/* 祭りの提灯 */}
+          <path d="M0 40Q130 78 270 36" fill="none" stroke="#4a372c" strokeWidth="3" />
+          {[[30, 50], [85, 60], [140, 60], [195, 53], [248, 43]].map(([x, y], i) => <g key={x} transform={`translate(${x},${y})`}><ellipse cy="21" rx="15" ry="18" fill={i % 2 ? "#fff4de" : "#d8492b"} /><path d="M-8 3H8V7H-8ZM-8 36H8V40H-8Z" fill="#33241c" /></g>)}
+          {/* 台の上のカバン */}
+          <path d="M40 212H238V222H40ZM56 222H66V262H56ZM212 222H222V262H212Z" fill="#6d4a30" />
+          <path d="M94 150V138H140V150" fill="none" stroke="#4a2c1a" strokeWidth="7" strokeLinejoin="round" /><path d="M58 150H176V212H58Z" fill="#9b6338" /><path d="M58 172H176" stroke="#4a2c1a" strokeWidth="4" /><path d="M82 150H92V212H82ZM142 150H152V212H142Z" fill="#6b3f22" /><path d="M110 166H124V180H110Z" fill="#e8b54a" />
+          <path d="M186 184V176H222V184" fill="none" stroke="#5a1d18" strokeWidth="5" /><path d="M180 184H230V212H180Z" fill="#b33a2b" />
+        </>
+      )}
+      {name === "snow" && (
+        <>
+          <path d="M0 0H480V270H0Z" fill="#8d9bb8" /><path d="M0 130 110 60 200 110 310 40 400 100 480 70V270H0Z" fill="#aebad0" />
+          {[[4, 92, 128], [330, 78, 150]].map(([x, y, w]) => (
+            <g key={x}>
+              <path d={`M${x} ${y}h${w}V222H${x}Z`} fill="#5b3427" />
+              {[0, 1].map((k) => <g key={k}>{[0, 1, 2, 3].map((i) => <path key={i} d={`M${x + 9 + (i * (w - 12)) / 4} ${y + 18 + k * 62}h${(w - 12) / 4 - 7}v32h${-(w - 12) / 4 + 7}Z`} fill={(i + k) % 3 ? "#f8d38a" : "#fbe9c4"} />)}<path d={`M${x - 5} ${y + 58 + k * 62}h${w + 10}`} stroke="#2f1c16" strokeWidth="7" /><path d={`M${x - 5} ${y + 53 + k * 62}h${w + 10}`} stroke="#fff" strokeWidth="4" /></g>)}
+              <Roof x={x + w / 2} y={y + 6} w={w + 44} h={46} c="#3b3f4c" />
+            </g>
+          ))}
+          <path d="M0 214C90 196 180 222 250 212S400 200 480 214V270H0Z" fill="#fff" />
+          {/* 雪道と、立てかけた番傘 */}
+          <path d="M206 270C214 244 226 230 232 212H254C262 232 286 246 304 270Z" fill="#dbe3f0" />
+          <g transform="translate(168,190) rotate(-14)"><path d="M0-6V56" stroke="#4a2c1a" strokeWidth="5" strokeLinecap="round" /><path d="M-58 0Q-40-46 0-52 40-46 58 0 44-8 30 0 15-8 0 0-15-8-30 0-44-8-58 0Z" fill="#b9382a" /><path d="M0-52-30 0M0-52V0M0-52 30 0" stroke="#7d2219" strokeWidth="2.5" /><path d="M-34-34Q-16-54 0-54T34-34Q16-42 0-38T-34-34Z" fill="#fff" /></g>
+          {snowDots.slice(0, 34).map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x * 0.3} cy={y * 0.46} r={r * 0.8} fill="#fff" opacity=".9" />)}
+        </>
+      )}
+    </svg>
+  );
+}
