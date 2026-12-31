@@ -55,7 +55,8 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
     const dinner = s.noDinner?.includes(day) ? undefined : s.dinner;
     if ((time === "lunch" && !s.lunch) || (time === "dinner" && !dinner)) return [];
     return [{ ...s, dinner }];
-  }).sort((a, b) => trip(a) - trip(b));
+  }).sort((a, b) => Number(!!a.confirm) - Number(!!b.confirm) || trip(a) - trip(b));
+  const open = shops.filter((s) => !s.confirm).length;
   const table = day === 0 || day === 6 ? "weekend" : "weekday";
   const pick = (id: string) => {
     setActive(id);
@@ -71,7 +72,7 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
       <section aria-labelledby="food-map" className="overflow-hidden rounded-[28px] border-[6px] border-[#fffaf0] bg-[#fffaf0] shadow-soft md:rounded-[32px] md:border-[10px]">
         <div className="flex flex-col gap-3 px-3 pb-5 pt-4 md:px-6 md:pb-7 md:pt-5">
           <h2 id="food-map" className="font-mincho text-[21px] font-bold md:text-[28px]" aria-live="polite">
-            {before}<span className="mx-1 text-[34px] text-[#b9501a] tabular-nums md:text-[44px]">{shops.length}</span>{after}
+            {before}<span className="mx-1 text-[34px] text-[#b9501a] tabular-nums md:text-[44px]">{open}</span>{after}
             <span className="ml-3 inline-block font-sans text-[13px] font-normal text-slate md:text-[14px]">{t.nearest}</span>
           </h2>
           {yearEnd && <p className="rounded-xl bg-[#fbe3cf] px-4 py-2.5 text-[14px] font-bold leading-6">{t.yearEnd}</p>}
@@ -117,6 +118,7 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
                   <h3 className="font-mincho text-[20px] font-bold leading-snug [word-break:auto-phrase] md:text-[22px]">{s.name}</h3>
                   {s.name !== s.ja && <p lang="ja" className="text-[13px] leading-5 text-slate">{s.ja}</p>}
                   <p className="mt-0.5 text-[14px] leading-6 text-slate">{s.dishes}</p>
+                  {s.confirm && <p className="mt-1.5 inline-block rounded-md bg-[#fbe3cf] px-2 py-0.5 text-[13px] font-bold leading-5 text-[#8f3a0d]">{t.confirm}</p>}
                   <p className="mt-1.5 text-[15px] font-bold leading-6 tabular-nums">
                     {s.morning && <span className="block"><span className="mr-2 text-[13px] text-[#8a6a12]">{t.slot.morning}</span>{hours(s.morning)}</span>}
                     {s.lunch && <span className="block"><span className="mr-2 text-[13px] text-[#a8440f]">{t.slot.lunch}</span>{hours(s.lunch)}</span>}
@@ -135,7 +137,7 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
                   {(s.irregular || s.payNote) && <span className="block">{[s.irregular && t.irregular, s.payNote].filter(Boolean).join(ja ? "・" : ", ")}</span>}
                   {s.tel && <span className="tabular-nums">TEL {s.tel}</span>}
                 </p>
-                <a href={mapsUrl(s.ja)} target="_blank" rel="noopener noreferrer" aria-label={t.directionsTo.replace("{name}", s.name)} className="flex h-11 shrink-0 items-center justify-center rounded-full border border-wood px-5 text-[14px] font-bold text-wood hover:bg-wood hover:text-white">{t.directions}</a>
+                <a href={mapsUrl(s.ja, s.city)} target="_blank" rel="noopener noreferrer" aria-label={t.directionsTo.replace("{name}", s.name)} className="flex h-11 shrink-0 items-center justify-center rounded-full border border-wood px-5 text-[14px] font-bold text-wood hover:bg-wood hover:text-white">{t.directions}</a>
               </div>
             </li>
           );
