@@ -1,6 +1,6 @@
 import { site } from "@/lib/site";
 
-/** 公式LINEの友だち追加ボタン。URL は lib/site.ts の lineUrl（空なら何も出さない） */
+/** 公式LINEで問い合わせるボタン（友だち追加の画面が開く）。URL は lib/site.ts の lineUrl（空なら何も出さない） */
 export function LineLink({ label, className = "" }: { label: string; className?: string }) {
   if (!site.lineUrl) return null;
   return (
