@@ -231,3 +231,7 @@ html:lang(ko) .font-mincho {
 html:lang(th) .font-mincho {
   font-family: "Noto Serif Thai", "Noto Sans Thai", "Thonburi", serif;
 }
+/* 明朝のウェブフォントにはベトナム語の二重の記号（ề など）が無く、記号がずれて出る */
+html:lang(vi) .font-mincho {
+  font-family: "Noto Serif", "Times New Roman", Georgia, serif;
+}

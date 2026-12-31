@@ -8,6 +8,7 @@ import { CouponTicket } from "@/components/CouponTicket";
 import { Reservation } from "@/components/Reservation";
 import { RoomSaleBadge } from "@/components/RoomSaleBadge";
 import { Mascot, MascotSays, Sparkle } from "@/components/Mascot";
+import { SightsTeaser } from "@/components/SightsPage";
 import { SkiPanorama } from "@/components/SkiScene";
 import { Heading, PhoneIcon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ProductGrid } from "@/components/shop/ProductGrid";
@@ -304,6 +305,9 @@ export function InnPage({ lang }: { lang: Locale }) {
             </div>
           </section>
         )}
+
+        {/* 観光ページへの入口 */}
+        <SightsTeaser lang={lang} />
 
         {/* お取り寄せ（site.showSakeSection で出し入れ） */}
         {site.showSakeSection && (
