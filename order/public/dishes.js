@@ -108,6 +108,14 @@ export const DISHES = [
 export const dishBySlug = (slug) => DISHES.find((d) => d.slug === slug);
 export const dishByKey = (name) => DISHES.find((d) => d.key === name);
 
+/** Square に写真を入れるまでの絵（イラスト）。Square に写真を入れると、そちらが優先される */
+const ILLUSTRATIONS = {
+  夜鳴きそば: '/images/menu/yonaki-soba.jpg',
+  醤油ラーメン: '/images/menu/ramen-shoyu.jpg',
+  味噌ラーメン: '/images/menu/ramen-miso.jpg',
+  塩ラーメン: '/images/menu/ramen-shio.jpg'
+};
+
 const CAT_OF = { 夕食: 'dinner', 朝食: 'breakfast', 飲み物: 'drink', お菓子: 'sweet' };
 
 /**
@@ -134,8 +142,8 @@ export function dishFor(item, cat) {
     portion: d.portion,
     allergens: d.allergens || [],
     note: d.note,
-    // 写真は Square の商品写真。無ければ同じ品の DISHES の写真
-    photos: fixed ? fixed.photos || [] : []
+    // 写真は Square の商品写真。無ければ同じ品の DISHES の写真か、イラスト
+    photos: (fixed && fixed.photos) || (ILLUSTRATIONS[item.name] ? [ILLUSTRATIONS[item.name]] : [])
   };
 }
 
