@@ -96,6 +96,7 @@ export const en: Dict = {
     contactCta: "Contact us",
     otaNames: { 楽天トラベル: "Rakuten Travel", じゃらん: "Jalan" },
     directTitle: "Contact the inn directly",
+    lineCta: "Add us on LINE",
     directBody:
       "Send us your preferred dates, room, and meal requests here. We are open every day of the year.",
   },

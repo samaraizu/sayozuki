@@ -41,6 +41,7 @@ GitHub の `main` に入ると、Cloudflare の Workers Builds が3つの Worker
 | 変えたいもの | ファイル |
 | --- | --- |
 | 客室・料金・温泉・住所などの宿情報 | `lib/site.ts` |
+| 公式LINEの友だち追加のURL（空にするとHPのLINEのボタンが消える） | `lib/site.ts` の `lineUrl`（ボタンは `components/LineLink.tsx`） |
 | 楽天トラベル・じゃらんの予約URL | `lib/site.ts` の `otaLinks` |
 | 写真 | `public/images/` に置き、`lib/site.ts` の `photos` にパスを書く |
 | 宿のページの文章（日本語） | `lib/i18n/ja.ts` |

@@ -1,4 +1,5 @@
 import { InquiryForm } from "@/components/InquiryForm";
+import { LineLink } from "@/components/LineLink";
 import { PageRings } from "@/components/PageRings";
 import { Heading, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { dictionaries, localePath, type Locale } from "@/lib/i18n";
@@ -15,6 +16,7 @@ export function ContactPage({ lang }: { lang: Locale }) {
         <div className="rounded-[28px] bg-white p-6 shadow-soft md:p-10">
           <InquiryForm lang={lang} t={t.form} roomNames={t.rooms.names} />
         </div>
+        <LineLink label={t.reserve.lineCta} className="mx-auto mt-6 w-fit" />
         <p className="mt-6 text-center text-[14px]">
           <a href={`${localePath(lang)}#reserve`} className="font-bold text-sea-deep underline underline-offset-4">
             {t.book.navLabel} →

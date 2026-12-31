@@ -96,6 +96,7 @@ export const ko: Dict = {
     contactCta: "문의하기",
     otaNames: { 楽天トラベル: "라쿠텐 트래블", じゃらん: "Jalan" },
     directTitle: "료칸에 직접 문의",
+    lineCta: "LINE 친구 추가",
     directBody: "일정, 객실, 식사에 관한 요청은 이곳으로 문의해 주세요. 연중무휴로 영업합니다.",
   },
   form: {
