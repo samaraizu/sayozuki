@@ -87,7 +87,7 @@ export async function startReservation(_prev: ReserveState, formData: FormData):
   // 滞在の前に見てもらうページ。スキー場は12〜3月のご到着だけ
   const link = (path: string) => `${site.url}${localePath(lang, path)}?utm_source=booking_mail&utm_medium=email`;
   const links = [
-    ...(foodPublished && lang === "ja" ? [`・${t.book.mailFood}\n  ${link("/food")}`] : []),
+    ...(foodPublished ? [`・${t.book.mailFood}\n  ${link("/food")}`] : []),
     ...(["12", "01", "02", "03"].includes(checkIn.slice(5, 7)) ? [`・${t.book.mailSki}\n  ${link("/ski")}`] : []),
   ];
   const guestBody = [

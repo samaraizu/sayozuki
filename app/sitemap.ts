@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { foodPublished } from "@/lib/food";
+import { foodAlternates } from "@/lib/food-i18n";
 import { foreignLocales, htmlLang, localePath, pathFor } from "@/lib/i18n";
 import { products, shop } from "@/lib/shop";
 import { site } from "@/lib/site";
@@ -18,6 +20,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(["ja", ...foreignLocales] as const).map((l) => ({
       url: `${site.url}${localePath(l, "/ski")}`,
       alternates: { languages: Object.fromEntries(Object.entries(skiAlternates).map(([k, p]) => [k, `${site.url}${p}`])) },
+    })),
+    // 近くのごはんページ（公開するまで載せない）
+    ...(foodPublished ? (["ja", ...foreignLocales] as const) : []).map((l) => ({
+      url: `${site.url}${localePath(l, "/food")}`,
+      alternates: { languages: Object.fromEntries(Object.entries(foodAlternates).map(([k, p]) => [k, `${site.url}${p}`])) },
     })),
     // お問い合わせページ
     ...(["ja", ...foreignLocales] as const).map((l) => ({ url: `${site.url}${localePath(l, "/contact")}` })),
