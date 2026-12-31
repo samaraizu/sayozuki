@@ -465,7 +465,7 @@ function detailFields(i) {
       <fieldset class="trset"><legend>アレルゲン</legend><div class="alg">${Object.entries(ALLERGENS)
         .map(([k, n]) => `<label class="chk"><input type="checkbox" name="d_alg" value="${k}"${x.allergens.includes(k) ? ' checked' : ''}> ${esc(n.ja)}</label>`)
         .join('')}</div></fieldset>
-      <details class="trset"><summary>英語（空欄は保存のときに日本語から訳します。中国語・韓国語の画面にも英語で出ます）</summary>
+      <details class="trset"><summary>英語（空欄は保存のときに日本語から訳します。中国語・韓国語の訳が無い品は、その画面にも英語で出ます）</summary>
         ${DETAIL_TEXT.map((d) => field(d, 'en')).join('')}</details>
       ${link}
     </div>`;

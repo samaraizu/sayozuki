@@ -130,3 +130,26 @@ describe('お酒の判定', async () => {
     expect(isAlcohol(new Map([['A', true]]), 'A', '天然水', '飲み物')).toBe(true);
   });
 });
+
+describe('詳細ページの訳', async () => {
+  const { keepExtraTr, parseDetail } = await import('../src/square/detail');
+  const base = { slug: 'x', kicker: { ja: 'あ', en: 'a' }, contents: { ja: ['い'], en: ['i'] } };
+  it('日本語が同じ項目の中国語・韓国語の訳は、スタッフ画面で保存しても残る', () => {
+    const prev = parseDetail(base)!;
+    prev.kicker.ko = 'k';
+    prev.contents.zht = ['z'];
+    const next = parseDetail(base)!;
+    keepExtraTr(next, prev);
+    expect(next.kicker.ko).toBe('k');
+    expect(next.contents.zht).toEqual(['z']);
+  });
+  it('日本語を直した項目の古い訳は捨てる', () => {
+    const prev = parseDetail(base)!;
+    prev.kicker.ko = 'k';
+    prev.contents.zht = ['z'];
+    const next = parseDetail({ ...base, kicker: { ja: '別', en: 'b' }, contents: { ja: ['別'], en: ['b'] } })!;
+    keepExtraTr(next, prev);
+    expect(next.kicker.ko).toBeUndefined();
+    expect(next.contents.zht).toBeUndefined();
+  });
+});

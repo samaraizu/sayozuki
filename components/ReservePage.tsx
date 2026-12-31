@@ -11,7 +11,7 @@ export function ReservePage({ lang }: { lang: Locale }) {
       <PageRings />
       <SiteHeader lang={lang} sub="/reserve" />
       <main className="mx-auto max-w-6xl px-4 pt-8 md:px-6 md:pt-12">
-        <Heading en="RESERVATION" ja={t.book.title} lead={t.book.lead} />
+        <Heading as="h1" en="RESERVATION" ja={t.book.title} lead={t.book.lead} />
         <Reservation lang={lang} t={t} roomNames={t.rooms.names} />
         <p className="mt-6 text-center text-[14px]">
           <a href={localePath(lang, "/contact")} className="font-bold text-sea-deep underline underline-offset-4">

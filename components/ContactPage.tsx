@@ -11,7 +11,7 @@ export function ContactPage({ lang }: { lang: Locale }) {
       <PageRings />
       <SiteHeader lang={lang} sub="/contact" />
       <main className="mx-auto max-w-3xl px-4 pt-8 md:px-6 md:pt-12">
-        <Heading en="CONTACT" ja={t.reserve.directTitle} lead={t.reserve.directBody} />
+        <Heading as="h1" en="CONTACT" ja={t.reserve.directTitle} lead={t.reserve.directBody} />
         <div className="rounded-[28px] bg-white p-6 shadow-soft md:p-10">
           <InquiryForm lang={lang} t={t.form} roomNames={t.rooms.names} />
         </div>

@@ -18,20 +18,20 @@ export const DISH_CATS = {
 };
 
 export const ALLERGENS = {
-  egg: { ja: '卵', en: 'Egg' },
-  milk: { ja: '乳', en: 'Milk' },
-  wheat: { ja: '小麦', en: 'Wheat' },
-  shrimp: { ja: 'えび', en: 'Shrimp' },
-  crab: { ja: 'かに', en: 'Crab' },
-  soba: { ja: 'そば', en: 'Buckwheat' },
-  peanut: { ja: '落花生', en: 'Peanut' },
-  walnut: { ja: 'くるみ', en: 'Walnut' },
-  soy: { ja: '大豆', en: 'Soy' },
-  beef: { ja: '牛肉', en: 'Beef' },
-  fish: { ja: '魚介', en: 'Fish' },
-  sesame: { ja: 'ごま', en: 'Sesame' },
-  pork: { ja: '豚肉', en: 'Pork' },
-  alcohol: { ja: 'アルコール', en: 'Alcohol' }
+  egg: { ja: '卵', en: 'Egg', zht: '蛋', zhs: '蛋', ko: '달걀' },
+  milk: { ja: '乳', en: 'Milk', zht: '乳製品', zhs: '乳制品', ko: '우유' },
+  wheat: { ja: '小麦', en: 'Wheat', zht: '小麥', zhs: '小麦', ko: '밀' },
+  shrimp: { ja: 'えび', en: 'Shrimp', zht: '蝦', zhs: '虾', ko: '새우' },
+  crab: { ja: 'かに', en: 'Crab', zht: '蟹', zhs: '蟹', ko: '게' },
+  soba: { ja: 'そば', en: 'Buckwheat', zht: '蕎麥', zhs: '荞麦', ko: '메밀' },
+  peanut: { ja: '落花生', en: 'Peanut', zht: '花生', zhs: '花生', ko: '땅콩' },
+  walnut: { ja: 'くるみ', en: 'Walnut', zht: '核桃', zhs: '核桃', ko: '호두' },
+  soy: { ja: '大豆', en: 'Soy', zht: '大豆', zhs: '大豆', ko: '대두' },
+  beef: { ja: '牛肉', en: 'Beef', zht: '牛肉', zhs: '牛肉', ko: '소고기' },
+  fish: { ja: '魚介', en: 'Fish', zht: '魚類海鮮', zhs: '鱼类海鲜', ko: '생선·해산물' },
+  sesame: { ja: 'ごま', en: 'Sesame', zht: '芝麻', zhs: '芝麻', ko: '참깨' },
+  pork: { ja: '豚肉', en: 'Pork', zht: '豬肉', zhs: '猪肉', ko: '돼지고기' },
+  alcohol: { ja: 'アルコール', en: 'Alcohol', zht: '酒精', zhs: '酒精', ko: '알코올' }
 };
 
 export const DISHES = [
@@ -137,7 +137,7 @@ export function dishFor(item, cat) {
     prep: Boolean(cat && cat.preorder),
     kicker: d.kicker,
     story: d.story,
-    contents: (c.ja || []).map((ja, k) => ({ ja, en: (c.en || [])[k] || '' })),
+    contents: (c.ja || []).map((ja, k) => ({ ja, ...Object.fromEntries(['en', 'zht', 'zhs', 'ko'].map((l) => [l, (c[l] || [])[k] || ''])) })),
     serve: d.serve,
     portion: d.portion,
     allergens: d.allergens || [],
@@ -147,5 +147,5 @@ export function dishFor(item, cat) {
   };
 }
 
-/** 料理の文章は日英だけ持つので、中国語・韓国語は英語で出す */
+/** その言語の文章が無ければ英語、英語も無ければ日本語で出す */
 export const pickD = (obj, lang) => (obj ? obj[lang] || (lang !== 'ja' && obj.en) || obj.ja || '' : '');

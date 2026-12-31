@@ -4,16 +4,19 @@ import { HttpError } from '../lib/util';
 
 /**
  * 商品の詳細ページ（お客様が商品をタップしたときのモーダルと /menu/<slug>）の読み物。
- * スタッフ画面の「メニュー」→ 商品の編集で入れる。日本語と英語だけ持ち、英語の空欄は保存のときに日本語から訳す
- * （繁体字・簡体字・韓国語の画面では英語で出す）。写真は Square の商品写真をそのまま使う。
+ * スタッフ画面の「メニュー」→ 商品の編集で入れるのは日本語と英語で、英語の空欄は保存のときに日本語から訳す。
+ * 繁体字・簡体字・韓国語（EXTRA_LANGS）は人が確かめた訳だけを D1 に直接入れ、無ければ英語で出す。
+ * スタッフ画面で保存しても、日本語が変わっていない項目の訳は残す（変わった項目の訳は古くなるので捨てる）。写真は Square の商品写真をそのまま使う。
  * D1 の settings に `menu_detail:<SquareのITEMのid>` で置く（客室オーダーのデプロイは表を作り替えないので、新しい表や列を足さない）
  */
-export type Tr2 = { ja?: string; en?: string };
+export const EXTRA_LANGS = ['zht', 'zhs', 'ko'] as const;
+type ExtraLang = (typeof EXTRA_LANGS)[number];
+export type Tr2 = { ja?: string; en?: string } & Partial<Record<ExtraLang, string>>;
 export interface MenuDetail {
   slug: string;
   kicker: Tr2;
   story: Tr2;
-  contents: { ja: string[]; en: string[] };
+  contents: { ja: string[]; en: string[] } & Partial<Record<ExtraLang, string[]>>;
   serve: Tr2;
   portion: Tr2;
   note: Tr2;
@@ -71,13 +74,24 @@ export async function assertSlugFree(env: Env, itemId: string | null, detail: Me
   for (const [id, d] of await loadDetails(env)) if (id !== itemId && d.slug === detail.slug) throw new HttpError(409, 'slug_taken');
 }
 
+/** 前に入れた繁体字・簡体字・韓国語の訳を、日本語が変わっていない項目だけ引き継ぐ */
+export function keepExtraTr(next: MenuDetail, prev: MenuDetail | undefined) {
+  if (!prev) return;
+  for (const l of EXTRA_LANGS) {
+    for (const f of TEXT_FIELDS) if (prev[f]?.[l] && prev[f].ja === next[f].ja) next[f][l] = prev[f][l];
+    if (prev.contents?.[l] && prev.contents.ja.join('\n') === next.contents.ja.join('\n')) next.contents[l] = prev.contents[l];
+  }
+}
+
 /** 保存。英語の空欄を訳し、URL が空なら英語名から作る（ほかの商品と重なれば -2 を付ける） */
 export async function saveDetail(env: Env, itemId: string, detail: MenuDetail | null, nameEn: string) {
   if (!detail) {
     await env.DB.prepare('DELETE FROM settings WHERE key = ?').bind(KEY + itemId).run();
     return;
   }
-  const others = new Set([...(await loadDetails(env))].filter(([id]) => id !== itemId).map(([, d]) => d.slug));
+  const saved = await loadDetails(env);
+  keepExtraTr(detail, saved.get(itemId));
+  const others = new Set([...saved].filter(([id]) => id !== itemId).map(([, d]) => d.slug));
   if (detail.slug && others.has(detail.slug)) throw new HttpError(409, 'slug_taken');
   if (!detail.slug) {
     const base = slugify(nameEn) || 'item-' + itemId.slice(-6).toLowerCase().replace(/[^a-z0-9]/g, '');
