@@ -30,6 +30,10 @@ export type FoodShop = {
   irregular?: boolean;
   /** 掲載元で営業時間が食い違う店 */
   check?: boolean;
+  /** 営業時間か、今も営業しているかが分からない店。「営業時間は要確認」と出し、開いている軒数には数えない */
+  confirm?: boolean;
+  /** 上山市の外の店。地図の検索に使う */
+  city?: "山形市";
   pay?: Pay;
   tel: string;
 };
@@ -74,8 +78,17 @@ export const foodShops: FoodShop[] = [
   { id: "yamabuki", name: "やまぶきcafe", roman: "Yamabuki Cafe", kind: "カフェ", dish: ["ピザ", "パスタ"], way: "car", at: [2937, -2261], lunch: "11:00〜16:00", closed: [2], check: true, tel: "023-679-3177" },
   { id: "tomato", name: "HATAKE STYLE トマト上山店", roman: "HATAKE STYLE Tomato", kind: "カフェ", dish: ["果物のスイーツ"], way: "car", at: [3016, 3047], lunch: "9:00〜17:00", closed: [2], tel: "090-7320-5684" },
   { id: "goshiki", name: "五色屋", roman: "Goshikiya", kind: "カフェ", dish: ["ランチ", "蔵王の眺め"], way: "car", at: [3154, -3354], lunch: "11:00〜17:30", closed: [2], irregular: true, check: true, tel: "" },
-  { id: "umanosuke", name: "うまのすけCafe", roman: "Umanosuke Cafe", kind: "カフェ", dish: ["馬とふれあえるカフェ"], way: "car", at: [2629, 4304], lunch: "10:00〜17:00", closed: [1, 2], tel: "080-6019-3189" },
+  { id: "umanosuke", name: "うまのすけCafe", roman: "Umanosuke Cafe", kind: "カフェ", dish: ["馬とふれあえるカフェ"], way: "car", at: [2629, 4304], lunch: "10:00〜17:00", closed: [1, 2], city: "山形市", tel: "080-6019-3189" },
   { id: "sunny", name: "サニープレイスコーヒー", roman: "Sunny Place Coffee", kind: "カフェ", dish: ["自家焙煎コーヒー"], way: "car", at: [5314, 1862], lunch: "11:00〜17:30", closed: [4, 5], tel: "023-666-3483" },
+
+  // 営業時間を要確認で出す店（2026-12-31 時点）
+  { id: "jam", name: "Cafe and Bar JAM", roman: "Cafe and Bar JAM", kind: "カフェ", dish: ["カフェ"], way: "bus", at: [1285, 665], closed: [], confirm: true, tel: "023-665-5680" },
+  { id: "toki", name: "時の果実", roman: "Toki no Kajitsu", kind: "カフェ", dish: ["カフェ"], way: "car", at: [2549, -4461], lunch: "10:30〜18:30", closed: [], confirm: true, tel: "023-674-2561" },
+  { id: "setsuga", name: "雪雅", roman: "Setsuga", kind: "カフェ", dish: ["そば団子と抹茶", "冬だけ営業"], way: "car", at: [4323, -2834], lunch: "11:30〜16:00", closed: [2], confirm: true, tel: "023-666-3113" },
+  { id: "0123", name: "0123 COFFEE", roman: "0123 COFFEE", kind: "カフェ", dish: ["自家焙煎コーヒー"], way: "car", at: [2309, 3931], lunch: "11:00〜17:00", closed: [0, 1, 2, 5], confirm: true, city: "山形市", tel: "" },
+  { id: "babytears", name: "Cafe Baby Tears", roman: "Cafe Baby Tears", kind: "カフェ", dish: ["カフェ"], way: "car", at: [2549, 4452], closed: [1, 2], confirm: true, city: "山形市", tel: "" },
+  { id: "azukiya", name: "甘味茶房 あずき也", roman: "Azukiya", kind: "カフェ", dish: ["甘味"], way: "car", at: [4630, 1180], closed: [], confirm: true, tel: "" },
+  { id: "yosuga", name: "yosuga cafe", roman: "yosuga cafe", kind: "カフェ", dish: ["ランチ", "カフェ"], way: "car", at: [3010, 4798], lunch: "11:30〜17:00", closed: [], confirm: true, city: "山形市", tel: "023-688-3588" },
 ];
 
 type Spot = Pick<FoodShop, "at" | "way">;
@@ -92,7 +105,7 @@ export const bus = {
   go: { weekday: ["16:25", "17:25", "18:15"], weekend: ["15:45", "17:15", "18:00"] },
   back: { weekday: ["18:24", "19:08", "20:05"], weekend: ["16:40", "18:11", "19:15"] },
 };
-export const mapsUrl = (name: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} 上山市`)}`;
+export const mapsUrl = (name: string, city = "上山市") => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${city}`)}`;
 
 /** トップページの小さい地図に出す、町なかの店。端に矢印で出る遠い店は /food だけに出す */
-export const foodNearby = foodShops.filter(({ at: [x, y] }) => x < 1900 && y > -1100 && y < 1380);
+export const foodNearby = foodShops.filter(({ confirm, at: [x, y] }) => !confirm && x < 1900 && y > -1100 && y < 1380);
