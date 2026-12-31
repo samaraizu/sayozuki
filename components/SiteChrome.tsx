@@ -122,6 +122,13 @@ export function SiteFooter({ lang }: { lang: Locale }) {
               </a>
               　FAX {phone(site.fax)}
             </p>
+            {site.lineUrl && (
+              <p className="mt-1 text-xs">
+                <a href={site.lineUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline underline-offset-4 hover:text-cream">
+                  {t.reserve.lineCta}
+                </a>
+              </p>
+            )}
           </div>
         </div>
         <p className="text-xs">

@@ -17,6 +17,7 @@ import { foodNearby, foodPublished } from "@/lib/food";
 import { foodText } from "@/lib/food-i18n";
 import { products } from "@/lib/shop";
 import { innExtras, isFamilyRoom } from "@/lib/inn-extras";
+import { LineLink } from "@/components/LineLink";
 import { directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
 import { skiDict } from "@/lib/ski";
 import { shopUrl } from "@/lib/urls";
@@ -387,12 +388,15 @@ export function InnPage({ lang }: { lang: Locale }) {
                 <p className="mt-2 max-w-xl text-sm leading-7 text-slate">{t.reserve.directBody}</p>
               </div>
             </div>
-            <a
-              href={contactHref}
-              className="flex h-12 shrink-0 items-center justify-center rounded-2xl border border-sea px-6 text-[15px] font-bold text-sea-deep transition-colors hover:bg-sea/5"
-            >
-              {t.reserve.contactCta} →
-            </a>
+            <div className="flex flex-col gap-2.5 md:shrink-0">
+              <a
+                href={contactHref}
+                className="flex h-12 shrink-0 items-center justify-center rounded-2xl border border-sea px-6 text-[15px] font-bold text-sea-deep transition-colors hover:bg-sea/5"
+              >
+                {t.reserve.contactCta} →
+              </a>
+              <LineLink label={t.reserve.lineCta} />
+            </div>
           </div>
         </section>
 

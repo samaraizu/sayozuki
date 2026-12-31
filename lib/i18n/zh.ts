@@ -96,6 +96,7 @@ export const zh: Dict = {
     contactCta: "点此咨询",
     otaNames: { 楽天トラベル: "乐天旅游", じゃらん: "Jalan" },
     directTitle: "直接联系旅馆",
+    lineCta: "添加LINE好友",
     directBody: "如有日期、房间或餐食方面的需求，请在此咨询。本馆全年无休，每天营业。",
   },
   form: {

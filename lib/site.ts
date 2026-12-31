@@ -17,6 +17,8 @@ export const site = {
   gbpUrl: "https://share.google/ZoLhpDujEC7RIG0Xq",
   tel: "023-679-5511",
   fax: "023-679-5514",
+  /** 公式LINEの友だち追加。空文字にするとHPのLINEのボタンが全部消える */
+  lineUrl: "https://line.me/R/ti/p/%40217qoauj",
   /** 宿のページの「SAKE（お取り寄せ）」の表示（紹介ブロックとヘッダーのリンク）。再開するときは true に戻す */
   showSakeSection: false,
 } as const;

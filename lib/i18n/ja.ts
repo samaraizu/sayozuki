@@ -100,6 +100,7 @@ export const ja = {
     contactCta: "お問い合わせはこちら",
     otaNames: { 楽天トラベル: "楽天トラベル", じゃらん: "じゃらん" } as Record<string, string>,
     directTitle: "宿へ直接のお問い合わせ",
+    lineCta: "LINEで友だち追加",
     directBody: "日程やお部屋のご希望、お食事のご相談などはこちらから。年中無休で営業しております。",
   },
   form: {
