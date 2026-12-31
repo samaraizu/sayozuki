@@ -111,7 +111,7 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
       <ul className="mt-6 grid grid-cols-1 gap-4 md:mt-8 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
         {shops.map((s) => {
           return (
-            <li key={s.id} id={`shop-${s.id}`} className={`relative flex flex-col rounded-[22px] bg-[#fffaf0] p-4 shadow-soft outline outline-3 transition-[outline-color] md:p-5 ${active === s.id ? "outline-[#b9501a]" : "outline-transparent"}`}>
+            <li key={s.id} id={`shop-${s.id}`} className={`group relative flex flex-col rounded-[22px] bg-[#fffaf0] p-4 shadow-soft outline outline-3 transition-[outline-color] md:p-5 ${active === s.id ? "outline-[#b9501a]" : "outline-transparent"}`}>
               <div className={`flex gap-3 ${ja ? "pr-11" : "pr-14"}`}>
                 <FoodIcon kind={s.kind} className="size-[72px] shrink-0 md:size-20" />
                 <div className="min-w-0">
@@ -137,7 +137,8 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
                   {(s.irregular || s.payNote) && <span className="block">{[s.irregular && t.irregular, s.payNote].filter(Boolean).join(ja ? "・" : ", ")}</span>}
                   {s.tel && <span className="tabular-nums">TEL {s.tel}</span>}
                 </p>
-                <a href={mapsUrl(s.ja, s.city)} target="_blank" rel="noopener noreferrer" aria-label={t.directionsTo.replace("{name}", s.name)} className="flex h-11 shrink-0 items-center justify-center rounded-full border border-wood px-5 text-[14px] font-bold text-wood hover:bg-wood hover:text-white">{t.directions}</a>
+                {/* カードのどこを押しても、Googleマップの店のページ（写真・口コミ・道順）が開く */}
+                <a href={mapsUrl(s.ja, s.city)} target="_blank" rel="noopener noreferrer" aria-label={t.directionsTo.replace("{name}", s.name)} className="flex h-11 shrink-0 items-center justify-center rounded-full border border-wood px-5 text-[14px] font-bold text-wood after:absolute after:inset-0 after:z-10 after:rounded-[22px] group-hover:bg-wood group-hover:text-white">{t.directions}</a>
               </div>
             </li>
           );
