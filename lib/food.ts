@@ -5,7 +5,7 @@ import type { Dish, Kind, Pay } from "@/lib/food-i18n";
  * at は宿からの距離（東へ m, 北へ m）。国土地理院の住所検索で出した位置
  */
 /** 近くのごはんページを公開したら true。トップページの入口、サイトマップ、予約の確認メールのリンクが6言語で出る */
-export const foodPublished = false;
+export const foodPublished = true;
 
 export type Way = "walk" | "bus" | "car";
 export type FoodShop = {
@@ -93,3 +93,6 @@ export const bus = {
   back: { weekday: ["18:24", "19:08", "20:05"], weekend: ["16:40", "18:11", "19:15"] },
 };
 export const mapsUrl = (name: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} 上山市`)}`;
+
+/** トップページの小さい地図に出す、町なかの店。端に矢印で出る遠い店は /food だけに出す */
+export const foodNearby = foodShops.filter(({ at: [x, y] }) => x < 1900 && y > -1100 && y < 1380);

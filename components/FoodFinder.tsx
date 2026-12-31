@@ -9,6 +9,12 @@ import type { FoodText } from "@/lib/food-i18n";
 /** 日本時間の今日の曜日（0=日）。サーバーでは決めず、開いた端末で出す */
 const today = () => new Date(Date.now() + 9 * 3600e3).getUTCDay();
 
+/** 年末年始（12/28〜1/4）は、いつもの曜日どおりに開かない店が多い */
+const isYearEnd = () => {
+  const d = new Date(Date.now() + 9 * 3600e3);
+  return d.getUTCMonth() === 11 ? d.getUTCDate() >= 28 : d.getUTCMonth() === 0 && d.getUTCDate() <= 4;
+};
+
 /** 宿からの分数。バスは乗っている5分に、降りてからの歩きを足す */
 const trip = (s: Pick<FoodShop, "at" | "way">) => (s.way === "bus" ? 5 + fromStop(s) : minutes(s));
 /** 訳した店の情報。name は表示する名前、ja は看板どおりの日本語の名前 */
@@ -35,6 +41,7 @@ function Choice<T extends string>({ ja, label, value, options, onChange }: { ja:
 /** 曜日・行き方・種類・時間で店を探す。はじめは今日開いている店を全部出す。文言と店名は言語ごとに渡す */
 export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]; days: { short: string; long: string }[]; ja: boolean }) {
   const now = useSyncExternalStore(() => () => {}, today, () => null);
+  const yearEnd = useSyncExternalStore(() => () => {}, isYearEnd, () => false);
   const [picked, setPicked] = useState<number | null>(null);
   const [way, setWay] = useState<WayPick>("all");
   const [kind, setKind] = useState<KindPick>("all");
@@ -67,6 +74,7 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
             {before}<span className="mx-1 text-[34px] text-[#b9501a] tabular-nums md:text-[44px]">{shops.length}</span>{after}
             <span className="ml-3 inline-block font-sans text-[13px] font-normal text-slate md:text-[14px]">{t.nearest}</span>
           </h2>
+          {yearEnd && <p className="rounded-xl bg-[#fbe3cf] px-4 py-2.5 text-[14px] font-bold leading-6">{t.yearEnd}</p>}
           <div role="group" aria-label={t.label.day} className="flex items-center gap-3">
             <span className={`hidden shrink-0 text-[13px] font-bold text-slate md:block ${ja ? "w-[4em]" : "w-[88px]"}`}>{t.label.day}</span>
             <div className="grid flex-1 grid-cols-7 gap-1 md:flex md:flex-none md:gap-2">
