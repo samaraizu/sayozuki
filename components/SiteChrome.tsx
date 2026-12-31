@@ -133,11 +133,11 @@ export function SiteFooter({ lang }: { lang: Locale }) {
 }
 
 /** 見出し（檜色の小さな英字ラベル＋明朝の見出し） */
-export function Heading({ en, ja, lead, center = false }: { en: string; ja: string; lead?: string; center?: boolean }) {
+export function Heading({ en, ja, lead, center = false, as: Tag = "h2" }: { en: string; ja: string; lead?: string; center?: boolean; as?: "h1" | "h2" }) {
   return (
     <div className={`mb-8 flex flex-col gap-2 md:mb-10 ${center ? "items-center text-center" : ""}`}>
       <p className="text-[12px] font-bold tracking-[0.24em] text-teal">{en}</p>
-      <h2 className="font-mincho text-[26px] font-bold leading-snug md:text-[32px]">{ja}</h2>
+      <Tag className="font-mincho text-[26px] font-bold leading-snug md:text-[32px]">{ja}</Tag>
       {lead && <p className="max-w-2xl text-[15px] leading-8 text-slate">{lead}</p>}
     </div>
   );
