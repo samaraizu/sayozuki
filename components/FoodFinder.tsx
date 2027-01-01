@@ -138,7 +138,7 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
                   {s.tel && <span className="tabular-nums">TEL {s.tel}</span>}
                 </p>
                 {/* カードのどこを押しても、Googleマップの店のページ（写真・口コミ・道順）が開く */}
-                <a href={mapsUrl(s.ja, s.city)} target="_blank" rel="noopener noreferrer" aria-label={t.directionsTo.replace("{name}", s.name)} className="flex h-11 shrink-0 items-center justify-center rounded-full border border-wood px-5 text-[14px] font-bold text-wood after:absolute after:inset-0 after:z-10 after:rounded-[22px] group-hover:bg-wood group-hover:text-white">{t.directions}</a>
+                <a href={mapsUrl(s.ja, s.city)} target="_blank" rel="noopener noreferrer" aria-label={`${t.directions} ${t.directionsTo.replace("{name}", s.name)}`} className="flex h-11 shrink-0 items-center justify-center rounded-full border border-wood px-5 text-[14px] font-bold text-wood after:absolute after:inset-0 after:z-10 after:rounded-[22px] group-hover:bg-wood group-hover:text-white">{t.directions}</a>
               </div>
             </li>
           );

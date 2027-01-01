@@ -3,10 +3,11 @@
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { CouponTicket } from "@/components/CouponTicket";
 import { GaEvent, sendGa } from "@/components/GaEvent";
+import { PICK_ROOM } from "@/components/RoomLink";
 import { startReservation, type ReserveState } from "@/app/reserve-actions";
 import { addDays, roomStatus, type Availability, type RoomStatus } from "@/lib/availability";
 import { fmt, formatYen, htmlLang, type Dict, type Locale } from "@/lib/i18n";
-import { isBusyNight, isEarlyBird, quote, type MealPlan } from "@/lib/pricing";
+import { isEarlyBird, quote, type MealPlan } from "@/lib/pricing";
 import { ARRIVAL_TIMES, HOLD_MINUTES } from "@/lib/reserve-config";
 import { bookingRules, meals, rooms } from "@/lib/site";
 
@@ -48,6 +49,8 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
   const [checkIn, setCheckIn] = useState<string | null>(null);
   const [checkOut, setCheckOut] = useState<string | null>(null);
   const [room, setRoom] = useState("");
+  // 客室カードから来たときの部屋。日程が決まって空いていれば、選んだ状態で出す
+  const [wish, setWish] = useState("");
   // 朝食・夕食はそれぞれオン・オフ。送るときは素泊まり／朝食／夕食／両方の1つにまとめる
   const [breakfast, setBreakfast] = useState(false);
   const [dinner, setDinner] = useState(false);
@@ -84,6 +87,19 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
     return () => {
       alive = false;
     };
+  }, []);
+
+  // 客室カードで部屋が選ばれたら覚える。定員より人数が多ければ定員に合わせる
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      const r = rooms.find((x) => x.name === (e as CustomEvent<string>).detail);
+      if (!r) return;
+      setWish(r.name);
+      setRoom("");
+      setGuests((g) => Math.min(g, r.capacity));
+    };
+    window.addEventListener(PICK_ROOM, onPick);
+    return () => window.removeEventListener(PICK_ROOM, onPick);
   }, []);
 
   const data = avail.status === "ready" ? avail.data : null;
@@ -128,7 +144,8 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
   }, [data, checkIn, nights, guests]);
   const freeRooms = rooms.filter((r) => statuses[r.name] === "free");
   const early = !!data && !!checkIn && isEarlyBird(checkIn, data.today);
-  const pickedRoom = room && statuses[room] === "free" ? room : "";
+  const chosen = room || wish;
+  const pickedRoom = chosen && statuses[chosen] === "free" ? chosen : "";
   const q = pickedRoom && checkIn && nights ? quote(pickedRoom, checkIn, nights, guests, plan, early) : null;
 
   const errorText =
@@ -173,7 +190,6 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
             const enabled = asOut || free > 0;
             const inRange = checkIn && checkOut && iso > checkIn && iso < checkOut;
             const isEdge = iso === checkIn || iso === checkOut;
-            const busy = isBusyNight(iso);
             return (
               <button
                 key={iso}
@@ -196,7 +212,6 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
                 <span className={`mt-1 text-[10px] leading-none ${isEdge ? "text-white/90" : free > 0 ? "text-pine" : ""}`}>
                   {data && iso >= data.today && iso < data.until ? (free > 0 ? fmt(b.dayFree, { n: free }) : b.dayFull) : ""}
                 </span>
-                {busy && !isEdge && <span aria-hidden className="mt-0.5 size-1 rounded-full bg-[#C2413B]" />}
               </button>
             );
           })}
@@ -289,7 +304,6 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
               <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-slate">
                 <li className="flex items-center gap-1.5"><span className="size-3 rounded bg-white ring-1 ring-frost" />{b.legendFree}</li>
                 <li className="flex items-center gap-1.5"><span className="size-3 rounded bg-navy/10" />{b.legendFull}</li>
-                <li className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-[#C2413B]" />{b.legendBusy}</li>
               </ul>
               {checkIn && !checkOut && <p className="mt-2 text-[12px] text-slate">{fmt(b.tooLong, { n: bookingRules.maxNights })}</p>}
             </>

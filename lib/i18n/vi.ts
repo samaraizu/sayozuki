@@ -177,7 +177,6 @@ export const vi: Dict = {
     dayFull: "Hết",
     legendFree: "Còn phòng (số phòng còn trống)",
     legendFull: "Hết phòng / không nhận",
-    legendBusy: "Mùa cao điểm",
     tooLong: "Mỗi lần có thể đặt tối đa {n} đêm.",
     noRooms: "Không còn phòng trống cho ngày và số người này. Vui lòng đổi ngày hoặc số người.",
     perStay: "{n} đêm · {guests} người",
