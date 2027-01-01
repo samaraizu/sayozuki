@@ -13,7 +13,7 @@ export function ContactPage({ lang }: { lang: Locale }) {
       <SiteHeader lang={lang} sub="/contact" />
       <main className="mx-auto max-w-3xl px-4 pt-8 md:px-6 md:pt-12">
         <Heading as="h1" en="CONTACT" ja={t.reserve.directTitle} lead={t.reserve.directBody} />
-        <LineLink label={t.reserve.lineCta} className="mb-5 w-full" />
+        <LineLink place="contact" label={t.reserve.lineCta} className="mb-5 w-full" />
         <div className="rounded-[28px] bg-white p-6 shadow-soft md:p-10">
           <InquiryForm lang={lang} t={t.form} roomNames={t.rooms.names} />
         </div>

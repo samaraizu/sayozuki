@@ -116,7 +116,7 @@ function Fields({
   const pickedRoom = room && blocked(statuses[room]) ? "" : room;
 
   return (
-    <form action={formAction} className="relative grid gap-7 sm:grid-cols-2" noValidate>
+    <form action={formAction} data-clarity-mask="true" className="relative grid gap-7 sm:grid-cols-2" noValidate>
       <input type="hidden" name="lang" value={lang} />
       <div>
         <label htmlFor="name" className={label}>

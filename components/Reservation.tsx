@@ -380,7 +380,7 @@ export function Reservation({ lang, t, roomNames }: { lang: Locale; t: Dict; roo
 
         {/* 4. お客様 */}
         {pickedRoom && (
-          <section className={card} aria-labelledby="st-guest">
+          <section className={card} aria-labelledby="st-guest" data-clarity-mask="true">
             <h2 id="st-guest" className="flex items-center gap-2 font-mincho text-xl font-semibold">
               <span className="flex size-7 items-center justify-center rounded-full bg-grad font-sans text-[13px] text-white">4</span>
               {b.stepGuest}

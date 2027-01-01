@@ -17,6 +17,7 @@ import { foodNearby, foodPublished } from "@/lib/food";
 import { foodText } from "@/lib/food-i18n";
 import { products } from "@/lib/shop";
 import { innExtras, isFamilyRoom } from "@/lib/inn-extras";
+import { ContactLink } from "@/components/ContactLink";
 import { LineLink } from "@/components/LineLink";
 import { directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
 import { skiDict } from "@/lib/ski";
@@ -142,11 +143,11 @@ export function InnPage({ lang }: { lang: Locale }) {
                 {t.book.heroCta}
               </button>
             </form>
-            <a href={telHref(site.tel)} className="-mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 self-start text-[13px] text-slate">
+            <ContactLink method="tel" place="top" href={telHref(site.tel)} className="-mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 self-start text-[13px] text-slate">
               <PhoneIcon className="size-4 text-wood" />
               <span>{extras?.heroTel ?? t.access.telLabel}</span>
               <span className="text-[18px] font-bold tracking-[0.04em] text-navy tabular-nums">{phone(site.tel)}</span>
-            </a>
+            </ContactLink>
           </div>
           <div className="relative order-1 md:order-2">
             <Photo src={photos.hero} alt={t.hero.alt} priority sizes="(min-width: 768px) 55vw, 100vw" className="arch h-[52svh] min-h-[360px] md:h-[600px]" />
@@ -389,13 +390,15 @@ export function InnPage({ lang }: { lang: Locale }) {
               </div>
             </div>
             <div className="flex flex-col gap-2.5 md:shrink-0">
-              <a
+              <ContactLink
+                method="form"
+                place="top"
                 href={contactHref}
                 className="flex h-12 shrink-0 items-center justify-center rounded-2xl border border-sea px-6 text-[15px] font-bold text-sea-deep transition-colors hover:bg-sea/5"
               >
                 {t.reserve.contactCta} →
-              </a>
-              <LineLink label={t.reserve.lineCta} />
+              </ContactLink>
+              <LineLink place="top" label={t.reserve.lineCta} />
             </div>
           </div>
         </section>
@@ -440,9 +443,9 @@ export function InnPage({ lang }: { lang: Locale }) {
               </dd>
               <dt className="text-[13px] font-bold text-slate">{t.access.telLabel}</dt>
               <dd>
-                <a href={telHref(site.tel)} className="underline-offset-4 hover:underline">
+                <ContactLink method="tel" place="top" href={telHref(site.tel)} className="underline-offset-4 hover:underline">
                   {phone(site.tel)}
-                </a>
+                </ContactLink>
               </dd>
               <dt className="text-[13px] font-bold text-slate">{t.access.faxLabel}</dt>
               <dd>{phone(site.fax)}</dd>

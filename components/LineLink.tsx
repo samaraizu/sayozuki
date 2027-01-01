@@ -1,10 +1,13 @@
+import { ContactLink } from "@/components/ContactLink";
 import { site } from "@/lib/site";
 
 /** 公式LINEで問い合わせるボタン（友だち追加の画面が開く）。URL は lib/site.ts の lineUrl（空なら何も出さない） */
-export function LineLink({ label, className = "" }: { label: string; className?: string }) {
+export function LineLink({ label, place, className = "" }: { label: string; place: "top" | "contact"; className?: string }) {
   if (!site.lineUrl) return null;
   return (
-    <a
+    <ContactLink
+      method="line"
+      place={place}
       href={site.lineUrl}
       target="_blank"
       rel="noopener noreferrer"
@@ -14,6 +17,6 @@ export function LineLink({ label, className = "" }: { label: string; className?:
         <path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.5.1.6.4.5.8l-.3 1.7c0 .5.3.8.9.5 3.2-1.7 6.9-4.3 8.8-6.6C21.4 13.9 22 12.5 22 11c0-4.4-4.5-8-10-8Z" />
       </svg>
       {label}
-    </a>
+    </ContactLink>
   );
 }
