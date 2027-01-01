@@ -72,6 +72,8 @@ const ja = {
     castle: "上山城", castleShort: "上山城",
     station: "かみのやま温泉駅",
     stationShort: "温泉駅",
+    /** まとめた札の軒数と、札を押したあとの一覧の見出し */
+    count: "{n}軒", area: "地図で選んだ{n}軒", showAll: "全部の店に戻す",
   },
   inn: {
     title: "宿でゆっくり食べたい夜は",
@@ -108,7 +110,7 @@ export const foodText: Record<Locale, FoodText> = {
     directionsTo: "See photos of and directions to {name} on Google Maps",
     view: "Show {name}",
     note: "Minutes are estimates from the inn. Bus times include the walk from the stop. Arrows on the map mark places farther away. Hours can change, so check by phone or social media before you go. Roads are dark at night and slippery in winter.",
-    map: { inn: "Sayozuki", castle: "Kaminoyama Castle", castleShort: "Castle", station: "Kaminoyama Onsen Sta.", stationShort: "Station" },
+    map: { inn: "Sayozuki", castle: "Kaminoyama Castle", castleShort: "Castle", station: "Kaminoyama Onsen Sta.", stationShort: "Station", count: "{n} places", area: "{n} places picked on the map", showAll: "Show all places" },
     inn: { title: "Prefer to eat at the inn?", body: "Dinner is {dinner} per person and breakfast is {breakfast}. Add them when you book.", cta: "Check availability" },
   },
   zh: {
@@ -136,7 +138,7 @@ export const foodText: Record<Locale, FoodText> = {
     directionsTo: "在Google地图查看{name}的照片和路线",
     view: "查看{name}",
     note: "分钟数为从旅馆出发的大致时间，巴士已包含下车后的步行。地图上的箭头表示更远的店。营业时间可能变动，出发前请通过电话或社交媒体确认。夜路较暗，冬季路滑，请注意脚下。",
-    map: { inn: "小夜月", castle: "上山城", castleShort: "上山城", station: "上山温泉站", stationShort: "温泉站" },
+    map: { inn: "小夜月", castle: "上山城", castleShort: "上山城", station: "上山温泉站", stationShort: "温泉站", count: "{n}家", area: "在地图上选择的{n}家", showAll: "显示全部" },
     inn: { title: "想在旅馆慢慢用餐的话", body: "晚餐每人{dinner}，早餐每人{breakfast}。预订时可以添加。", cta: "查看空房" },
   },
   vi: {
@@ -164,7 +166,7 @@ export const foodText: Record<Locale, FoodText> = {
     directionsTo: "Xem ảnh và chỉ đường đến {name} trên Google Maps",
     view: "Xem {name}",
     note: "Số phút là ước tính tính từ nhà trọ, đi xe buýt đã gồm đoạn đi bộ. Mũi tên trên bản đồ là quán ở xa hơn. Giờ mở cửa có thể thay đổi, hãy gọi điện hoặc xem mạng xã hội trước khi đi. Đường tối vào ban đêm và trơn vào mùa đông.",
-    map: { inn: "Sayozuki", castle: "Thành Kaminoyama", castleShort: "Thành", station: "Ga Kaminoyama Onsen", stationShort: "Nhà ga" },
+    map: { inn: "Sayozuki", castle: "Thành Kaminoyama", castleShort: "Thành", station: "Ga Kaminoyama Onsen", stationShort: "Nhà ga", count: "{n} quán", area: "{n} quán đã chọn trên bản đồ", showAll: "Xem tất cả" },
     inn: { title: "Muốn ăn tối tại nhà trọ?", body: "Bữa tối {dinner} mỗi người, bữa sáng {breakfast}. Bạn có thể thêm khi đặt phòng.", cta: "Xem phòng trống" },
   },
   th: {
@@ -192,7 +194,7 @@ export const foodText: Record<Locale, FoodText> = {
     directionsTo: "ดูรูปและเส้นทางไป {name} ใน Google Maps",
     view: "ดู {name}",
     note: "จำนวนนาทีเป็นเวลาโดยประมาณจากที่พัก รถบัสรวมเวลาเดินหลังลงรถแล้ว ลูกศรบนแผนที่คือร้านที่อยู่ไกลออกไป เวลาเปิดอาจเปลี่ยน โปรดโทรหรือดูโซเชียลมีเดียของร้านก่อนไป กลางคืนถนนมืด และฤดูหนาวพื้นลื่น",
-    map: { inn: "Sayozuki", castle: "ปราสาทคามิโนยามะ", castleShort: "ปราสาท", station: "สถานี Kaminoyama Onsen", stationShort: "สถานี" },
+    map: { inn: "Sayozuki", castle: "ปราสาทคามิโนยามะ", castleShort: "ปราสาท", station: "สถานี Kaminoyama Onsen", stationShort: "สถานี", count: "{n} ร้าน", area: "{n} ร้านที่เลือกบนแผนที่", showAll: "ดูทั้งหมด" },
     inn: { title: "อยากทานมื้อเย็นที่ที่พัก", body: "มื้อเย็นท่านละ {dinner} มื้อเช้า {breakfast} เพิ่มได้ตอนจอง", cta: "ดูห้องว่าง" },
   },
   ko: {
@@ -220,7 +222,7 @@ export const foodText: Record<Locale, FoodText> = {
     directionsTo: "Google 지도에서 {name}의 사진과 길찾기 보기",
     view: "{name} 보기",
     note: "시간은 숙소에서의 대략적인 값이며, 버스는 내린 뒤 걷는 시간도 포함합니다. 지도의 화살표는 더 먼 곳에 있는 가게입니다. 영업시간은 바뀔 수 있으니 가기 전에 전화나 SNS로 확인하세요. 밤길은 어둡고 겨울에는 미끄러우니 조심하세요.",
-    map: { inn: "사요즈키", castle: "가미노야마성", castleShort: "성", station: "가미노야마온천역", stationShort: "온천역" },
+    map: { inn: "사요즈키", castle: "가미노야마성", castleShort: "성", station: "가미노야마온천역", stationShort: "온천역", count: "{n}곳", area: "지도에서 고른 {n}곳", showAll: "모두 보기" },
     inn: { title: "숙소에서 느긋하게 드시고 싶다면", body: "저녁 식사는 1인 {dinner}, 아침 식사는 {breakfast}입니다. 예약할 때 추가할 수 있습니다.", cta: "빈방 보기" },
   },
 };

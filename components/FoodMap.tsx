@@ -1,29 +1,29 @@
 import Image from "next/image";
-import { FoodIcon } from "@/components/FoodIcon";
 import { foodShops, type FoodShop, type Way } from "@/lib/food";
 import type { FoodText } from "@/lib/food-i18n";
 
 /**
- * 手描き風の地図に店を置く。下絵の public/images/food-map.svg は OpenStreetMap の道・川・線路・建物から起こしたもの。
- * 位置はどれも宿からの m（東, 北）。下絵の範囲は base
+ * 手描き風の地図に店を置く。下絵の public/images/food-map-plain.svg は OpenStreetMap の道・川・線路から起こしたもの。
+ * 位置はどれも宿からの m（東, 北）。下絵の範囲は base。
+ * 小さな丸や粒の集まりが苦手な人のために、建物や木の粒は描かず、近い店は「7軒」のような四角い札にまとめる
  */
 const base = { west: -1000, north: 1450, width: 3900, height: 3100 };
 
-/** 地図の形。px は重なりをよけるときに使う、表示のおおよその横幅 */
+/** 地図の形。px は重なりをよけるときに使う表示の横幅で、実際の幅の下限あたりにする。tag は札の大きさ */
 const shapes = {
-  wide: { ratio: 1100 / 680, px: 1100, pin: 50, names: true },
-  phone: { ratio: 1 / 1.08, px: 350, pin: 36, names: false },
-  card: { ratio: 4 / 3, px: 600, pin: 46, names: false },
-};
+  wide: { ratio: 1100 / 680, px: 940, tag: [122, 58], small: false },
+  mid: { ratio: 1100 / 680, px: 660, tag: [116, 54], small: false },
+  phone: { ratio: 1 / 1.08, px: 340, tag: [86, 42], small: true },
+  card: { ratio: 4 / 3, px: 490, tag: [112, 54], small: false },
+} as const;
 type Shape = keyof typeof shapes;
 /** 地図が使う店の情報 */
 type Pin = Pick<FoodShop, "id" | "name" | "kind" | "at">;
-/** 店が多いときは印を小さくして、店名は下の一覧にゆずる */
-const crowded = 24;
-const sizeOf = (shape: Shape, count: number) => (count > crowded ? { pin: Math.round(shapes[shape].pin * (shape === "phone" ? 0.75 : 0.82)), names: false } : shapes[shape]);
 type View = [west: number, north: number, width: number];
+const wideViews: Record<Way | "all", View> = { all: [-420, 1190, 2600], walk: [-520, 790, 1700], bus: [380, 1130, 1560], car: [-420, 830, 2800] };
 const views: Record<Shape, Record<Way | "all", View>> = {
-  wide: { all: [-420, 1190, 2600], walk: [-520, 790, 1700], bus: [380, 1130, 1560], car: [-420, 830, 2800] },
+  wide: wideViews,
+  mid: wideViews,
   phone: { all: [-480, 1440, 2450], walk: [-470, 900, 1430], bus: [470, 1170, 1180], car: [-300, 850, 2400] },
   card: { all: [-380, 1190, 2350], walk: [-380, 900, 1350], bus: [470, 1170, 1180], car: [-380, 850, 2450] },
 };
@@ -32,78 +32,118 @@ const inn: [number, number] = [0, 0];
 const station: [number, number] = [1380, 410];
 const castle: [number, number] = [1211, 934];
 
-/** 13px の札のおおよその幅。かな・漢字は1字13.5px、欧文は7.5px */
-const textWidth = (s: string) => [...s].reduce((n, c) => n + (c < "ก" ? 7.5 : 13.5), 14);
+/** 文字のおおよその幅（em）。かな・漢字・ハングルは1、欧文とタイ文字は0.58 */
+const em = (s: string) => [...s].reduce((n, c) => n + (c < "\u1100" ? 0.58 : 1), 0);
 
 type Box = { x: number; y: number; w: number; h: number };
-type Placed = Box & { shop: Pin; tx: number; ty: number; far: boolean };
+type Dir = "↑" | "↓" | "←" | "→";
+/** 札1枚。dir は地図の外にある店をまとめた札の向き */
+type Tag = Box & { shops: Pin[]; tx: number; ty: number; dir?: Dir };
 
-/** 店の印を本当の位置に置き、重なるぶんだけ少しずつ押しのける */
+/** 近い店を札にまとめ、札どうしと宿・駅・お城に重ならないように置く */
 function layout(shops: Pin[], shape: Shape, view: View, t: FoodText) {
-  const { ratio, px } = shapes[shape];
-  const { pin, names } = sizeOf(shape, shops.length);
+  const { ratio, px, tag: [w, h], small } = shapes[shape];
   const k = px / view[2];
   const H = px / ratio;
   const at = ([e, n]: [number, number]) => ({ x: (e - view[0]) * k, y: (view[1] - n) * k });
-  const mark = (p: [number, number], w: number, h: number): Box => ({ ...at(p), w, h });
-  const small = shape === "phone";
-  const fixed = [mark(inn, small ? 54 : 84, small ? 58 : 92), mark(station, small ? 58 : textWidth(t.map.station) + 8, small ? 30 : 40), mark(castle, small ? 44 : textWidth(t.map.castle) + 8, small ? 44 : 64)];
-  const pins: Placed[] = shops.map((shop) => {
-    const t = at(shop.at);
-    const w = names ? Math.max(pin, textWidth(shop.name)) : pin;
-    const h = names ? pin + 22 : pin;
-    return { shop, tx: t.x, ty: t.y, x: t.x, y: t.y, w: w + 4, h: h + 4, far: t.x < 0 || t.x > px || t.y < 0 || t.y > H };
-  });
-  const clamp = (p: Placed) => {
-    p.x = Math.min(px - p.w / 2 - 6, Math.max(p.w / 2 + 6, p.x));
-    p.y = Math.min(H - p.h / 2 - (small ? 20 : 24), Math.max(p.h / 2 + 6, p.y));
-  };
-  const push = (p: Placed, o: Box, share: number) => {
-    const dx = p.x - o.x || 0.1;
-    const dy = p.y - o.y || 0.1;
-    const ox = (p.w + o.w) / 2 - Math.abs(dx);
-    const oy = (p.h + o.h) / 2 - Math.abs(dy);
-    if (ox <= 0 || oy <= 0) return;
-    const [mx, my] = ox < oy ? [Math.sign(dx) * ox * share, 0] : [0, Math.sign(dy) * oy * share];
-    p.x += mx;
-    p.y += my;
-    if (share < 1) {
-      o.x -= mx;
-      o.y -= my;
-    }
-  };
-  for (let i = 0; i < 260; i++) {
-    for (const p of pins) {
-      if (i < 200) {
-        p.x += (p.tx - p.x) * 0.04;
-        p.y += (p.ty - p.y) * 0.04;
-      }
-      for (const o of pins) if (o !== p) push(p, o, 0.5);
-      for (const o of fixed) push(p, o, 1);
-      clamp(p);
-    }
+  const mark = (p: [number, number], mw: number, mh: number): Box => ({ ...at(p), w: mw, h: mh });
+  const font = small ? 11 : 14;
+  const fixed = [
+    mark(inn, small ? 60 : 88, small ? 60 : 92),
+    mark(station, em(small ? t.map.stationShort : t.map.station) * font + 8, font + 10),
+    mark(castle, em(small ? t.map.castleShort : t.map.castle) * font + 8, font + 10),
+  ].filter((o) => o.x > 0 && o.x < px && o.y > 0 && o.y < H);
+
+  let groups: { shops: Pin[]; dir?: Dir }[] = [];
+  for (const shop of shops) {
+    const { x, y } = at(shop.at);
+    const dir: Dir | undefined = y < 0 ? "↑" : y > H ? "↓" : x < 0 ? "←" : x > px ? "→" : undefined;
+    const same = dir && groups.find((g) => g.dir === dir);
+    if (same) same.shops.push(shop);
+    else groups.push({ shops: [shop], dir });
   }
-  return { pins, H, px, at };
+  const center = (g: { shops: Pin[] }) => {
+    const ps = g.shops.map((s) => at(s.at));
+    return { x: ps.reduce((n, p) => n + p.x, 0) / ps.length, y: ps.reduce((n, p) => n + p.y, 0) / ps.length };
+  };
+  /** いちばん近い2組（地図の中の店だけ）と、札の大きさで測った近さ。1未満なら重なる */
+  const nearest = () => {
+    let best: { d: number; i: number; j: number } | null = null;
+    groups.forEach((a, i) => groups.slice(0, i).forEach((b, j) => {
+      if (a.dir || b.dir) return;
+      const [p, q] = [center(a), center(b)];
+      const d = Math.max(Math.abs(p.x - q.x) / (w * 1.1), Math.abs(p.y - q.y) / (h * (small ? 1.9 : 1.5)));
+      if (!best || d < best.d) best = { d, i, j };
+    }));
+    return best as { d: number; i: number; j: number } | null;
+  };
+  const merge = ({ i, j }: { i: number; j: number }) => {
+    groups = groups.map((g, n) => (n === j ? { shops: [...g.shops, ...groups[i].shops] } : g)).filter((_, n) => n !== i);
+  };
+  for (let n = nearest(); n && n.d < 1; n = nearest()) merge(n);
+
+  const clampX = (x: number) => Math.min(px - w / 2 - 8, Math.max(w / 2 + 8, x));
+  const clampY = (y: number) => Math.min(H - h / 2 - 22, Math.max(h / 2 + 8, y));
+  const gap = small ? 9 : 12;
+  const place = () => {
+    const tags: Tag[] = groups.map((g) => {
+      const c = center(g);
+      // 左右の札は、角を上下の札にゆずって1枚ぶん内側へ置く
+      const has = (d: Dir) => groups.some((o) => o.dir === d);
+      const side = g.dir === "→" || g.dir === "←";
+      const inner = h * 1.5 + gap;
+      const y = side ? Math.min(has("↓") ? H - inner - 22 : H, Math.max(has("↑") ? inner + 8 : 0, c.y)) : c.y;
+      return { ...g, tx: c.x, ty: c.y, x: clampX(c.x), y: clampY(y), w, h };
+    });
+    const over = (a: Box, b: Box, space: number) => [(a.w + b.w) / 2 + space - Math.abs(a.x - b.x), (a.h + b.h) / 2 + space - Math.abs(a.y - b.y)];
+    const push = (p: Box, o: Box, share: number, space: number) => {
+      const [ox, oy] = over(p, o, space);
+      if (ox <= 0 || oy <= 0) return;
+      const y = p.y + oy * share * (p.y < o.y ? -1 : 1);
+      // 上下によけると地図の端に当たるときは、左右によける
+      if (ox < oy || clampY(y) !== y) p.x += ox * share * (p.x < o.x ? -1 : 1);
+      else p.y = y;
+    };
+    for (let i = 0; i < 300; i++) {
+      for (const p of tags) {
+        for (const o of tags) if (o !== p) push(p, o, 0.5, gap);
+        for (const o of fixed) push(p, o, 1, 5);
+        p.x = clampX(p.x);
+        p.y = clampY(p.y);
+      }
+    }
+    const clash = tags.some((p, i) => [...tags.slice(0, i).map((o) => over(p, o, gap - 3)), ...fixed.map((o) => over(p, o, 0))].some(([ox, oy]) => ox > 0.5 && oy > 0.5));
+    return { tags, clash };
+  };
+  // 置ききれないときは、いちばん近い2組をまとめてやり直す
+  let result = place();
+  for (let n = nearest(); result.clash && n && n.d < 2; n = nearest()) {
+    merge(n);
+    result = place();
+  }
+  return { tags: result.tags, H, px, at };
 }
 
 const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(2)}%`;
+/** 札の中身が同じかを比べる */
+export const sameShops = (a: string[] | null | undefined, b: string[]) => !!a && a.length === b.length && a.every((id) => b.includes(id));
 
-export function FoodMap({ shops = foodShops, way = "all", shape, active, onPick, t, className = "" }: { shops?: Pin[]; t: FoodText; way?: Way | "all"; shape: Shape; active?: string | null; onPick?: (id: string) => void; className?: string }) {
+/** active は選んでいる店、onPick は札を押したとき（1軒の札は1つ、まとめた札はその店ぜんぶの id） */
+export function FoodMap({ shops = foodShops, way = "all", shape, active, onPick, t, className = "" }: { shops?: Pin[]; t: FoodText; way?: Way | "all"; shape: Shape; active?: string[] | null; onPick?: (ids: string[]) => void; className?: string }) {
   const view = views[shape][way];
-  const { ratio } = shapes[shape];
-  const { pin, names } = sizeOf(shape, shops.length);
-  const small = shape === "phone";
-  const { pins, H, px, at } = layout(shops, shape, view, t);
+  const { ratio, small, tag: [w, h] } = shapes[shape];
+  const { tags, H, px, at } = layout(shops, shape, view, t);
   const height = view[2] / ratio;
   const pos = (x: number, y: number) => ({ left: pct(x, px), top: pct(y, H) });
   const spot = (p: [number, number]) => pos(at(p).x, at(p).y);
   const inView = (p: [number, number]) => at(p).x > 0 && at(p).x < px && at(p).y > 0 && at(p).y < H;
-  const label = `whitespace-nowrap rounded-md bg-[#5d5147] font-bold text-white ${small ? "px-1.5 text-[10px] leading-4" : "px-2 text-[13px] leading-6"}`;
+  const cjk = em(t.kind.cafe) >= 2.5;
+  const label = `absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded bg-[#f7ecd9]/80 px-1 font-bold text-[#5d5147] ${small ? "text-[11px] leading-4" : "text-[14px] leading-5"}`;
   return (
     <div className={`relative overflow-hidden bg-[#f7ecd9] ${className}`} style={{ aspectRatio: ratio }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- 位置合わせのため、比率のまま拡大して敷く */}
       <img
-        src="/images/food-map.svg"
+        src="/images/food-map-plain.svg"
         alt=""
         className="absolute max-w-none transition-all duration-500 motion-reduce:transition-none"
         style={{
@@ -112,52 +152,49 @@ export function FoodMap({ shops = foodShops, way = "all", shape, active, onPick,
           top: pct(view[1] - base.north, height),
         }}
       />
-      {/* 印をずらした店は、本当の位置まで線を引く */}
+      {/* 札を大きくずらしたときは、本当の位置まで線を引く */}
       <svg viewBox={`0 0 ${px} ${H}`} className="absolute inset-0 size-full" aria-hidden>
-        {pins.filter((p) => !p.far && Math.hypot(p.x - p.tx, p.y - p.ty) > pin * 0.45).map((p) => (
-          <g key={p.shop.id}>
-            <path d={`M${p.tx} ${p.ty}L${p.x} ${p.y - (names ? 11 : 0)}`} stroke="#795143" strokeWidth={small ? 1.2 : 1.8} />
-            <circle cx={p.tx} cy={p.ty} r={small ? 2.5 : 4} fill="#795143" stroke="#fff" strokeWidth="1.2" />
-          </g>
+        {tags.filter((p) => !p.dir && (Math.abs(p.x - p.tx) > w / 2 || Math.abs(p.y - p.ty) > h / 2)).map((p) => (
+          <path key={p.shops[0].id} d={`M${p.tx} ${p.ty}L${p.x} ${p.y}`} stroke="#795143" strokeWidth={small ? 1.5 : 2} strokeLinecap="round" />
         ))}
       </svg>
 
-      {inView(castle) && (
-        <span style={spot(castle)} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-          <svg viewBox="0 0 48 40" className={small ? "w-7" : "w-12"} aria-hidden>
-            <path d="M8 40 11 30h26l3 10Z" fill="#9b8f80" /><path d="M13 22h22v8H13zM17 11h14v7H17z" fill="#fffdf7" /><path d="M7 24 13 17h22l6 7ZM12 13 24 3l12 10Z" fill="#4c5a63" /><path d="M19 25h2v3h-2zM27 25h2v3h-2zM23 13h2v3h-2z" fill="#4c5a63" />
-          </svg>
-          <span className={label}>{small ? t.map.castleShort : t.map.castle}</span>
-        </span>
-      )}
-      {inView(station) && <span style={spot(station)} className={`absolute -translate-x-1/2 -translate-y-1/2 ${label}`}>{small ? t.map.stationShort : t.map.station}</span>}
+      {inView(castle) && <span style={spot(castle)} className={label}>{small ? t.map.castleShort : t.map.castle}</span>}
+      {inView(station) && <span style={spot(station)} className={label}>{small ? t.map.stationShort : t.map.station}</span>}
       {inView(inn) ? (
         <span style={spot(inn)} className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-          <span className={`flex items-center justify-center rounded-full border-wood bg-cream shadow-soft ${small ? "size-11 border-2" : "size-[72px] border-[3px]"}`}>
-            <Image src="/images/mascot/oyasumi.png" alt="" width={120} height={120} className={small ? "h-auto w-8" : "h-auto w-[52px]"} />
-          </span>
-          <span className={`-mt-2 rounded-full bg-wood font-bold text-white ${small ? "px-2 text-[11px] leading-4" : "px-3 text-[14px] leading-6"}`}>{t.map.inn}</span>
+          <Image src="/images/mascot/oyasumi.png" alt="" width={144} height={144} className={small ? "h-auto w-11" : "h-auto w-[72px]"} />
+          <span className={`rounded-full bg-wood font-bold text-white ${small ? "px-2 text-[11px] leading-4" : "px-3 text-[14px] leading-6"}`}>{t.map.inn}</span>
         </span>
       ) : (
         <span className={`absolute bottom-7 left-2 rounded-full bg-wood font-bold text-white ${small ? "px-2.5 text-[12px] leading-6" : "px-4 text-[14px] leading-8"}`}>← {t.map.inn}</span>
       )}
 
-      {pins.map((p) => {
-        const on = active === p.shop.id;
-        const cls = `absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center ${on ? "z-30" : "z-20"}`;
+      {tags.map((p) => {
+        const ids = p.shops.map((s) => s.id);
+        const one = p.shops.length === 1 ? p.shops[0] : null;
+        const on = sameShops(active, ids);
+        const cafes = p.shops.filter((s) => s.kind === "カフェ").length;
+        const meals = p.shops.length - cafes;
+        const part = (name: string, n: number) => (n ? [one ? name : cjk ? `${name}${n}` : `${name} ${n}`] : []);
+        const kinds = [...part(t.kind.meal, meals), ...part(t.kind.cafe, cafes)].join(cjk ? "・" : " · ");
+        const title = one ? one.name : t.map.count.replace("{n}", String(p.shops.length));
+        const size = one ? (small ? 11 : 14) : small ? 15 : 20;
+        const wraps = em(title) * size > w - 14;
+        const subSize = small ? 10.5 : 13;
+        const sub = !wraps && em(kinds) * subSize <= w - 2;
+        const cls = `absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[10px] px-1 text-center shadow-[0_2px_6px_rgba(90,60,30,0.22)] transition-colors ${on ? "bg-[#b9501a] text-white" : p.dir ? "bg-wood text-white" : "bg-[#fffdf8] text-navy"}`;
+        const style = { ...pos(p.x, p.y), width: w, height: h };
         const body = (
           <>
-            <span style={{ width: pin, height: pin }} className={`relative flex items-center justify-center rounded-full border-2 bg-[#fffaf0] shadow-[0_3px_8px_rgba(90,60,30,0.28)] transition-transform ${on ? "scale-125 border-[#b9501a]" : "border-[#c98f5c]"}`}>
-              <FoodIcon kind={p.shop.kind} className="size-[74%]" />
-              {p.far && <span aria-hidden style={{ rotate: `${Math.round(Math.atan2(p.ty - p.y, p.tx - p.x) / (Math.PI / 4)) * 45 - 90}deg` }} className={`absolute -bottom-1.5 flex items-center justify-center rounded-full bg-[#b9501a] font-bold leading-none text-white ${small ? "size-3.5 text-[9px]" : "size-5 text-[12px]"}`}>↓</span>}
-            </span>
-            {names && <span className="mt-0.5 whitespace-nowrap rounded bg-white/90 px-1.5 text-[13px] font-bold leading-5">{p.shop.name}</span>}
+            <span className="line-clamp-2 max-w-full text-balance [word-break:auto-phrase] font-mincho font-bold leading-[1.25]" style={{ fontSize: wraps && !small ? 13 : size }}>{p.dir && `${p.dir} `}{title}</span>
+            {sub && <span className="whitespace-nowrap leading-[1.3]" style={{ fontSize: subSize }}>{kinds}</span>}
           </>
         );
         return onPick ? (
-          <button key={p.shop.id} type="button" aria-label={t.view.replace("{name}", p.shop.name)} onClick={() => onPick(p.shop.id)} style={pos(p.x, p.y)} className={cls}>{body}</button>
+          <button key={ids[0]} type="button" aria-pressed={on} aria-label={`${p.dir ? `${p.dir} ` : ""}${t.view.replace("{name}", one ? one.name : `${title} (${kinds})`)}`} onClick={() => onPick(ids)} style={style} className={cls}>{body}</button>
         ) : (
-          <span key={p.shop.id} style={pos(p.x, p.y)} className={cls}>{body}</span>
+          <span key={ids[0]} style={style} className={cls}>{body}</span>
         );
       })}
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="absolute bottom-0 right-0 z-10 rounded-tl-md bg-white/80 px-1.5 text-[10px] leading-4 text-slate">© OpenStreetMap, Overture Maps</a>
