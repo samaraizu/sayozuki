@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ContactLink } from "@/components/ContactLink";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Mascot, Sparkle } from "@/components/Mascot";
 import { dictionaries, fmt, localePath, type Locale } from "@/lib/i18n";
@@ -61,14 +62,16 @@ export function SiteHeader({ lang, onTop = false, sub = "" }: { lang: Locale; on
         <div className="flex items-center gap-2 md:order-2">
           <LanguageSwitcher lang={lang} sub={sub} />
           {/* 電話。スマホ幅ではヘッダーが2段に崩れるので出さない（トップの検索の下に番号がある）。広い画面では番号も出す */}
-          <a
+          <ContactLink
+            method="tel"
+            place="header"
             href={telHref(site.tel)}
             aria-label={`${t.access.telLabel} ${phone}`}
             className="hidden h-10 items-center sm:flex gap-1.5 rounded-xl border border-sea/40 px-2.5 text-[13px] font-bold text-sea-deep transition-colors hover:bg-sea/5 md:px-3 md:text-[14px]"
           >
             <PhoneIcon className="size-[18px]" />
             <span className="hidden tabular-nums lg:inline">{phone}</span>
-          </a>
+          </ContactLink>
           <a
             href={onTop ? "#reserve" : `${localePath(lang)}#reserve`}
             className="flex h-10 items-center rounded-xl bg-sea px-4 text-[13px] font-bold text-cream transition-colors hover:bg-sea-deep md:px-5 md:text-[14px]"
@@ -117,16 +120,16 @@ export function SiteFooter({ lang }: { lang: Locale }) {
             </p>
             <p className="mt-1 text-xs">
               TEL{" "}
-              <a href={telHref(site.tel)} className="hover:underline">
+              <ContactLink method="tel" place="footer" href={telHref(site.tel)} className="hover:underline">
                 {phone(site.tel)}
-              </a>
+              </ContactLink>
               　FAX {phone(site.fax)}
             </p>
             {site.lineUrl && (
               <p className="mt-1 text-xs">
-                <a href={site.lineUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline underline-offset-4 hover:text-cream">
+                <ContactLink method="line" place="footer" href={site.lineUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline underline-offset-4 hover:text-cream">
                   {t.reserve.lineCta}
-                </a>
+                </ContactLink>
               </p>
             )}
           </div>

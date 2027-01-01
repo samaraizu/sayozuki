@@ -47,7 +47,7 @@ export function CheckoutConfirm() {
   const serverErrors = Object.entries(err).filter(([k]) => k !== "agree");
 
   return (
-    <form action={formAction} className="grid gap-12 lg:grid-cols-[1fr_22rem]">
+    <form action={formAction} data-clarity-mask="true" className="grid gap-12 lg:grid-cols-[1fr_22rem]">
       <input type="hidden" name="checkout" value={JSON.stringify(c)} />
       <input type="hidden" name="cart" value={JSON.stringify(cart)} />
 

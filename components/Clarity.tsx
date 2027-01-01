@@ -4,6 +4,7 @@ import Script from "next/script";
  * Microsoft Clarity（ヒートマップ・セッション録画）。プロジェクトID zrrbwmtbxu。
  * 公式スニペットと同じ内容を Next.js の Script（afterInteractive）で読み込む。
  * 本番ビルドのときだけ読み込む（next dev では送らない）。
+ * 氏名・住所・連絡先が出るところには data-clarity-mask="true" を付けて、録画に文字が残らないようにする。
  * ルートレイアウト（(ja) と [lang]）の両方に置く。order/ と booking/ は別アプリなので入れていない。
  */
 export const CLARITY_ID = "zrrbwmtbxu";

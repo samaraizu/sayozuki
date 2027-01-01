@@ -35,7 +35,7 @@ export async function ReserveDone({ lang, no, keyParam }: { lang: Locale; no: st
           <h1 className="font-mincho text-2xl font-semibold">{title}</h1>
           <p className="text-[15px] leading-8 text-slate">{body}</p>
           {s.no && (s.status === "paid" || s.status === "pending") && (
-            <dl className="mt-2 grid w-full grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl bg-sky px-5 py-4 text-left text-[14px]">
+            <dl data-clarity-mask="true" className="mt-2 grid w-full grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl bg-sky px-5 py-4 text-left text-[14px]">
               <dt className="text-slate">{b.no}</dt>
               <dd className="text-right font-bold">{s.no}</dd>
               {s.room && (

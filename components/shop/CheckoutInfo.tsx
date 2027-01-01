@@ -45,6 +45,7 @@ export function CheckoutInfo() {
 
   return (
     <form
+      data-clarity-mask="true"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
