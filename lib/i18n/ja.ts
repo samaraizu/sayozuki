@@ -180,7 +180,6 @@ export const ja = {
     dayFull: "満室",
     legendFree: "空室あり（数字は空いている部屋の数）",
     legendFull: "満室・受付なし",
-    legendBusy: "繁忙期",
     tooLong: "一度にご予約いただけるのは{n}泊までです。",
     noRooms: "この日程・人数で空いているお部屋はありません。日程か人数を変えてお試しください。",
     perStay: "{n}泊・{guests}名",

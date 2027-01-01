@@ -175,7 +175,6 @@ export const ko: Dict = {
     dayFull: "만실",
     legendFree: "예약 가능 (숫자는 남은 객실 수)",
     legendFull: "만실・예약 불가",
-    legendBusy: "성수기",
     tooLong: "한 번에 최대 {n}박까지 예약할 수 있습니다.",
     noRooms: "선택한 날짜와 인원에 예약 가능한 객실이 없습니다. 날짜나 인원을 바꿔 주세요.",
     perStay: "{n}박・{guests}명",

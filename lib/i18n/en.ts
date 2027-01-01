@@ -177,7 +177,6 @@ export const en: Dict = {
     dayFull: "Full",
     legendFree: "Available (number of rooms left)",
     legendFull: "Full / closed",
-    legendBusy: "Peak season",
     tooLong: "You can book up to {n} nights at a time.",
     noRooms: "No rooms are available for these dates and guests. Please try other dates or a different number of guests.",
     perStay: "{n} nights · {guests} guests",

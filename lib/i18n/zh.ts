@@ -175,7 +175,6 @@ export const zh: Dict = {
     dayFull: "满房",
     legendFree: "有空房（数字为剩余房间数）",
     legendFull: "满房・不接受预订",
-    legendBusy: "旺季",
     tooLong: "每次最多可预订{n}晚。",
     noRooms: "所选日期和人数没有空房，请更换日期或人数。",
     perStay: "{n}晚・{guests}人",

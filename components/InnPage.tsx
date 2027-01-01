@@ -6,6 +6,7 @@ import { FoodMap } from "@/components/FoodMap";
 import { Photo } from "@/components/Photo";
 import { CouponTicket } from "@/components/CouponTicket";
 import { Reservation } from "@/components/Reservation";
+import { RoomLink } from "@/components/RoomLink";
 import { RoomSaleBadge } from "@/components/RoomSaleBadge";
 import { Mascot, MascotSays, Sparkle } from "@/components/Mascot";
 import { SightsTeaser } from "@/components/SightsPage";
@@ -64,22 +65,29 @@ export function InnPage({ lang }: { lang: Locale }) {
   };
 
   const roomCard = (r: Room) => (
-    <li key={r.name} className="flex flex-col gap-1.5 rounded-[24px] border border-frost bg-white px-5 py-4 shadow-soft">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-mincho text-xl font-semibold">{roomName(r.name)}</p>
-        <span className="rounded-lg bg-mint px-2.5 py-0.5 text-[12px] font-bold text-pine">{fmt(t.rooms.capacity, { n: r.capacity })}</span>
-      </div>
-      {/* 台帳でまだ売っていない部屋には「受付準備中」などを出す */}
-      <RoomSaleBadge room={r.name} labels={{ closed: t.form.availClosed, unknown: t.form.availUnknown }} />
-      {r.note && <p className="text-[13px] text-slate">{t.rooms.familyNote}</p>}
-      <p className="text-[12px] text-slate tabular-nums">
-        <s>{fmt(t.book.listPrice, { price: yen(r.price) })}</s>
-        <span className="ml-2">{r.capacity === 1 ? t.price.captionSingle : t.price.caption}</span>
-      </p>
-      <p className="flex items-baseline gap-2 text-lg font-bold tabular-nums">
-        <span className="text-[11px] font-bold text-umber">{t.book.officialPrice}</span>
-        {yen(directPrice(r.price))}
-      </p>
+    <li key={r.name}>
+      <RoomLink
+        room={r.name}
+        href={reserveHref}
+        className="flex h-full flex-col gap-1.5 rounded-[24px] border border-frost bg-white px-5 py-4 shadow-soft transition-[border-color,translate] hover:-translate-y-0.5 hover:border-sea"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-mincho text-xl font-semibold">{roomName(r.name)}</p>
+          <span className="rounded-lg bg-mint px-2.5 py-0.5 text-[12px] font-bold text-pine">{fmt(t.rooms.capacity, { n: r.capacity })}</span>
+        </div>
+        {/* 台帳でまだ売っていない部屋には「受付準備中」などを出す */}
+        <RoomSaleBadge room={r.name} labels={{ closed: t.form.availClosed, unknown: t.form.availUnknown }} />
+        {r.note && <p className="text-[13px] text-slate">{t.rooms.familyNote}</p>}
+        <p className="text-[12px] text-slate tabular-nums">
+          <s>{fmt(t.book.listPrice, { price: yen(r.price) })}</s>
+          <span className="ml-2">{r.capacity === 1 ? t.price.captionSingle : t.price.caption}</span>
+        </p>
+        <p className="flex items-baseline gap-2 text-lg font-bold tabular-nums">
+          <span className="text-[11px] font-bold text-umber">{t.book.officialPrice}</span>
+          {yen(directPrice(r.price))}
+          <span aria-hidden className="ml-auto text-sea-deep">→</span>
+        </p>
+      </RoomLink>
     </li>
   );
 
