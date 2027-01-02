@@ -4,4 +4,4 @@ node_modules/
 # npm run build で ../src から作る
 public/index.html
 src/lib.gen.js
-src/standards.gen.js
+src/pages.gen.js

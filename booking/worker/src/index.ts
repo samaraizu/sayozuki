@@ -29,7 +29,9 @@ import { setMeals, type MealForm } from './meals';
 import { latest, notify, subscribe, unsubscribe, vapid } from './push';
 import { isOrderPath, proxyOrder } from './order';
 import { occupiedRooms } from './stay';
-import { standardsHtml } from './standards.gen.js';
+import { masterSeedMd, standardsMd } from './pages.gen.js';
+import { renderEditor, renderPage } from './markdown';
+import { getDoc, saveDoc, updatedLine } from './docs';
 
 function redirect(location: string, cookies: string[] = []): Response {
   const headers = new Headers({ location, 'cache-control': 'no-store' });
@@ -85,10 +87,23 @@ async function handle(req: Request, env: Env): Promise<Response> {
 
   if (path.startsWith('/api/auth/')) return handleAuth(req, env, url);
 
-  // OTA掲載基準（content/ota-standards.md から組み立てたページ）。ログインして許可された人だけ
-  if (path === '/standards' || path === '/standards/') {
+  // 読みもののページ。ログインして許可された人だけ
+  //   /standards   … OTA掲載基準（content/ota-standards.md）
+  //   /master      … OTA掲載情報マスター。正本は D1 の docs 表（src/docs.ts）
+  //   /master/edit … その編集画面。保存は POST /api/docs/master
+  const readPath = path.replace(/\/$/, '');
+  if (readPath === '/standards' || readPath === '/master' || readPath === '/master/edit') {
     if (!(await currentUser(req, env))) return redirect('/login');
-    return new Response(standardsHtml, {
+    let page: string;
+    if (readPath === '/standards') {
+      page = renderPage(standardsMd, { title: 'OTA掲載基準', other: { href: '/master', label: '掲載情報マスター' } });
+    } else {
+      const doc = await getDoc(env, 'master', masterSeedMd);
+      page = readPath === '/master'
+        ? renderPage(doc.body, { title: 'OTA掲載情報マスター', other: { href: '/standards', label: '掲載基準' }, editHref: '/master/edit', updated: updatedLine(doc) })
+        : renderEditor(doc.body, { title: 'OTA掲載情報マスター', back: '/master', saveUrl: '/api/docs/master', updated: updatedLine(doc) });
+    }
+    return new Response(page, {
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
     });
   }
@@ -131,6 +146,12 @@ async function handle(req: Request, env: Env): Promise<Response> {
       const origin = req.headers.get('origin');
       if (origin && origin !== url.origin) return json({ ok: false, message: 'bad origin' }, 403);
       return json(await setMeals(env, email, (await req.json()) as MealForm));
+    }
+    if (path === '/api/docs/master' && req.method === 'POST') {
+      const origin = req.headers.get('origin');
+      if (origin && origin !== url.origin) return json({ ok: false, message: 'bad origin' }, 403);
+      const body = (await req.json().catch(() => ({}))) as { body?: unknown };
+      return json(await saveDoc(env, email, 'master', body.body, masterSeedMd));
     }
     if (path === '/api/inquiries/close' && req.method === 'POST') {
       const origin = req.headers.get('origin');
