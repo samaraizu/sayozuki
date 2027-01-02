@@ -62,6 +62,7 @@ export const en: Dict = {
       月山: "Gassan",
       "301号室": "Room 301",
       "302号室": "Room 302",
+      "303号室": "Room 303",
       "304号室": "Room 304",
     },
     familyNote: "Ideal for families and groups",
