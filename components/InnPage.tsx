@@ -306,8 +306,8 @@ export function InnPage({ lang }: { lang: Locale }) {
         {/* 近くのごはん（/food）への入口。公開したら6言語とも出す */}
         {foodPublished && (
           <section aria-labelledby="food-title" className="grid overflow-hidden rounded-[32px] bg-white shadow-soft md:grid-cols-[1.25fr_1fr]">
-            <FoodMap shops={foodNearby} t={food} shape="phone" className="md:hidden" />
-            <FoodMap shops={foodNearby} t={food} shape="card" className="hidden md:block" />
+            <FoodMap shops={foodNearby} t={food} shape="phone" className="lg:hidden" />
+            <FoodMap shops={foodNearby} t={food} shape="card" className="hidden lg:block" />
             <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
               <h2 id="food-title" className="font-mincho text-[26px] font-bold leading-snug md:text-[32px]">{food.teaser.title[0]}<br />{food.teaser.title[1]}</h2>
               <p className="text-[15px] leading-8 text-slate">{food.teaser.body}</p>

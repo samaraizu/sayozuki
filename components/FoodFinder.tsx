@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { FoodIcon } from "@/components/FoodIcon";
-import { FoodMap } from "@/components/FoodMap";
+import { FoodMap, sameShops } from "@/components/FoodMap";
 import { bus, fromStop, mapsUrl, minutes, type FoodShop, type Way } from "@/lib/food";
 import type { FoodText } from "@/lib/food-i18n";
 
@@ -47,6 +47,14 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
   const [kind, setKind] = useState<KindPick>("all");
   const [time, setTime] = useState<Time>("all");
   const [active, setActive] = useState<string | null>(null);
+  /** 地図のまとめた札で選んだ店。条件を変えたら外す */
+  const [area, setArea] = useState<string[] | null>(null);
+  /** 条件を変える。地図で選んだ店は外す */
+  const change = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    setArea(null);
+    setActive(null);
+  };
   const day = picked ?? now ?? 0;
   const order = Array.from({ length: 7 }, (_, i) => ((now ?? 0) + i) % 7);
   const shops = all.flatMap((s) => {
@@ -58,11 +66,17 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
   }).sort((a, b) => Number(!!a.confirm) - Number(!!b.confirm) || trip(a) - trip(b));
   const open = shops.filter((s) => !s.confirm).length;
   const table = day === 0 || day === 6 ? "weekend" : "weekday";
-  const pick = (id: string) => {
-    setActive(id);
-    document.getElementById(`shop-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const show = (id: string, block: ScrollLogicalPosition) => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block }));
+  const pick = (ids: string[]) => {
+    const one = ids.length === 1;
+    const off = !one && sameShops(area, ids);
+    setActive(one ? ids[0] : null);
+    setArea(one || off ? null : ids);
+    if (one) show(`shop-${ids[0]}`, "center");
+    else if (!off) show("food-list", "start");
   };
-  const map = { shops, way, active, onPick: pick, t };
+  const listed = area ? shops.filter((s) => area.includes(s.id)) : shops;
+  const map = { shops, way, active: area ?? (active ? [active] : null), onPick: pick, t };
   const [before, after] = (day === now ? t.today : t.onDay.replace("{day}", days[day].long)).split("{n}");
   const opts = <T extends string>(o: Record<T, string>) => Object.entries(o) as [T, string][];
   const hours = (h: string) => (ja ? h : h.replace("〜", "–"));
@@ -80,18 +94,19 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
             <span className={`hidden shrink-0 text-[13px] font-bold text-slate md:block ${ja ? "w-[4em]" : "w-[88px]"}`}>{t.label.day}</span>
             <div className="grid flex-1 grid-cols-7 gap-1 md:flex md:flex-none md:gap-2">
               {order.map((d) => (
-                <button key={d} type="button" aria-label={days[d].long} aria-pressed={d === day} onClick={() => setPicked(d)} className={`h-12 rounded-full font-bold transition-colors ${ja ? "font-mincho text-[17px] md:size-[52px] md:text-[19px]" : "text-[13px] md:w-[64px] md:text-[15px]"} ${d === day ? "bg-[#b9501a] text-white" : "bg-sky hover:bg-frost"}`}>{days[d].short}</button>
+                <button key={d} type="button" aria-label={days[d].long} aria-pressed={d === day} onClick={() => change(setPicked)(d)} className={`h-12 rounded-full font-bold transition-colors ${ja ? "font-mincho text-[17px] md:size-[52px] md:text-[19px]" : "text-[13px] md:w-[64px] md:text-[15px]"} ${d === day ? "bg-[#b9501a] text-white" : "bg-sky hover:bg-frost"}`}>{days[d].short}</button>
               ))}
             </div>
           </div>
-          <Choice ja={ja} label={t.label.way} value={way} onChange={(v) => { setWay(v); setActive(null); }} options={opts(t.way)} />
+          <Choice ja={ja} label={t.label.way} value={way} onChange={change(setWay)} options={opts(t.way)} />
           <div className="flex flex-col gap-3 md:flex-row md:gap-10">
-            <Choice ja={ja} label={t.label.kind} value={kind} onChange={setKind} options={opts(t.kind)} />
-            <Choice ja={ja} label={t.label.time} value={time} onChange={setTime} options={opts(t.time)} />
+            <Choice ja={ja} label={t.label.kind} value={kind} onChange={change(setKind)} options={opts(t.kind)} />
+            <Choice ja={ja} label={t.label.time} value={time} onChange={change(setTime)} options={opts(t.time)} />
           </div>
         </div>
         <FoodMap {...map} shape="phone" className="rounded-[20px] md:hidden" />
-        <FoodMap {...map} shape="wide" className="hidden rounded-[22px] md:block" />
+        <FoodMap {...map} shape="mid" className="hidden rounded-[22px] md:block lg:hidden" />
+        <FoodMap {...map} shape="wide" className="hidden rounded-[22px] lg:block" />
         {way === "bus" && (
           <dl className="grid grid-cols-2 gap-x-2 gap-y-3 px-3 py-5 md:grid-cols-[auto_auto_1fr] md:gap-x-14 md:px-6">
             {([[t.bus.go, t.bus.goStop, bus.go[table]], [t.bus.back, t.bus.backStop, bus.back[table]]] as const).map(([t, stop, times]) => (
@@ -108,8 +123,16 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
       </section>
 
       {shops.length === 0 && <p className="mt-6 rounded-[22px] bg-[#fffaf0] p-8 text-center font-mincho text-[18px] font-bold">{t.empty}</p>}
+      <div id="food-list" className="scroll-mt-32">
+        {area && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 md:mt-8">
+            <p className="font-mincho text-[20px] font-bold md:text-[24px]" role="status">{t.map.area.replace("{n}", String(listed.length))}</p>
+            <button type="button" onClick={() => setArea(null)} className="h-11 rounded-full border border-wood bg-[#fffaf0] px-5 text-[14px] font-bold text-wood hover:bg-wood hover:text-white">{t.map.showAll}</button>
+          </div>
+        )}
+      </div>
       <ul className="mt-6 grid grid-cols-1 gap-4 md:mt-8 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
-        {shops.map((s) => {
+        {listed.map((s) => {
           return (
             <li key={s.id} id={`shop-${s.id}`} className={`group relative flex flex-col rounded-[22px] bg-[#fffaf0] p-4 shadow-soft outline outline-3 transition-[outline-color] md:p-5 ${active === s.id ? "outline-[#b9501a]" : "outline-transparent"}`}>
               <div className={`flex gap-3 ${ja ? "pr-11" : "pr-14"}`}>
