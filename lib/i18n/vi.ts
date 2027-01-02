@@ -62,6 +62,7 @@ export const vi: Dict = {
       月山: "Gassan",
       "301号室": "Phòng 301",
       "302号室": "Phòng 302",
+      "303号室": "Phòng 303",
       "304号室": "Phòng 304",
     },
     familyNote: "Phù hợp cho gia đình và nhóm",
