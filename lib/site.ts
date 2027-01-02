@@ -98,7 +98,7 @@ export const rooms: Room[] = [
   room("蔵王", 4),
   room("月山", 4),
   room("301号室", 4),
-  room("302号室", 1),
+  room("302号室", 2),
   room("304号室", 2),
 ];
 
