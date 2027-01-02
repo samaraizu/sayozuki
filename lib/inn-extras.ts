@@ -32,7 +32,7 @@ const capList = [...new Set(familyCaps)]
   .map((cap) => `${familyRooms.filter((r) => r.capacity === cap).map((r) => r.name).join("・")}は${cap}名まで`)
   .join("、");
 const busyList = bookingRules.busySeasons.map((s) => `${s.label}（${mmdd(s.from)}〜${mmdd(s.to)}）`).join("・");
-const bath = stay.bathHours === "24h" ? "24時間いつでもお入りいただけます。" : null;
+const bath = `夜${Number(stay.bathHours.to.slice(0, 2)) === 24 ? "12時" : stay.bathHours.to}までお入りいただけます。`;
 
 const jaExtras: InnExtras = {
   heroTel: "お電話でのお問い合わせ",
@@ -83,7 +83,7 @@ const jaExtras: InnExtras = {
       },
       {
         title: "おくつろぎ",
-        body: `${bath ? `大浴場は${bath}` : ""}湯に浸かり、窓の外の気配に耳を澄ませ、ゆっくりお過ごしください。`,
+        body: `大浴場は${bath}湯に浸かり、窓の外の気配に耳を澄ませ、ゆっくりお過ごしください。`,
       },
       {
         title: "ご出発",
@@ -99,7 +99,7 @@ const jaExtras: InnExtras = {
       ...(stay.checkIn && stay.checkOut
         ? [{ q: "チェックイン・チェックアウトの時間は？", a: [`チェックインは${stay.checkIn}から、チェックアウトは${stay.checkOut}です。`] }]
         : []),
-      ...(bath ? [{ q: "温泉は何時まで入れますか？", a: [`大浴場は${bath}`] }] : []),
+      { q: "温泉は何時まで入れますか？", a: [`大浴場は${bath}`] },
       {
         q: "公式サイトのクーポンはどう使いますか？",
         a: [`公式サイトからご予約いただくと、自動で室料が${bookingRules.directDiscount}%オフになります。ご到着の${bookingRules.earlyBird.daysBefore}日前までなら、早割でさらに${bookingRules.earlyBird.pct}%オフ。クーポンを引いた室料は、お一人様1泊${yenJa(minDirect)}です（素泊まり・通常期）。`],

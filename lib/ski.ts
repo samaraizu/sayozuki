@@ -57,7 +57,7 @@ type Dict = {
   juhyoLead: string;
   juhyo: { best: [string, string, string]; fare: [string, string, string]; light: [string, string, string] };
   endTitle: [string, string];
-  bath24: string;
+  bath: string;
   maxGuests: string;
   direct: string;
   checked: string;
@@ -96,7 +96,7 @@ export const skiDict: Record<Locale, Dict> = {
     juhyoLead: "蔵王温泉のロープウェイで、標高1,661mの地蔵山頂駅へ。",
     juhyo: { best: ["見頃", "1月下旬〜2月中旬", "天気で見られない日もあります"], fare: ["ロープウェイ往復", "大人 {adult}", "子ども {child}"], light: ["夜のライトアップ", "17:00〜21:00", "2/23までの開催日だけ。上りの最終は19:45"] },
     endTitle: ["滑ったあとは、", "小夜月の温泉へ"],
-    bath24: "温泉は24時間入れます",
+    bath: "温泉は{to}まで入れます",
     maxGuests: "ひと部屋に最大{n}名まで泊まれます",
     direct: "公式サイトなら室料{pct}%オフ",
     checked: "料金と時刻は{date}に各公式サイトで確かめたものです。",
@@ -133,7 +133,7 @@ export const skiDict: Record<Locale, Dict> = {
     juhyoLead: "Take the ropeway from Zao Onsen up to Jizo Sancho Station at 1,661 m.",
     juhyo: { best: ["Best season", "Late Jan to mid-Feb", "Not visible in some weather"], fare: ["Ropeway round trip", "Adult {adult}", "Child {child}"], light: ["Night light-up", "17:00–21:00", "Selected days until Feb 23. Last ride up 19:45"] },
     endTitle: ["After the slopes,", "the hot spring at Sayozuki"],
-    bath24: "Our hot spring bath is open 24 hours",
+    bath: "Our hot spring bath is open until {to}",
     maxGuests: "Rooms for up to {n} guests",
     direct: "{pct}% off room rates on our official site",
     checked: "Prices and times were checked on the official websites on {date}.",
@@ -170,7 +170,7 @@ export const skiDict: Record<Locale, Dict> = {
     juhyoLead: "从藏王温泉乘缆车，前往海拔1,661米的地藏山顶站。",
     juhyo: { best: ["最佳观赏期", "1月下旬〜2月中旬", "部分天气下无法看到"], fare: ["缆车往返", "成人 {adult}", "儿童 {child}"], light: ["夜间点灯", "17:00〜21:00", "仅限2/23前的指定日。末班上行19:45"] },
     endTitle: ["滑雪之后，", "来小夜月泡温泉"],
-    bath24: "温泉24小时开放",
+    bath: "温泉开放至{to}",
     maxGuests: "每间房最多可住{n}人",
     direct: "官网预订房费减{pct}%",
     checked: "价格和时刻于{date}在各官网确认。",
@@ -207,7 +207,7 @@ export const skiDict: Record<Locale, Dict> = {
     juhyoLead: "Đi cáp treo từ Zao Onsen lên ga Jizo Sancho ở độ cao 1.661 m.",
     juhyo: { best: ["Mùa đẹp nhất", "Cuối tháng 1 – giữa tháng 2", "Có ngày không thấy do thời tiết"], fare: ["Cáp treo khứ hồi", "Người lớn {adult}", "Trẻ em {child}"], light: ["Thắp sáng ban đêm", "17:00–21:00", "Một số ngày đến 23/2. Chuyến lên cuối 19:45"] },
     endTitle: ["Trượt tuyết xong,", "về ngâm onsen ở Sayozuki"],
-    bath24: "Onsen mở cửa 24 giờ",
+    bath: "Onsen mở cửa đến {to}",
     maxGuests: "Mỗi phòng ở được tối đa {n} người",
     direct: "Giảm {pct}% tiền phòng khi đặt trên trang chính thức",
     checked: "Giá và giờ được kiểm tra trên các trang chính thức ngày {date}.",
@@ -244,7 +244,7 @@ export const skiDict: Record<Locale, Dict> = {
     juhyoLead: "นั่งกระเช้าจาก Zao Onsen ขึ้นไปสถานี Jizo Sancho ที่ความสูง 1,661 เมตร",
     juhyo: { best: ["ช่วงที่สวยที่สุด", "ปลาย ม.ค. – กลาง ก.พ.", "บางวันอาจมองไม่เห็นเพราะอากาศ"], fare: ["กระเช้าไปกลับ", "ผู้ใหญ่ {adult}", "เด็ก {child}"], light: ["ไฟประดับยามค่ำ", "17:00–21:00", "บางวันถึง 23 ก.พ. ขาขึ้นรอบสุดท้าย 19:45"] },
     endTitle: ["เล่นสกีเสร็จแล้ว", "มาแช่ออนเซ็นที่ Sayozuki"],
-    bath24: "ออนเซ็นเปิด 24 ชั่วโมง",
+    bath: "ออนเซ็นเปิดถึง {to} น.",
     maxGuests: "พักได้สูงสุดห้องละ {n} คน",
     direct: "จองผ่านเว็บไซต์ทางการ ลดค่าห้อง {pct}%",
     checked: "ตรวจสอบราคาและเวลาจากเว็บไซต์ทางการเมื่อ {date}",
@@ -281,7 +281,7 @@ export const skiDict: Record<Locale, Dict> = {
     juhyoLead: "자오온천에서 로프웨이로 해발 1,661m 지조산초역까지.",
     juhyo: { best: ["절정기", "1월 하순~2월 중순", "날씨에 따라 못 볼 수도 있습니다"], fare: ["로프웨이 왕복", "성인 {adult}", "어린이 {child}"], light: ["야간 라이트업", "17:00~21:00", "2/23까지 개최일만. 마지막 상행 19:45"] },
     endTitle: ["스키를 탄 뒤에는", "사요즈키의 온천으로"],
-    bath24: "온천은 24시간 이용할 수 있습니다",
+    bath: "온천은 {to}까지 이용할 수 있습니다",
     maxGuests: "한 방에 최대 {n}명까지 묵을 수 있습니다",
     direct: "공식 사이트 예약 시 객실료 {pct}% 할인",
     checked: "요금과 시간은 {date}에 각 공식 사이트에서 확인했습니다.",

@@ -163,10 +163,12 @@ export const pricingNotes = [
 export const stay = {
   checkIn: "15:00" as string | null,
   checkOut: "10:00" as string | null,
-  /** 大浴場を使える時間。"24h" = 24時間いつでも。時間を区切るときは { from: "15:00", to: "24:00" } */
-  bathHours: "24h" as "24h" | { from: string; to: string } | null,
-  /** 駐車場の案内（例 "無料・6台"）。未確認のあいだは null */
-  parking: null as string | null,
+  /** 大浴場に何時まで入れるか（2026-12-31 決定）。朝は何時からかが決まったら from も入れる。HPの各ページの文言もこの値から出る */
+  bathHours: { to: "24:00" } as { from?: string; to: string },
+  /** 駐車場。"free" = 無料（台数は未登録）。未確認のあいだは null */
+  parking: "free" as "free" | null,
+  /** ゲスト用Wi-Fi。開通して客室QRにも出るようになったら true にする（館内のご案内の文言が変わる） */
+  guestWifi: false as boolean,
   /** 入湯税（上山市・大人1人1泊、円）。フロントで徴収。予約台帳（booking/）と客室オーダーの BATH_TAX_YEN も同じ額に */
   bathTaxYen: 300,
   /** 泉質の正式表記と源泉（温泉分析書より） */
