@@ -66,7 +66,6 @@ export const ja = {
       "301号室": "301号室",
       "302号室": "302号室",
       "303号室": "303号室",
-      "304号室": "304号室",
     } as Record<string, string>,
     familyNote: "ご家族・グループに",
     altRoom: "和室の客室",
