@@ -29,7 +29,7 @@ import { setMeals, type MealForm } from './meals';
 import { latest, notify, subscribe, unsubscribe, vapid } from './push';
 import { isOrderPath, proxyOrder } from './order';
 import { occupiedRooms } from './stay';
-import { standardsHtml } from './standards.gen.js';
+import { masterHtml, standardsHtml } from './pages.gen.js';
 
 function redirect(location: string, cookies: string[] = []): Response {
   const headers = new Headers({ location, 'cache-control': 'no-store' });
@@ -85,10 +85,12 @@ async function handle(req: Request, env: Env): Promise<Response> {
 
   if (path.startsWith('/api/auth/')) return handleAuth(req, env, url);
 
-  // OTA掲載基準（content/ota-standards.md から組み立てたページ）。ログインして許可された人だけ
-  if (path === '/standards' || path === '/standards/') {
+  // 読みもののページ（content/*.md から組み立てたもの）。ログインして許可された人だけ
+  //   /standards … OTA掲載基準、/master … OTA掲載情報マスターの写し（正本はNotion）
+  const page = { '/standards': standardsHtml, '/master': masterHtml }[path.replace(/\/$/, '')];
+  if (page) {
     if (!(await currentUser(req, env))) return redirect('/login');
-    return new Response(standardsHtml, {
+    return new Response(page, {
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
     });
   }

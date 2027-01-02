@@ -71,6 +71,7 @@ const topnav = `<nav class="topnav" aria-label="メイン">
       <a href="#new" data-view="new" class="nav-new">${svg(20, '<path d="M12 5v14"></path><path d="M5 12h14"></path>')}<span>予約登録</span></a>
       <a href="#inbox" data-view="inbox" class="nav-ico" aria-label="問い合わせ" title="問い合わせ">${svg(26, '<path d="M4 13l2.5-7h11L20 13"></path><path d="M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"></path><path d="M4 13h4.5l1 2h5l1-2H20"></path>')}<span class="label">問い合わせ</span><span class="badge" data-inbox-count hidden></span></a>
       <a href="#cal" data-view="cal" class="nav-ico" aria-label="カレンダー" title="カレンダー">${svg(26, '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path>')}<span class="label">カレンダー</span></a>
+      <a href="/master" class="nav-ico" aria-label="OTA掲載情報マスター" title="OTA掲載情報マスター">${svg(26, '<rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="M8 16h5"></path>')}<span class="label">掲載マスター</span></a>
       <a href="/standards" class="nav-ico" aria-label="OTA掲載基準" title="OTA掲載基準">${svg(26, '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"></path><path d="M4 21V5"></path><path d="M8 7h6"></path><path d="M8 11h6"></path>')}<span class="label">掲載基準</span></a>
     </nav>`;
 const bottom = html.match(/\n\s*<nav class="bottomnav"[\s\S]*?<\/nav>/);
@@ -252,26 +253,45 @@ if (!page.includes('class="appnav"') || !page.includes('.appnav {')) throw new E
 if (/<\?/.test(page)) throw new Error('組み立て漏れのスクリプトレットがある');
 out('public/index.html', page);
 
-// OTA掲載基準のページ（/standards。ログインした人だけ src/index.ts が返す）。正本は content/ota-standards.md
-out('src/standards.gen.js', '// npm run build が content/ota-standards.md から作る。直接直さない\nexport const standardsHtml = ' +
-  JSON.stringify(standardsPage(readFileSync(new URL('../content/ota-standards.md', import.meta.url), 'utf8'))) + ';\n');
-console.log('built public/index.html, src/lib.gen.js, src/standards.gen.js');
+// 読みもののページ（ログインした人だけ src/index.ts が返す）。正本は content/ の Markdown
+//   /standards … OTA掲載基準（content/ota-standards.md）
+//   /master    … OTA掲載情報マスターの写し（content/listing-master.md。正本はNotion）
+const content = (name) => readFileSync(new URL(`../content/${name}`, import.meta.url), 'utf8');
+out('src/pages.gen.js', '// npm run build が content/*.md から作る。直接直さない\n' +
+  'export const standardsHtml = ' + JSON.stringify(standardsPage(content('ota-standards.md'), 'OTA掲載基準', { href: '/master', label: '掲載情報マスター' })) + ';\n' +
+  'export const masterHtml = ' + JSON.stringify(standardsPage(content('listing-master.md'), 'OTA掲載情報マスター', { href: '/standards', label: '掲載基準' })) + ';\n');
+console.log('built public/index.html, src/lib.gen.js, src/pages.gen.js');
 
-// 見出し（# ## ###）・箇条書き（- ）・段落・**太字** だけの小さな Markdown を HTML にする
-function standardsPage(md) {
+// 見出し（# ## ###）・箇条書き（- ）・表（| … |）・段落・**太字**・`コード` だけの小さな Markdown を HTML にする
+function standardsPage(md, title, other) {
   const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>');
   const body = [];
   const toc = [];
-  let list = false, para = [];
+  let list = false, para = [], table = null;
+  const cells = (line) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+  const flushTable = () => {
+    if (!table) return;
+    const [head, ...rows] = table.filter((r) => !r.every((c) => /^:?-{3,}:?$/.test(c)));
+    body.push('<div class="tbl"><table><thead><tr>' + head.map((c) => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>' +
+      rows.map((r) => '<tr>' + r.map((c) => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>');
+    table = null;
+  };
   const flush = () => {
     if (para.length) { body.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; }
     if (list) { body.push('</ul>'); list = false; }
+    flushTable();
   };
   let n = 0;
   for (const raw of md.split('\n')) {
     const line = raw.trimEnd();
     const h = line.match(/^(#{1,3}) (.+)$/);
+    if (/^\|.*\|$/.test(line)) {
+      if (!table) flush();
+      (table = table || []).push(cells(line));
+      continue;
+    }
+    flushTable();
     if (h) {
       flush();
       const level = h[1].length, id = 's' + ++n;
@@ -296,7 +316,7 @@ function standardsPage(md) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>OTA掲載基準｜小夜月 予約</title>
+<title>${esc(title)}｜小夜月 予約</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <style>
   :root { --bg: #0F1218; --panel: #171B23; --text: #ECE9E1; --muted: #A4A9B6; --accent: #7CC4FF; --line: #252B36; }
@@ -315,11 +335,18 @@ function standardsPage(md) {
   ul { margin: 6px 0; padding-left: 20px; font-size: 15px; }
   li { margin: 3px 0; }
   strong { color: #FFFFFF; }
+  code { font-size: 12px; background: var(--panel); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+  .tbl { overflow-x: auto; margin: 8px 0 12px; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); white-space: nowrap; }
+  td:first-child { white-space: nowrap; }
+  .links { display: flex; justify-content: space-between; gap: 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-<a class="back" href="/">← 予約管理にもどる</a>
+<div class="links"><a class="back" href="/">← 予約管理にもどる</a><a class="back" href="${other.href}">${esc(other.label)} →</a></div>
 <nav class="toc" aria-label="目次">${nav}</nav>
 ${body.join('\n')}
 </div>
