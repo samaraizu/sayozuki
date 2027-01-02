@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkInput, occupancy, type CheckoutInput } from '../src/hp';
+import { arrivalLimit, checkInput, occupancy, type CheckoutInput } from '../src/hp';
 import { isPaidOrder } from '../src/square';
 
 const base: CheckoutInput = {
@@ -68,5 +68,14 @@ describe('cleanInquiry', () => {
     const r = cleanInquiry({ ...ok, nights: 999, guests: -1, meal: 'toString', checkin: '12/10' })!;
     expect([r.nights, r.guests, r.meal, r.checkIn]).toEqual([30, 1, '', '']);
     expect(cleanInquiry(ok)!.meal).toBe('1泊2食付き');
+  });
+});
+
+describe('arrivalLimit', () => {
+  it('月曜着だけ上限2組。ほかの曜日は上限なし', () => {
+    expect(arrivalLimit('2027-01-04')).toBe(2); // 月曜
+    expect(arrivalLimit('2027-01-03')).toBe(0); // 日曜
+    expect(arrivalLimit('2027-01-05')).toBe(0); // 火曜
+    expect(arrivalLimit('')).toBe(0);
   });
 });
