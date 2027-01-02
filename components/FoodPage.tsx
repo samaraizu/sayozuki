@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FoodFinder, type LocalShop } from "@/components/FoodFinder";
 import { PageRings } from "@/components/PageRings";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { foodShops } from "@/lib/food";
+import { foodShops, iconOf } from "@/lib/food";
 import { dishText, foodText, payText } from "@/lib/food-i18n";
 import { fmt, formatYen, htmlLang, localePath, type Locale } from "@/lib/i18n";
 import { meals } from "@/lib/site";
@@ -20,6 +20,7 @@ export function FoodPage({ lang }: { lang: Locale }) {
     ...s,
     ja: s.name,
     name: ja ? s.name : s.roman,
+    icon: iconOf({ kind: s.kind, dish }),
     dishes: dish.map((d) => dishText(lang, d)).join(ja ? "・" : ", "),
     payNote: pay && payText(lang, pay),
   }));
