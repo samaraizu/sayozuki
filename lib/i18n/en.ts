@@ -63,7 +63,6 @@ export const en: Dict = {
       "301号室": "Room 301",
       "302号室": "Room 302",
       "303号室": "Room 303",
-      "304号室": "Room 304",
     },
     familyNote: "Ideal for families and groups",
     altRoom: "Japanese-style guest room",
