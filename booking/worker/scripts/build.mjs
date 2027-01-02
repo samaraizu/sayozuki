@@ -71,6 +71,7 @@ const topnav = `<nav class="topnav" aria-label="メイン">
       <a href="#new" data-view="new" class="nav-new">${svg(20, '<path d="M12 5v14"></path><path d="M5 12h14"></path>')}<span>予約登録</span></a>
       <a href="#inbox" data-view="inbox" class="nav-ico" aria-label="問い合わせ" title="問い合わせ">${svg(26, '<path d="M4 13l2.5-7h11L20 13"></path><path d="M4 13v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"></path><path d="M4 13h4.5l1 2h5l1-2H20"></path>')}<span class="label">問い合わせ</span><span class="badge" data-inbox-count hidden></span></a>
       <a href="#cal" data-view="cal" class="nav-ico" aria-label="カレンダー" title="カレンダー">${svg(26, '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path>')}<span class="label">カレンダー</span></a>
+      <a href="/standards" class="nav-ico" aria-label="OTA掲載基準" title="OTA掲載基準">${svg(26, '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"></path><path d="M4 21V5"></path><path d="M8 7h6"></path><path d="M8 11h6"></path>')}<span class="label">掲載基準</span></a>
     </nav>`;
 const bottom = html.match(/\n\s*<nav class="bottomnav"[\s\S]*?<\/nav>/);
 if (!bottom) throw new Error('Index.html の下のナビが見つからない');
@@ -250,4 +251,78 @@ if (page.includes('class="brand"')) throw new Error('ロゴを消せなかった
 if (!page.includes('class="appnav"') || !page.includes('.appnav {')) throw new Error('切り替えを入れられなかった');
 if (/<\?/.test(page)) throw new Error('組み立て漏れのスクリプトレットがある');
 out('public/index.html', page);
-console.log('built public/index.html, src/lib.gen.js');
+
+// OTA掲載基準のページ（/standards。ログインした人だけ src/index.ts が返す）。正本は content/ota-standards.md
+out('src/standards.gen.js', '// npm run build が content/ota-standards.md から作る。直接直さない\nexport const standardsHtml = ' +
+  JSON.stringify(standardsPage(readFileSync(new URL('../content/ota-standards.md', import.meta.url), 'utf8'))) + ';\n');
+console.log('built public/index.html, src/lib.gen.js, src/standards.gen.js');
+
+// 見出し（# ## ###）・箇条書き（- ）・段落・**太字** だけの小さな Markdown を HTML にする
+function standardsPage(md) {
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  const body = [];
+  const toc = [];
+  let list = false, para = [];
+  const flush = () => {
+    if (para.length) { body.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; }
+    if (list) { body.push('</ul>'); list = false; }
+  };
+  let n = 0;
+  for (const raw of md.split('\n')) {
+    const line = raw.trimEnd();
+    const h = line.match(/^(#{1,3}) (.+)$/);
+    if (h) {
+      flush();
+      const level = h[1].length, id = 's' + ++n;
+      if (level <= 2) toc.push({ level, id, text: h[2] });
+      body.push(`<h${level} id="${id}">${inline(h[2])}</h${level}>`);
+    } else if (/^- /.test(line)) {
+      if (para.length) { body.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; }
+      if (!list) { body.push('<ul>'); list = true; }
+      body.push('<li>' + inline(line.slice(2)) + '</li>');
+    } else if (!line.trim()) {
+      flush();
+    } else {
+      if (list) { body.push('</ul>'); list = false; }
+      para.push(line);
+    }
+  }
+  flush();
+  const nav = toc.map((t) => `<a class="l${t.level}" href="#${t.id}">${esc(t.text)}</a>`).join('');
+  return `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>OTA掲載基準｜小夜月 予約</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<style>
+  :root { --bg: #0F1218; --panel: #171B23; --text: #ECE9E1; --muted: #A4A9B6; --accent: #7CC4FF; --line: #252B36; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: "Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Sans", sans-serif; line-height: 1.75; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 18px 64px; }
+  .back { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.toc { margin: 16px 0 8px; padding: 12px 14px; background: var(--panel); border-radius: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a.l1 { font-weight: 700; margin-top: 6px; }
+  nav.toc a.l2 { color: var(--muted); padding-left: 12px; }
+  h1 { font-size: 22px; margin: 36px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h1:first-of-type { border-top: 0; margin-top: 20px; }
+  h2 { font-size: 17px; margin: 28px 0 6px; color: var(--accent); }
+  h3 { font-size: 15px; margin: 20px 0 4px; }
+  p { margin: 6px 0; color: var(--muted); font-size: 14px; }
+  ul { margin: 6px 0; padding-left: 20px; font-size: 15px; }
+  li { margin: 3px 0; }
+  strong { color: #FFFFFF; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← 予約管理にもどる</a>
+<nav class="toc" aria-label="目次">${nav}</nav>
+${body.join('\n')}
+</div>
+</body>
+</html>`;
+}

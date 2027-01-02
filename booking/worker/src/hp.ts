@@ -22,6 +22,14 @@ import { todayIso, type Env } from './env';
 export const HOLD_MINUTES = 30;
 export const PAID_LABEL = 'HPで決済済';
 const MAX_NIGHTS = 30;
+/** 月曜チェックインの上限（全媒体の合計の組数。2027-01-02 決定）。取り込みGASの CONFIG.MONDAY_CHECKIN_LIMIT と同じ値にする */
+export const MONDAY_CHECKIN_LIMIT = 2;
+
+/** その日にチェックインするときの上限。月曜なら MONDAY_CHECKIN_LIMIT、ほかの曜日は 0（上限なし） */
+export function arrivalLimit(iso: string): number {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.getUTCDay() === 1 ? MONDAY_CHECKIN_LIMIT : 0;
+}
 
 export interface CalendarData {
   today: string;
@@ -150,7 +158,9 @@ export async function startCheckout(env: Env, input: CheckoutInput, now = new Da
   const expires = new Date(now.getTime() + HOLD_MINUTES * 60_000).toISOString();
   const memo = [`HP予約・事前決済 ${input.amount.toLocaleString('ja-JP')}円`, clip(input.memo, 1000)].filter(Boolean).join('\n');
 
-  // 空室の確認と押さえを1つの文で（手動入力と同じ条件）。入らなければ誰かが先に押さえている
+  // 空室の確認と押さえを1つの文で（手動入力と同じ条件）。入らなければ誰かが先に押さえている。
+  // 月曜着は、その月曜にチェックインする予約（キャンセル以外。決済待ちの仮も数える）が上限に届いていたら断る。
+  // 月曜をまたぐ連泊（日曜着など）は数えない
   const hold = env.DB.prepare(
     `INSERT INTO bookings (no, source, channel, status, room, check_in, check_out, adults, name, contact, arrival, meals,
        guest_paid, payment, memo, booked_on, created_by)
@@ -160,10 +170,11 @@ export async function startCheckout(env: Env, input: CheckoutInput, now = new Da
          SELECT 1 FROM bookings
          WHERE room = ?2 AND status <> 'キャンセル' AND check_in <> '' AND check_out <> ''
            AND check_in < ?4 AND ?3 < check_out
-       )`,
+       )
+       AND (?14 = 0 OR (SELECT COUNT(*) FROM bookings WHERE check_in = ?3 AND status <> 'キャンセル') < ?14)`,
   ).bind(
     no, room, inIso, outIso, String(guests), name, [tel, email].filter(Boolean).join(' / '),
-    clip(input.arrival, 50), clip(input.meals, 50), String(input.amount), memo, today, guests,
+    clip(input.arrival, 50), clip(input.meals, 50), String(input.amount), memo, today, guests, arrivalLimit(inIso),
   );
   const record = env.DB.prepare(
     `INSERT INTO hp_checkouts (no, view_key, amount, email, lang, summary, expires_at)

@@ -62,6 +62,8 @@ const CONFIG = {
   CALENDAR_NAME: '小夜月 予約',
   // 満室アラート：今日から何日先までの夜を見るか
   CLOSE_ALERT_DAYS: 365,
+  // 月曜チェックインの上限（全媒体の合計の組数。2027-01-02 決定）。この数に届いた月曜は、残りの媒体でチェックインを止める。0で無効
+  MONDAY_CHECKIN_LIMIT: 2,
 };
 
 // ===== シートの形 =====
@@ -91,6 +93,10 @@ const LOG_COLS = ['日時', '種類', '予約番号', '件名', '結果', 'メ�
 // 満室アラートで出た「媒体で閉じる（開け直す）」作業。1行＝媒体×対象×1泊。
 // 対象：Airbnbはリスティング ID、Agoda・Expediaは部屋タイプ。日付はその夜（チェックインの日付の形）
 const CLOSE_COLS = ['状態', '媒体', '対象', '部屋', '日付', '理由', '見つけた日時', '状態が変わった日時', 'メモ'];
+// 月曜チェックインの上限（CONFIG.MONDAY_CHECKIN_LIMIT）に届いた月曜に出す作業の「対象」。
+// Agoda・Expedia・Airbnbは「チェックイン不可」（月曜をまたぐ連泊は止めない）。Trip.comにはその設定がないので夜ごと閉じる
+const MONDAY_TARGET = { CTA: '月曜チェックイン不可（全タイプ）', NIGHT: '月曜の夜を閉じる（全タイプ）' };
+const MONDAY_CHANNELS = { Airbnb: MONDAY_TARGET.CTA, Agoda: MONDAY_TARGET.CTA, Expedia: MONDAY_TARGET.CTA, 'Trip.com': MONDAY_TARGET.NIGHT };
 // 未：閉じて／済：閉じた（AirbnbはiCalで自動判定、Agoda・Expediaは人が付ける）／不要：閉じる前に理由が消えた
 // 開け直す：閉じたあとに理由が消えた（キャンセルなど）／開け直し済：開け直した
 const CLOSE_STATES = ['未', '済', '不要', '開け直す', '開け直し済'];
@@ -1189,6 +1195,8 @@ function applyIcal_(ctx, lid, events, todayIso, notes) {
 // - Agoda・Expedia：部屋タイプの候補の部屋（媒体のタブの「部屋」、空ならすべての販売可の部屋）がすべて埋まり、
 //   そのうち1件でもその媒体以外の予約がある夜。閉じたかどうかは分からないので、人が「済」にする
 // - HP：予約管理（Cloudflare版）が空室を見て売るので対象外
+// - 月曜チェックインの上限（CONFIG.MONDAY_CHECKIN_LIMIT、全媒体の合計）に届いた月曜：Agoda・Expedia・Airbnbは「チェックイン不可」、
+//   Trip.comは夜を閉じる作業を出す（mondayArrivals_）。閉じたかどうかは分からないので、人が「済」にする
 // 閉じたあとにキャンセルなどで理由が消えたら「開け直す」にして知らせる
 function checkFullRooms_(ctx, close, todayIso, now, notes) {
   if (!close) return;
@@ -1230,6 +1238,16 @@ function checkFullRooms_(ctx, close, todayIso, now, notes) {
   });
   });
 
+  // 月曜チェックインの上限：その月曜にチェックインする予約（キャンセル・仮を除く。全媒体の合計）が上限に届いたら、
+  // Agoda・Expedia・Airbnbはその月曜を「チェックイン不可」、Trip.comはその夜を閉じる作業を出す。
+  // 数えるのはその月曜にチェックインする組だけ（日曜からの連泊など、月曜をまたぐ予約は数えない）。
+  // HPは予約管理（Cloudflare版）が申込みのときに同じ上限で断るので対象外
+  mondayArrivals_(ctx, todayIso, until).forEach(function (m) {
+    Object.keys(MONDAY_CHANNELS).forEach(function (channel) {
+      add(channel, MONDAY_CHANNELS[channel], '全室', m.night, m.by);
+    });
+  });
+
   // Airbnbで売れない夜か（iCalが取れなかった回は分からない＝null）
   const closedOnAirbnb = function (lid, night) {
     const n = ctx.icalNights && ctx.icalNights[lid];
@@ -1252,7 +1270,7 @@ function checkFullRooms_(ctx, close, todayIso, now, notes) {
 
   Object.keys(need).sort().forEach(function (k) {
     const n = need[k];
-    const shut = n.channel === 'Airbnb' ? closedOnAirbnb(n.target, n.night) : null;
+    const shut = n.channel === 'Airbnb' && !isMondayTarget_(n.target) ? closedOnAirbnb(n.target, n.night) : null;
     let r = existing[k];
     if (!r) {
       if (shut) return; // もう閉じてある（自分で閉じた・Airbnbの予約）。作業は要らない
@@ -1280,7 +1298,7 @@ function checkFullRooms_(ctx, close, todayIso, now, notes) {
     if (need[k]) return;
     const r = existing[k];
     const st = str_(r.v['状態']);
-    const shut = str_(r.v['媒体']) === 'Airbnb' ? closedOnAirbnb(str_(r.v['対象']), r.v['日付']) : null;
+    const shut = str_(r.v['媒体']) === 'Airbnb' && !isMondayTarget_(str_(r.v['対象'])) ? closedOnAirbnb(str_(r.v['対象']), r.v['日付']) : null;
     if (st === '未') setState(r, '不要');
     else if (st === '済' || st === '開け直す') {
       if (shut === false) setState(r, '開け直し済');
@@ -1294,13 +1312,30 @@ function checkFullRooms_(ctx, close, todayIso, now, notes) {
   const say = function (bucket, verb) {
     Object.keys(bucket).forEach(function (k) {
       const b = bucket[k];
-      const what = b.channel === 'Airbnb' ? 'Airbnb（' + b.room + '）' : b.channel + '「' + b.target + '」';
+      const what = b.channel === 'Airbnb' && !isMondayTarget_(b.target) ? 'Airbnb（' + b.room + '）' : b.channel + '「' + b.target + '」';
       notes.push('満室アラート：' + what + 'の ' + b.nights.sort().map(md_).join('・') + ' を' + verb + '（「' + SHEETS.CLOSE + '」タブ）');
     });
   };
   say(toClose, '閉じて');
   say(toReopen, '開け直して（予約がなくなった）');
 }
+
+// 月曜チェックインの上限に届いた月曜。[{ night: 'yyyy-MM-dd', by: [予約の行] }]。from 以上 until 未満
+function mondayArrivals_(ctx, from, until) {
+  const limit = Number(CONFIG.MONDAY_CHECKIN_LIMIT) || 0;
+  if (limit <= 0) return [];
+  const by = {};
+  ctx.res.rows.forEach(function (r) {
+    if (!hasData_(r) || isCancelled_(r) || str_(r.v['ステータス']) === '仮') return;
+    const s = r.v['チェックイン'];
+    if (!s || s < from || s >= until || !isMonday_(s)) return;
+    (by[s] = by[s] || []).push(r);
+  });
+  return Object.keys(by).sort().filter(function (d) { return by[d].length >= limit; })
+    .map(function (d) { return { night: d, by: by[d] }; });
+}
+function isMonday_(iso) { return new Date(utc_(iso)).getUTCDay() === 1; }
+function isMondayTarget_(target) { return target === MONDAY_TARGET.CTA || target === MONDAY_TARGET.NIGHT; }
 
 // 部屋 → 夜 → その夜に泊まる予約（キャンセル以外。仮も含む）。from 以上 until 未満の夜だけ
 function occupancy_(ctx, from, until) {

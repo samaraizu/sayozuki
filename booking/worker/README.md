@@ -31,6 +31,7 @@ Airbnbとの衝突は、取り込みGASの [重複] とカレンダーの赤表�
 | `src/db.ts` | D1の読み書き。手動入力、スプシとの同期 |
 | `migrations/` | D1の表（`rooms` `bookings` `op_log` `meta`） |
 | `scripts/build.mjs` | `../src/` から `public/index.html` と `src/lib.gen.js` を作る（どちらも gitignore） |
+| `content/ota-standards.md` | OTA掲載基準のページ（`/standards`、ログインした人だけ）の正本。`npm run build` が `src/standards.gen.js` にする（gitignore）。月曜チェックインの上限・料金・部屋と定員・OTAの設定・OTAコミュニケーション基準 |
 
 D1 `sayozuki-booking` は作成済み（IDは `wrangler.jsonc`）。表は最初のデプロイで作られる。
 
