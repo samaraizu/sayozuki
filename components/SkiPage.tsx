@@ -137,7 +137,7 @@ export function SkiPage({ lang }: { lang: Locale }) {
             <div className="flex flex-col gap-5 p-7 md:p-12">
               <h2 className="text-[26px] font-bold leading-snug text-[#123a5c] md:text-[36px]">{t.endTitle[0]}<br />{t.endTitle[1]}</h2>
               <ul className="grid gap-1.5 text-[16px] font-bold leading-8">
-                {stay.bathHours === "24h" && <li>{t.bath24}</li>}
+                <li>{fmt(t.bath, { to: stay.bathHours.to })}</li>
                 <li>{fmt(t.maxGuests, { n: Math.max(...rooms.map((r) => r.capacity)) })}</li>
                 <li>{fmt(t.direct, pct)}</li>
               </ul>

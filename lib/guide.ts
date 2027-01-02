@@ -71,8 +71,32 @@ export const guideUI: Record<GuideLocale, UI> = {
 };
 
 const yenOf = (l: GuideLocale, n: number) => (l === "ja" ? `${n.toLocaleString("ja-JP")}円` : `¥${n.toLocaleString("en-US")}`);
-const range = (r: { from: string; to: string }) => `${r.from}〜${r.to}`;
-const ALL_DAY: Record<GuideLocale, string> = { ja: "24時間いつでも", en: "Open 24 hours", zh: "24小时开放", ko: "24시간 이용 가능" };
+/** 浴場の時間。from が未定のうちは「何時まで」だけを出す */
+const bathText = (l: GuideLocale) => {
+  const { from, to } = stay.bathHours;
+  if (from) return `${from}〜${to}`;
+  return { ja: `${to}まで`, en: `Until ${to}`, zh: `至${to}`, ko: `${to}까지` }[l];
+};
+const FREE: Record<GuideLocale, string> = { ja: "無料", en: "Free", zh: "免费", ko: "무료" };
+const wifi = (yes: { answer: string; short: string }, no: { answer: string; short: string }) => (stay.guestWifi ? yes : no);
+const WIFI: Record<GuideLocale, { answer: string; short: string }> = {
+  ja: wifi(
+    { answer: "全室でお使いいただけます。ネットワーク名とパスワードは、客室のQRコードの「ご案内」に載せています。", short: "全室でご利用いただけます" },
+    { answer: "申し訳ございません。お客様用のWi-Fiは、いまはございません。", short: "ございません" },
+  ),
+  en: wifi(
+    { answer: "Yes, in every room. The network name and password are shown under “About” on the in-room QR code.", short: "Available in all rooms" },
+    { answer: "Sorry, we do not have guest Wi-Fi yet.", short: "Not available yet" },
+  ),
+  zh: wifi(
+    { answer: "所有客房均可使用。网络名称和密码请见客房二维码的“服务指南”。", short: "所有客房均可使用" },
+    { answer: "非常抱歉，目前没有供住客使用的Wi-Fi。", short: "暂无" },
+  ),
+  ko: wifi(
+    { answer: "모든 객실에서 이용하실 수 있습니다. 네트워크 이름과 비밀번호는 객실 QR 코드의 '안내'에 있습니다.", short: "모든 객실에서 이용 가능" },
+    { answer: "죄송합니다. 현재 투숙객용 Wi-Fi는 제공하지 않습니다.", short: "현재 없음" },
+  ),
+};
 
 /** 決まっていない値は「準備中」の行にする */
 const row = (l: GuideLocale, k: string, v: string | null) =>
@@ -97,7 +121,8 @@ const benefits = (l: GuideLocale) => onsen.benefits.map((b) => (l === "ja" ? b :
 
 export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
   const o = stay.roomOrder;
-  const bath = stay.bathHours === "24h" ? ALL_DAY[l] : stay.bathHours ? range(stay.bathHours) : null;
+  const bath = bathText(l);
+  const parking = stay.parking && FREE[l];
   const bf = yenOf(l, meals.breakfast);
   const dn = yenOf(l, meals.dinner);
 
@@ -140,7 +165,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
               {
                 type: "qa",
                 items: [
-                  { q: "Wi-Fiは使えますか？", a: "全室でお使いいただけます。ネットワーク名とパスワードは、客室のQRコードの「ご案内」に載せています。" },
+                  { q: "Wi-Fiは使えますか？", a: WIFI.ja.answer },
                   { q: "タオルや湯たんぽを追加できますか？", a: "追加のタオル、湯たんぽ、氷セット、充電器（USB-C／Lightning）を無料でお持ちします。客室のQRコードの「リクエスト」からどうぞ。" },
                   { q: "そっとしておいてほしいときは？", a: "客室のQRコードの「リクエスト」で「朝まで起こさないで」をオンにすると、清掃やお声がけを控えます。" },
                   { q: "夜はどんな雰囲気ですか？", a: "団体のお客様はお受けしていない、静かな宿です。夜は皆さまが心地よく過ごせるよう、お静かにお過ごしください。" },
@@ -174,7 +199,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
             blocks: [
               {
                 type: "rows",
-                rows: [{ k: "Wi-Fi", v: "全室でご利用いただけます" }, { k: "温泉", v: "大浴場（かみのやま温泉）" }, row(l, "駐車場", stay.parking)],
+                rows: [{ k: "Wi-Fi", v: WIFI.ja.short }, { k: "温泉", v: "大浴場（かみのやま温泉）" }, row(l, "駐車場", parking)],
               },
             ],
           },
@@ -327,7 +352,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
               {
                 type: "qa",
                 items: [
-                  { q: "Is there Wi-Fi?", a: "Yes, in every room. The network name and password are shown under “About” on the in-room QR code." },
+                  { q: "Is there Wi-Fi?", a: WIFI.en.answer },
                   { q: "Can I get extra towels or a hot water bottle?", a: "We bring extra towels, a hot water bottle (yutanpo), an ice set and phone chargers (USB-C / Lightning) for free. Use “Requests” on the in-room QR code." },
                   { q: "What if I don't want to be disturbed?", a: "Turn on “Do not disturb until morning” under “Requests” and we will skip cleaning and knocking." },
                   { q: "What is it like at night?", a: "We do not take group bookings, and the ryokan is quiet. Please keep noise down at night so everyone can rest." },
@@ -351,7 +376,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
               },
             ],
           },
-          { heading: "Facilities", blocks: [{ type: "rows", rows: [{ k: "Wi-Fi", v: "Available in all rooms" }, { k: "Hot spring", v: "Public bath (Kaminoyama Onsen)" }, row(l, "Parking", stay.parking)] }] },
+          { heading: "Facilities", blocks: [{ type: "rows", rows: [{ k: "Wi-Fi", v: WIFI.en.short }, { k: "Hot spring", v: "Public bath (Kaminoyama Onsen)" }, row(l, "Parking", parking)] }] },
           {
             heading: "Free on request",
             blocks: [
@@ -496,7 +521,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
               {
                 type: "qa",
                 items: [
-                  { q: "有Wi-Fi吗？", a: "所有客房均可使用。网络名称和密码请见客房二维码的“服务指南”。" },
+                  { q: "有Wi-Fi吗？", a: WIFI.zh.answer },
                   { q: "可以加毛巾或热水袋吗？", a: "我们免费送上加送毛巾、热水袋、冰块套装和充电器（USB-C／Lightning）。请通过客房二维码的“需求”提出。" },
                   { q: "不想被打扰时怎么办？", a: "在“需求”中开启“早上前请勿打扰”，我们将不进行打扫和敲门。" },
                   { q: "夜晚的氛围如何？", a: "本馆不接待团体客人，是一家安静的旅馆。夜间请保持安静，让大家都能好好休息。" },
@@ -512,7 +537,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
         lead: "浴场时间与馆内可使用的物品。",
         sections: [
           { heading: "时间", blocks: [{ type: "rows", rows: [row(l, "大浴场", bath), row(l, "入住", stay.checkIn), row(l, "退房", stay.checkOut), { k: "客房点餐", v: `${o.open}〜${o.lastOrder}（最后点单）` }] }] },
-          { heading: "设施", blocks: [{ type: "rows", rows: [{ k: "Wi-Fi", v: "所有客房均可使用" }, { k: "温泉", v: "大浴场（上山温泉）" }, row(l, "停车场", stay.parking)] }] },
+          { heading: "设施", blocks: [{ type: "rows", rows: [{ k: "Wi-Fi", v: WIFI.zh.short }, { k: "温泉", v: "大浴场（上山温泉）" }, row(l, "停车场", parking)] }] },
           {
             heading: "免费提供",
             blocks: [
@@ -638,7 +663,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
               {
                 type: "qa",
                 items: [
-                  { q: "Wi-Fi를 쓸 수 있나요?", a: "모든 객실에서 이용하실 수 있습니다. 네트워크 이름과 비밀번호는 객실 QR 코드의 '안내'에 있습니다." },
+                  { q: "Wi-Fi를 쓸 수 있나요?", a: WIFI.ko.answer },
                   { q: "수건이나 탕파를 추가할 수 있나요?", a: "추가 수건, 탕파(유탄포), 얼음 세트, 충전기(USB-C／Lightning)를 무료로 가져다 드립니다. 객실 QR 코드의 '요청'에서 신청해 주세요." },
                   { q: "방해받고 싶지 않을 때는요?", a: "'요청'에서 '아침까지 방해하지 마세요'를 켜시면 청소와 노크를 하지 않습니다." },
                   { q: "밤에는 어떤 분위기인가요?", a: "단체 손님은 받지 않는 조용한 숙소입니다. 모두가 편히 쉴 수 있도록 밤에는 조용히 지내 주세요." },
@@ -654,7 +679,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
         lead: "목욕탕 이용 시간과 관내에서 이용하실 수 있는 것.",
         sections: [
           { heading: "시간", blocks: [{ type: "rows", rows: [row(l, "대욕장", bath), row(l, "체크인", stay.checkIn), row(l, "체크아웃", stay.checkOut), { k: "객실 주문", v: `${o.open}〜${o.lastOrder} (라스트 오더)` }] }] },
-          { heading: "시설", blocks: [{ type: "rows", rows: [{ k: "Wi-Fi", v: "모든 객실에서 이용 가능" }, { k: "온천", v: "대욕장 (가미노야마 온천)" }, row(l, "주차장", stay.parking)] }] },
+          { heading: "시설", blocks: [{ type: "rows", rows: [{ k: "Wi-Fi", v: WIFI.ko.short }, { k: "온천", v: "대욕장 (가미노야마 온천)" }, row(l, "주차장", parking)] }] },
           {
             heading: "무료로 가져다 드리는 것",
             blocks: [

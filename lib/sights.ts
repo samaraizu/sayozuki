@@ -87,7 +87,7 @@ export const sightDict: Record<Locale, Dict> = {
     filmLead: "上山と銀山温泉で撮られた、3つの作品です。",
     films: [["おくりびと", "上山コンチェルト館（上山市二日町）", "主人公が暮らす実家として撮影された建物です。アカデミー賞の外国語映画賞を取りました。中に入れるかは、行く前に観光物産協会（023-672-0839）へ。"], ["男はつらいよ 葛飾立志篇", "観音寺（湯の上観音）", "お祭りの日、寅さんが女学生にカバンを売る場面。観音堂のそばで撮影されました。"], ["おしん", "銀山温泉", "世界で放送されたドラマの撮影地。雪の日は、画面のままの町並みです。"]],
     endTitle: ["おかえりなさい。", "あとは、温泉だけ。"],
-    endBody: "小夜月の温泉は24時間。遅く帰った夜も、ゆっくり温まれます。",
+    endBody: "小夜月の温泉は{bathTo}まで。遊んで帰った夜も、ゆっくり温まれます。",
     checked: "料金と時刻は{date}に確かめたものです。雪や風で変わるので、行く前に公式サイトをご覧ください。",
   },
   en: {
@@ -115,7 +115,7 @@ export const sightDict: Record<Locale, Dict> = {
     filmLead: "Three classics filmed in Kaminoyama and Ginzan Onsen.",
     films: [["Departures (Okuribito)", "Concerto House, Futsukamachi, Kaminoyama", "The lead character’s home in the film that won the Academy Award for Best Foreign Language Film. To ask if you can go inside, call the tourist office first: +81-23-672-0839 (Japanese)."], ["Tora-san (Otoko wa Tsurai yo, No. 16)", "Kannonji Temple, Kaminoyama", "On a festival day, Tora-san sells bags to schoolgirls. The scene was shot beside the Kannon hall."], ["Oshin", "Ginzan Onsen", "The TV drama watched around the world was filmed here. On a snowy day the street still looks like the screen."]],
     endTitle: ["Welcome back.", "The bath is waiting."],
-    endBody: "The hot spring at Sayozuki is open 24 hours, so even a late return ends warm.",
+    endBody: "The hot spring at Sayozuki is open until {bathTo}, so a full day out still ends warm.",
     checked: "Fares and times were checked on {date}. Snow and wind can change them, so please see the official sites before you go.",
   },
   zh: {
@@ -143,7 +143,7 @@ export const sightDict: Record<Locale, Dict> = {
     filmLead: "在上山和银山温泉拍摄的三部作品。",
     films: [["入殓师", "上山Concerto馆（上山市二日町）", "主人公老家的取景地。影片曾获奥斯卡最佳外语片奖。能否入内参观，请事先致电观光物产协会：+81-23-672-0839（日语）。"], ["寅次郎的故事 第16部", "观音寺（汤之上观音）", "祭典当天，寅次郎向女学生叫卖皮包的一幕，就在观音堂旁拍摄。"], ["阿信", "银山温泉", "在世界各地播出的电视剧取景地。下雪的日子，街景仍如剧中一般。"]],
     endTitle: ["欢迎回来。", "接下来，只管泡汤。"],
-    endBody: "小夜月的温泉24小时开放，晚归也能慢慢暖身。",
+    endBody: "小夜月的温泉开放至{bathTo}，玩了一天回来也能慢慢暖身。",
     checked: "票价和时刻于{date}确认。可能因雪或风而变动，出发前请查看官方网站。",
   },
   vi: {
@@ -171,7 +171,7 @@ export const sightDict: Record<Locale, Dict> = {
     filmLead: "Ba tác phẩm được quay ở Kaminoyama và Ginzan Onsen.",
     films: [["Departures (Okuribito)", "Concerto House, Futsukamachi, Kaminoyama", "Ngôi nhà của nhân vật chính trong bộ phim đoạt giải Oscar Phim nói tiếng nước ngoài hay nhất. Muốn vào trong, hãy gọi trước cho hội du lịch: +81-23-672-0839 (tiếng Nhật)."], ["Tora-san (Otoko wa Tsurai yo, phần 16)", "Chùa Kannonji, Kaminoyama", "Cảnh Tora-san bán túi cho nữ sinh trong ngày hội được quay cạnh điện Quan Âm."], ["Oshin", "Ginzan Onsen", "Nơi quay bộ phim truyền hình được chiếu khắp thế giới. Ngày tuyết rơi, con phố vẫn như trên màn ảnh."]],
     endTitle: ["Mừng bạn trở về.", "Giờ chỉ còn onsen."],
-    endBody: "Onsen ở Sayozuki mở 24 giờ, về muộn vẫn thong thả làm ấm người.",
+    endBody: "Onsen ở Sayozuki mở đến {bathTo}, đi chơi cả ngày về vẫn thong thả làm ấm người.",
     checked: "Giá và giờ được kiểm tra ngày {date}. Tuyết và gió có thể làm thay đổi, vui lòng xem trang chính thức trước khi đi.",
   },
   th: {
@@ -199,7 +199,7 @@ export const sightDict: Record<Locale, Dict> = {
     filmLead: "ผลงาน 3 เรื่องที่ถ่ายทำในคามิโนยามะและกินซังออนเซ็น",
     films: [["Departures (Okuribito)", "Concerto House ย่าน Futsukamachi", "บ้านของตัวเอกในหนังที่ได้รางวัลออสการ์สาขาภาพยนตร์ภาษาต่างประเทศ หากอยากเข้าชมข้างใน กรุณาโทรถามสมาคมท่องเที่ยวก่อน +81-23-672-0839 (ภาษาญี่ปุ่น)"], ["โทระซัง (Otoko wa Tsurai yo ภาค 16)", "วัดคันนงจิ คามิโนยามะ", "ฉากที่โทระซังขายกระเป๋าให้นักเรียนหญิงในวันงานวัด ถ่ายทำข้างศาลาคันนง"], ["โอชิน", "กินซังออนเซ็น", "สถานที่ถ่ายทำละครที่ฉายไปทั่วโลก วันที่หิมะตก ถนนยังเหมือนในจอ"]],
     endTitle: ["ยินดีต้อนรับกลับ", "ที่เหลือคือแช่ออนเซ็น"],
-    endBody: "ออนเซ็นของ Sayozuki เปิด 24 ชั่วโมง กลับดึกก็แช่ให้อุ่นได้สบาย ๆ",
+    endBody: "ออนเซ็นของ Sayozuki เปิดถึง {bathTo} น. เที่ยวมาทั้งวันก็กลับมาแช่ให้อุ่นได้สบาย ๆ",
     checked: "ค่าใช้จ่ายและเวลาตรวจสอบเมื่อ {date} อาจเปลี่ยนเพราะหิมะหรือลม กรุณาดูเว็บไซต์ทางการก่อนเดินทาง",
   },
   ko: {
@@ -227,7 +227,7 @@ export const sightDict: Record<Locale, Dict> = {
     filmLead: "가미노야마와 긴잔 온천에서 촬영된 세 작품입니다.",
     films: [["굿바이 (Good & Bye)", "가미노야마 콘체르토관 (후쓰카마치)", "주인공이 사는 집으로 촬영된 건물입니다. 아카데미 외국어영화상을 받은 작품입니다. 내부 관람은 가기 전에 관광물산협회에 문의하세요. +81-23-672-0839 (일본어)"], ["남자는 괴로워 16편", "간논지 (유노우에 관음)", "축제 날 도라 씨가 여학생들에게 가방을 파는 장면을 관음당 옆에서 촬영했습니다."], ["오싱", "긴잔 온천", "세계 곳곳에서 방영된 드라마의 촬영지. 눈 오는 날의 거리는 화면 속 그대로입니다."]],
     endTitle: ["어서 오세요.", "이제 온천만 남았습니다."],
-    endBody: "사요즈키의 온천은 24시간. 늦게 돌아온 밤에도 느긋하게 몸을 녹일 수 있습니다.",
+    endBody: "사요즈키의 온천은 {bathTo}까지. 하루 종일 놀고 돌아온 밤에도 느긋하게 몸을 녹일 수 있습니다.",
     checked: "요금과 시간은 {date}에 확인했습니다. 눈이나 바람으로 바뀔 수 있으니 가기 전에 공식 사이트를 확인해 주세요.",
   },
 };

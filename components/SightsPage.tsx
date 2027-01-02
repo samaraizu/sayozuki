@@ -4,7 +4,7 @@ import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { mapsUrl } from "@/lib/food";
 import { fmt, htmlLang, localePath, type Locale } from "@/lib/i18n";
 import { films, sightDict, sightMap, sightOrder, sightUrl, sightVars, SIGHTS_CHECKED } from "@/lib/sights";
-import { bookingRules } from "@/lib/site";
+import { bookingRules, stay } from "@/lib/site";
 import { skiDict } from "@/lib/ski";
 
 /** 上から下へ、朝から夜へ変わる空 */
@@ -121,7 +121,7 @@ export function SightsPage({ lang }: { lang: Locale }) {
         <section className="bg-[linear-gradient(180deg,#20264d_0%,#151a38_100%)] px-4 pb-20 pt-20 text-center text-white md:pb-28 md:pt-28">
           <span aria-hidden className="mx-auto mb-8 block size-24 rounded-full bg-[#ffe9ae] shadow-[0_0_80px_24px_rgba(255,233,174,0.35)] md:size-32" />
           <h2 className="font-mincho text-[30px] font-bold leading-snug md:text-[48px]"><span className="inline-block">{t.endTitle[0]}</span>{gap}<span className="inline-block">{t.endTitle[1]}</span></h2>
-          <p className={`mx-auto mt-3 max-w-[720px] text-balance text-[16px] leading-8 md:text-[18px] ${phrase}`}>{t.endBody}</p>
+          <p className={`mx-auto mt-3 max-w-[720px] text-balance text-[16px] leading-8 md:text-[18px] ${phrase}`}>{fmt(t.endBody, { bathTo: stay.bathHours.to })}</p>
           <Link href={localePath(lang, "/reserve")} className="mx-auto mt-7 flex min-h-[68px] max-w-[380px] flex-col items-center justify-center rounded-2xl bg-[#b9501a] px-5 py-2.5 leading-snug transition-colors hover:bg-[#9f4213]"><b className="text-[19px]">{roomsLabel}</b><span className="text-[14px]">{fmt(roomsNote, { pct: bookingRules.directDiscount })}</span></Link>
           <p className={`mx-auto mt-12 max-w-[720px] text-balance text-[13px] leading-6 text-white/80 ${phrase}`}>{fmt(t.checked, { date: checked })}</p>
         </section>
