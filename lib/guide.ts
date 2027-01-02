@@ -98,6 +98,42 @@ const WIFI: Record<GuideLocale, { answer: string; short: string }> = {
   ),
 };
 
+/** 予約サイトのメッセージでよく聞かれること。答えは Notion の【OTA用】コミュニケーションマスターに合わせる */
+const ASKED: Record<GuideLocale, { q: string; a: string }[]> = {
+  ja: [
+    { q: "駐車場はどこですか？", a: "宿から50mほど先に、無料の駐車場があります。「静山荘」の看板が目印です。" },
+    { q: "電気ケトルや電子レンジはありますか？", a: "1階の、温泉へ向かう途中の右側の部屋にあります。電気ケトル、電子レンジ、トースターを自由にお使いください。" },
+    { q: "ゴミはどうすればいいですか？", a: "分けずにまとめて、お部屋の外に出しておいてください。こちらで片づけます。" },
+    { q: "洗濯はできますか？", a: "館内に洗濯機はありません。歩いて5分ほどのところにコインランドリーがあります。" },
+    { q: "荷物を預かってもらえますか？", a: "チェックインの前も、チェックアウトの後もお預かりします。フロントにお声がけください。" },
+    { q: "近くにコンビニはありますか？", a: "500mほど先にセブン-イレブンがあります。24時間開いています。" },
+  ],
+  en: [
+    { q: "Where is the parking lot?", a: "There is a free parking lot about 50 m from the ryokan. Look for the sign that says “静山荘” (Seizanso)." },
+    { q: "Is there a kettle or a microwave?", a: "Yes, on the first floor, in the room on the right on the way to the bath. Please feel free to use the electric kettle, microwave and toaster." },
+    { q: "What should I do with garbage?", a: "Please leave it outside your room and we will collect it. There is no need to sort it." },
+    { q: "Can I do laundry?", a: "There is no washing machine in the ryokan. A coin laundry is about a 5-minute walk away." },
+    { q: "Can you keep my luggage?", a: "Yes, both before check-in and after check-out. Please ask at the front desk." },
+    { q: "Is there a convenience store nearby?", a: "There is a 7-Eleven about 500 m away, open 24 hours." },
+  ],
+  zh: [
+    { q: "停车场在哪里？", a: "距离旅馆约50米处有免费停车场，请以“静山荘”的招牌为标志。" },
+    { q: "有电热水壶或微波炉吗？", a: "有。在一楼前往温泉途中右侧的房间里，电热水壶、微波炉、烤面包机均可自由使用。" },
+    { q: "垃圾怎么处理？", a: "无需分类，请放在房门外，由我们收走。" },
+    { q: "可以洗衣服吗？", a: "馆内没有洗衣机。步行约5分钟处有自助洗衣店。" },
+    { q: "可以寄存行李吗？", a: "可以。入住前和退房后均可寄存，请告知前台。" },
+    { q: "附近有便利店吗？", a: "约500米处有7-Eleven，24小时营业。" },
+  ],
+  ko: [
+    { q: "주차장은 어디에 있나요?", a: "료칸에서 약 50m 떨어진 곳에 무료 주차장이 있습니다. '静山荘' 간판을 찾아 주세요." },
+    { q: "전기 포트나 전자레인지가 있나요?", a: "1층, 온천으로 가는 길 오른쪽 방에 있습니다. 전기 포트, 전자레인지, 토스터를 자유롭게 이용하세요." },
+    { q: "쓰레기는 어떻게 하나요?", a: "분리하지 않고 객실 밖에 내놓아 주시면 저희가 치워 드립니다." },
+    { q: "세탁을 할 수 있나요?", a: "관내에 세탁기는 없습니다. 걸어서 약 5분 거리에 코인 세탁소가 있습니다." },
+    { q: "짐을 맡길 수 있나요?", a: "체크인 전과 체크아웃 후 모두 맡아 드립니다. 프런트에 말씀해 주세요." },
+    { q: "근처에 편의점이 있나요?", a: "약 500m 거리에 세븐일레븐이 있으며 24시간 영업합니다." },
+  ],
+};
+
 /** 決まっていない値は「準備中」の行にする */
 const row = (l: GuideLocale, k: string, v: string | null) =>
   v ? { k, v } : { k, v: guideUI[l].pending, pending: true };
@@ -166,6 +202,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
                 type: "qa",
                 items: [
                   { q: "Wi-Fiは使えますか？", a: WIFI.ja.answer },
+                  ...ASKED.ja,
                   { q: "タオルや湯たんぽを追加できますか？", a: "追加のタオル、湯たんぽ、氷セット、充電器（USB-C／Lightning）を無料でお持ちします。客室のQRコードの「リクエスト」からどうぞ。" },
                   { q: "そっとしておいてほしいときは？", a: "客室のQRコードの「リクエスト」で「朝まで起こさないで」をオンにすると、清掃やお声がけを控えます。" },
                   { q: "夜はどんな雰囲気ですか？", a: "団体のお客様はお受けしていない、静かな宿です。夜は皆さまが心地よく過ごせるよう、お静かにお過ごしください。" },
@@ -353,6 +390,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
                 type: "qa",
                 items: [
                   { q: "Is there Wi-Fi?", a: WIFI.en.answer },
+                  ...ASKED.en,
                   { q: "Can I get extra towels or a hot water bottle?", a: "We bring extra towels, a hot water bottle (yutanpo), an ice set and phone chargers (USB-C / Lightning) for free. Use “Requests” on the in-room QR code." },
                   { q: "What if I don't want to be disturbed?", a: "Turn on “Do not disturb until morning” under “Requests” and we will skip cleaning and knocking." },
                   { q: "What is it like at night?", a: "We do not take group bookings, and the ryokan is quiet. Please keep noise down at night so everyone can rest." },
@@ -522,6 +560,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
                 type: "qa",
                 items: [
                   { q: "有Wi-Fi吗？", a: WIFI.zh.answer },
+                  ...ASKED.zh,
                   { q: "可以加毛巾或热水袋吗？", a: "我们免费送上加送毛巾、热水袋、冰块套装和充电器（USB-C／Lightning）。请通过客房二维码的“需求”提出。" },
                   { q: "不想被打扰时怎么办？", a: "在“需求”中开启“早上前请勿打扰”，我们将不进行打扫和敲门。" },
                   { q: "夜晚的氛围如何？", a: "本馆不接待团体客人，是一家安静的旅馆。夜间请保持安静，让大家都能好好休息。" },
@@ -664,6 +703,7 @@ export function guideDoc(l: GuideLocale, slug: GuideSlug): GuideDoc {
                 type: "qa",
                 items: [
                   { q: "Wi-Fi를 쓸 수 있나요?", a: WIFI.ko.answer },
+                  ...ASKED.ko,
                   { q: "수건이나 탕파를 추가할 수 있나요?", a: "추가 수건, 탕파(유탄포), 얼음 세트, 충전기(USB-C／Lightning)를 무료로 가져다 드립니다. 객실 QR 코드의 '요청'에서 신청해 주세요." },
                   { q: "방해받고 싶지 않을 때는요?", a: "'요청'에서 '아침까지 방해하지 마세요'를 켜시면 청소와 노크를 하지 않습니다." },
                   { q: "밤에는 어떤 분위기인가요?", a: "단체 손님은 받지 않는 조용한 숙소입니다. 모두가 편히 쉴 수 있도록 밤에는 조용히 지내 주세요." },

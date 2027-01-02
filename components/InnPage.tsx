@@ -20,7 +20,7 @@ import { products } from "@/lib/shop";
 import { innExtras, isFamilyRoom } from "@/lib/inn-extras";
 import { ContactLink } from "@/components/ContactLink";
 import { LineLink } from "@/components/LineLink";
-import { directPrice, intlPhone, meals, otaLinks, photos, rooms, site, telHref, type Room } from "@/lib/site";
+import { directPrice, intlPhone, meals, otaLinks, photos, rooms, site, stay, telHref, type Room } from "@/lib/site";
 import { skiDict } from "@/lib/ski";
 import { shopUrl } from "@/lib/urls";
 
@@ -62,6 +62,18 @@ export function InnPage({ lang }: { lang: Locale }) {
     telephone: intlPhone(site.tel),
     faxNumber: intlPhone(site.fax),
     sameAs: [site.gbpUrl],
+    description: t.meta.description,
+    numberOfRooms: rooms.length,
+    ...(stay.checkIn && { checkinTime: stay.checkIn }),
+    ...(stay.checkOut && { checkoutTime: stay.checkOut }),
+    smokingAllowed: false,
+    petsAllowed: false,
+    // Googleに宿の設備を伝える。値は lib/site.ts の stay から
+    amenityFeature: [
+      { "@type": "LocationFeatureSpecification", name: "Hot spring bath", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Free parking", value: stay.parking === "free" },
+      { "@type": "LocationFeatureSpecification", name: "Wi-Fi", value: stay.guestWifi },
+    ],
   };
 
   const roomCard = (r: Room) => (
