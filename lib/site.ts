@@ -75,21 +75,31 @@ export const onsen = {
   ],
 };
 
+/** 1泊お一人様の室料（素泊まり・税込）。全室同じ。室料は「この額 × 人数」 */
+export const perPersonRate = { normal: 8000, busy: 10000 };
+
 export type Room = {
   name: string;
-  /** 素泊まり・2名利用時の1室料金（税込）。定員1名の部屋は1名利用時 */
+  /** 表示用：素泊まり・2名利用時の1室料金（税込）。定員1名の部屋は1名利用時。perPersonRate から決まる */
   price: number;
   capacity: number;
   note?: string;
 };
 
+const room = (name: string, capacity: number, note?: string): Room => ({
+  name,
+  price: perPersonRate.normal * Math.min(2, capacity),
+  capacity,
+  ...(note ? { note } : {}),
+});
+
 export const rooms: Room[] = [
-  { name: "201号室", price: 14000, capacity: 5, note: "ご家族・グループに" },
-  { name: "蔵王", price: 13500, capacity: 4 },
-  { name: "月山", price: 13500, capacity: 4 },
-  { name: "301号室", price: 13500, capacity: 4 },
-  { name: "302号室", price: 11000, capacity: 1 },
-  { name: "304号室", price: 10000, capacity: 2 },
+  room("201号室", 5, "ご家族・グループに"),
+  room("蔵王", 4),
+  room("月山", 4),
+  room("301号室", 4),
+  room("302号室", 1),
+  room("304号室", 2),
 ];
 
 /** お食事の追加料金（お一人様） */
@@ -100,13 +110,12 @@ export const meals = {
 
 /**
  * HPの予約（事前決済）の料金の決まり。lib/pricing.ts が使う。
- * - 3名様以上：1名ごとに、その部屋の2名料金の半分を足す（Notion「室料＋素泊まり販売価格の1名料金」）
- * - 繁忙期：下の期間の夜は 1室1泊 busySurcharge を足す（期間は始まりと終わりを含む。毎年同じ月日）
+ * - 室料は 1泊ごとに perPersonRate × 人数（2026-12-31 決定。全室同じ）
+ * - 繁忙期：下の期間の夜は perPersonRate.busy を使う（期間は始まりと終わりを含む。毎年同じ月日）
  * - 入湯税（大人1人1泊300円）は事前決済に含めず、現地でいただく
  */
 export const bookingRules = {
   baseGuests: 2,
-  busySurcharge: 3000,
   /** 月日（MM-DD）。年をまたぐ期間は from > to で書く */
   busySeasons: [
     { label: "年末年始", from: "12-29", to: "01-03" },
@@ -143,9 +152,8 @@ export const cancellationPolicy = [
 ] as const;
 
 export const pricingNotes = [
-  "表示は素泊まり・2名様でご利用の場合の1室料金です。",
-  "3名様以上でのご利用は、1名様分の素泊まり料金を加算いたします。",
-  "繁忙期は1室3,000円〜の加算となります。",
+  "室料はお一人様1泊8,000円（素泊まり・税込）×ご利用人数です。",
+  "繁忙期（年末年始・GW・お盆）はお一人様1泊10,000円です。",
 ];
 
 /**
