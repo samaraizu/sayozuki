@@ -6,7 +6,7 @@
  */
 import { ja } from "@/lib/i18n/ja";
 import type { Locale } from "@/lib/i18n";
-import { bookingRules, directPrice, meals, rooms, site, stay } from "@/lib/site";
+import { bookingRules, directPrice, meals, perPersonRate, rooms, site, stay } from "@/lib/site";
 
 export type InnExtras = {
   heroTel: string;
@@ -26,7 +26,7 @@ const familyRooms = rooms.filter((r) => isFamilyRoom(r.capacity));
 const pairRooms = rooms.filter((r) => !isFamilyRoom(r.capacity));
 const familyCaps = familyRooms.map((r) => r.capacity);
 const pairMax = Math.max(...pairRooms.map((r) => r.capacity));
-const minDirect = Math.min(...rooms.map((r) => directPrice(r.price)));
+const minDirect = directPrice(perPersonRate.normal);
 const capList = [...new Set(familyCaps)]
   .sort((a, b) => b - a)
   .map((cap) => `${familyRooms.filter((r) => r.capacity === cap).map((r) => r.name).join("・")}は${cap}名まで`)
@@ -102,7 +102,7 @@ const jaExtras: InnExtras = {
       ...(bath ? [{ q: "温泉は何時まで入れますか？", a: [`大浴場は${bath}`] }] : []),
       {
         q: "公式サイトのクーポンはどう使いますか？",
-        a: [`公式サイトからご予約いただくと、自動で室料が${bookingRules.directDiscount}%オフになります。ご到着の${bookingRules.earlyBird.daysBefore}日前までなら、早割でさらに${bookingRules.earlyBird.pct}%オフ。クーポンを引いた価格は1室${yenJa(minDirect)}からです（素泊まり・2名様1室）。`],
+        a: [`公式サイトからご予約いただくと、自動で室料が${bookingRules.directDiscount}%オフになります。ご到着の${bookingRules.earlyBird.daysBefore}日前までなら、早割でさらに${bookingRules.earlyBird.pct}%オフ。クーポンを引いた室料は、お一人様1泊${yenJa(minDirect)}です（素泊まり・通常期）。`],
       },
       {
         q: "支払い方法は？",
@@ -119,11 +119,11 @@ const jaExtras: InnExtras = {
       },
       {
         q: "3名以上で泊まれますか？",
-        a: [`はい。${capList}お泊まりいただけます。3名様以上でのご利用は、1名様分の素泊まり料金を加算いたします。`],
+        a: [`はい。${capList}お泊まりいただけます。室料はお一人様1泊${yenJa(perPersonRate.normal)}×人数です。`],
       },
       {
         q: "年末年始やお盆は料金が変わりますか？",
-        a: [`繁忙期の${busyList}は、1室1泊${yenJa(bookingRules.busySurcharge)}を加算いたします。`],
+        a: [`繁忙期の${busyList}は、お一人様1泊${yenJa(perPersonRate.busy)}になります。`],
       },
     ],
   },

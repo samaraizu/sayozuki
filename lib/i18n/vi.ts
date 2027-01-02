@@ -78,9 +78,8 @@ export const vi: Dict = {
     thPrice: "Giá",
     upTo: "Tối đa {n}",
     notes: [
-      "Giá hiển thị là giá mỗi phòng cho 2 người, không kèm bữa ăn.",
-      "Từ 3 người trở lên, mỗi người thêm sẽ cộng giá không kèm bữa ăn của 1 người.",
-      "Vào mùa cao điểm, phụ thu từ 3.000 yên mỗi phòng.",
+      "Giá phòng là 8.000 yên mỗi người mỗi đêm (không kèm bữa ăn, đã gồm thuế) × số người. Giá hiển thị là giá mỗi phòng cho 2 người.",
+      "Vào mùa cao điểm (Năm mới, Tuần lễ Vàng, Obon) giá là 10.000 yên mỗi người mỗi đêm.",
     ],
     mealsTitle: "Bữa ăn",
     breakfast: "Bữa sáng",

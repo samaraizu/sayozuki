@@ -78,9 +78,8 @@ export const en: Dict = {
     thPrice: "Rate",
     upTo: "Up to {n}",
     notes: [
-      "Rates shown are per room for 2 guests, without meals.",
-      "For 3 or more guests, the room-only rate for one person is added per additional guest.",
-      "An additional charge from ¥3,000 per room applies during peak seasons.",
+      "The room rate is ¥8,000 per person per night (room only, tax included). Rates shown are per room for 2 guests.",
+      "During peak seasons (New Year, Golden Week and Obon) the rate is ¥10,000 per person per night.",
     ],
     mealsTitle: "Meals",
     breakfast: "Breakfast",

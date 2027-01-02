@@ -3,7 +3,7 @@
  * 決まりは lib/site.ts の rooms・meals・bookingRules。
  */
 import { addDays } from "@/lib/availability";
-import { bookingRules, directPrice, meals as mealPrices, rooms, type Room } from "@/lib/site";
+import { bookingRules, directPrice, meals as mealPrices, perPersonRate, rooms, type Room } from "@/lib/site";
 
 export type MealPlan = "none" | "breakfast" | "dinner" | "both";
 export const mealPlans: MealPlan[] = ["none", "breakfast", "dinner", "both"];
@@ -38,8 +38,8 @@ export function isBusyNight(date: string) {
   return bookingRules.busySeasons.some((s) => (s.from <= s.to ? s.from <= md && md <= s.to : md >= s.from || md <= s.to));
 }
 
-/** 1名追加ごとの額（2名料金の半分） */
-export const extraGuestPrice = (room: Room) => Math.round(room.price / 2);
+/** その夜のお一人様の室料 */
+export const perPersonFor = (busy: boolean) => (busy ? perPersonRate.busy : perPersonRate.normal);
 
 /** 早割の対象か。today は日本時間の今日 */
 export const isEarlyBird = (checkIn: string, today: string) => checkIn >= addDays(today, bookingRules.earlyBird.daysBefore);
@@ -57,7 +57,7 @@ export function quote(roomName: string, checkIn: string, nights: number, guests:
   const perNight = Array.from({ length: nights }, (_, i) => {
     const date = addDays(checkIn, i);
     const busy = isBusyNight(date);
-    const list = room.price + extraGuests * extraGuestPrice(room) + (busy ? bookingRules.busySurcharge : 0);
+    const list = perPersonFor(busy) * guests;
     return { date, busy, list, amount: directPrice(list, pct) };
   });
   const roomList = perNight.reduce((s, n) => s + n.list, 0);
