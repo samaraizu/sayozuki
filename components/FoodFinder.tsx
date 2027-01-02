@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { FoodIcon } from "@/components/FoodIcon";
 import { FoodMap, sameShops } from "@/components/FoodMap";
-import { bus, fromStop, mapsUrl, minutes, type FoodShop, type Way } from "@/lib/food";
+import { bus, fromStop, mapsUrl, minutes, type FoodShop, type Icon, type Way } from "@/lib/food";
 import type { FoodText } from "@/lib/food-i18n";
 
 /** 日本時間の今日の曜日（0=日）。サーバーでは決めず、開いた端末で出す */
@@ -18,7 +18,7 @@ const isYearEnd = () => {
 /** 宿からの分数。バスは乗っている5分に、降りてからの歩きを足す */
 const trip = (s: Pick<FoodShop, "at" | "way">) => (s.way === "bus" ? 5 + fromStop(s) : minutes(s));
 /** 訳した店の情報。name は表示する名前、ja は看板どおりの日本語の名前 */
-export type LocalShop = Omit<FoodShop, "dish" | "pay"> & { ja: string; dishes: string; payNote?: string };
+export type LocalShop = Omit<FoodShop, "dish" | "pay"> & { ja: string; icon: Icon; dishes: string; payNote?: string };
 const plateColor: Record<Way, string> = { walk: "bg-[#dfe3c2]", bus: "bg-[#cfe3e6]", car: "bg-[#f6d9b4]" };
 
 type WayPick = "all" | Way;
@@ -136,7 +136,7 @@ export function FoodFinder({ t, all, days, ja }: { t: FoodText; all: LocalShop[]
           return (
             <li key={s.id} id={`shop-${s.id}`} className={`group relative flex flex-col rounded-[22px] bg-[#fffaf0] p-4 shadow-soft outline outline-3 transition-[outline-color] md:p-5 ${active === s.id ? "outline-[#b9501a]" : "outline-transparent"}`}>
               <div className={`flex gap-3 ${ja ? "pr-11" : "pr-14"}`}>
-                <FoodIcon kind={s.kind} className="size-[72px] shrink-0 md:size-20" />
+                <FoodIcon icon={s.icon} className="size-[72px] shrink-0 md:size-20" />
                 <div className="min-w-0">
                   <h3 className="font-mincho text-[20px] font-bold leading-snug [word-break:auto-phrase] md:text-[22px]">{s.name}</h3>
                   {s.name !== s.ja && <p lang="ja" className="text-[13px] leading-5 text-slate">{s.ja}</p>}

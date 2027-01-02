@@ -51,7 +51,7 @@ GitHub の `main` に入ると、Cloudflare の Workers Builds が3つの Worker
 | お問い合わせページ（/contact。フォームはトップから分けた） | `components/ContactPage.tsx`（フォームは `components/InquiryForm.tsx`） |
 | スキー場ページ（/ski、6言語）の料金・バスの時刻・営業期間・文章。毎年11月ごろ公式サイトで見直す | `lib/ski.ts`（構成は `components/SkiPage.tsx`） |
 | 観光ページ（/sightseeing、6言語）の行き方・料金・時刻・ロケ地・文章。毎年11月ごろ公式サイトで見直す | `lib/sights.ts`（構成は `components/SightsPage.tsx`、絵は `components/SightScene.tsx`） |
-| 近くのごはんページ（/food、6言語）の店・営業時間・公開の切り替え（`foodPublished`）。文章と料理名の訳は `lib/food-i18n.ts` | `lib/food.ts`（構成は `components/FoodPage.tsx`、地図は `components/FoodMap.tsx`） |
+| 近くのごはんページ（/food、6言語）の店・営業時間・公開の切り替え（`foodPublished`）。店の絵は `public/images/food-icons/`（割り当ては `iconOf`）。文章と料理名の訳は `lib/food-i18n.ts` | `lib/food.ts`（構成は `components/FoodPage.tsx`、地図は `components/FoodMap.tsx`） |
 | 滞在中のご案内（/guide）のチェックイン・アウト、浴場の時間、駐車場、ゲスト用Wi-Fiの有無 | `lib/site.ts` の `stay`（浴場の時間はトップ・スキー場・観光のページにも出る） |
 | 滞在中のご案内の文章（日・英・中・韓） | `lib/guide.ts` |
 | お取り寄せの商品・販売設定・特商法の表記 | `lib/shop.ts` |

@@ -38,6 +38,18 @@ export type FoodShop = {
   tel: string;
 };
 
+export type Icon = "ramen" | "soba" | "fish" | "sushi" | "teishoku" | "izakaya" | "yakiniku" | "yoshoku" | "konnyaku" | "cafe-coffee" | "cafe-lunch" | "cafe-sweets" | "cafe-wagashi";
+const kindIcon: Record<Exclude<Kind, "カフェ">, Icon> = {
+  ラーメン: "ramen", そば: "soba", 魚: "fish", 寿司: "sushi", 食堂: "teishoku", 居酒屋: "izakaya", 焼肉: "yakiniku", 洋食: "yoshoku", こんにゃく: "konnyaku",
+};
+/** カフェは dish の1つ目で絵を分ける。ここに無い料理はコーヒーの絵になる */
+const cafeIcon: Partial<Record<Dish, Icon>> = {
+  ランチ: "cafe-lunch", カレー: "cafe-lunch", 酵素玄米: "cafe-lunch", ピザ: "cafe-lunch",
+  プリン: "cafe-sweets", パフェ: "cafe-sweets", アフタヌーンティー: "cafe-sweets", 果物のスイーツ: "cafe-sweets",
+  甘味: "cafe-wagashi", お茶と軽食: "cafe-wagashi", そば団子と抹茶: "cafe-wagashi",
+};
+export const iconOf = (s: Pick<FoodShop, "kind" | "dish">): Icon => (s.kind === "カフェ" ? (cafeIcon[s.dish[0]] ?? "cafe-coffee") : kindIcon[s.kind]);
+
 export const foodShops: FoodShop[] = [
   { id: "sansho", name: "山椒そばや", roman: "Sansho Sobaya", kind: "ラーメン", dish: ["ラーメン"], way: "walk", at: [42, -31], lunch: "11:00〜14:00", closed: [], irregular: true, check: true, tel: "023-672-2217" },
   { id: "shocha", name: "松茶庵そばや", roman: "Shochaan Sobaya", kind: "そば", dish: ["そば", "ラーメン", "丼"], way: "walk", at: [194, 16], lunch: "11:00〜15:00", closed: [3], check: true, tel: "023-672-0399" },
