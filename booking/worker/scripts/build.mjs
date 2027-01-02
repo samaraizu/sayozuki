@@ -253,103 +253,11 @@ if (!page.includes('class="appnav"') || !page.includes('.appnav {')) throw new E
 if (/<\?/.test(page)) throw new Error('組み立て漏れのスクリプトレットがある');
 out('public/index.html', page);
 
-// 読みもののページ（ログインした人だけ src/index.ts が返す）。正本は content/ の Markdown
+// 読みもののページの Markdown（ログインした人だけ src/index.ts が src/markdown.ts で HTML にして返す）
 //   /standards … OTA掲載基準（content/ota-standards.md）
-//   /master    … OTA掲載情報マスターの写し（content/listing-master.md。正本はNotion）
+//   /master    … OTA掲載情報マスター。正本は予約管理の D1（docs 表）。content/listing-master.md は D1 が空のときの最初の中身
 const content = (name) => readFileSync(new URL(`../content/${name}`, import.meta.url), 'utf8');
 out('src/pages.gen.js', '// npm run build が content/*.md から作る。直接直さない\n' +
-  'export const standardsHtml = ' + JSON.stringify(standardsPage(content('ota-standards.md'), 'OTA掲載基準', { href: '/master', label: '掲載情報マスター' })) + ';\n' +
-  'export const masterHtml = ' + JSON.stringify(standardsPage(content('listing-master.md'), 'OTA掲載情報マスター', { href: '/standards', label: '掲載基準' })) + ';\n');
+  'export const standardsMd = ' + JSON.stringify(content('ota-standards.md')) + ';\n' +
+  'export const masterSeedMd = ' + JSON.stringify(content('listing-master.md')) + ';\n');
 console.log('built public/index.html, src/lib.gen.js, src/pages.gen.js');
-
-// 見出し（# ## ###）・箇条書き（- ）・表（| … |）・段落・**太字**・`コード` だけの小さな Markdown を HTML にする
-function standardsPage(md, title, other) {
-  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code>$1</code>');
-  const body = [];
-  const toc = [];
-  let list = false, para = [], table = null;
-  const cells = (line) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
-  const flushTable = () => {
-    if (!table) return;
-    const [head, ...rows] = table.filter((r) => !r.every((c) => /^:?-{3,}:?$/.test(c)));
-    body.push('<div class="tbl"><table><thead><tr>' + head.map((c) => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>' +
-      rows.map((r) => '<tr>' + r.map((c) => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>');
-    table = null;
-  };
-  const flush = () => {
-    if (para.length) { body.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; }
-    if (list) { body.push('</ul>'); list = false; }
-    flushTable();
-  };
-  let n = 0;
-  for (const raw of md.split('\n')) {
-    const line = raw.trimEnd();
-    const h = line.match(/^(#{1,3}) (.+)$/);
-    if (/^\|.*\|$/.test(line)) {
-      if (!table) flush();
-      (table = table || []).push(cells(line));
-      continue;
-    }
-    flushTable();
-    if (h) {
-      flush();
-      const level = h[1].length, id = 's' + ++n;
-      if (level <= 2) toc.push({ level, id, text: h[2] });
-      body.push(`<h${level} id="${id}">${inline(h[2])}</h${level}>`);
-    } else if (/^- /.test(line)) {
-      if (para.length) { body.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; }
-      if (!list) { body.push('<ul>'); list = true; }
-      body.push('<li>' + inline(line.slice(2)) + '</li>');
-    } else if (!line.trim()) {
-      flush();
-    } else {
-      if (list) { body.push('</ul>'); list = false; }
-      para.push(line);
-    }
-  }
-  flush();
-  const nav = toc.map((t) => `<a class="l${t.level}" href="#${t.id}">${esc(t.text)}</a>`).join('');
-  return `<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>${esc(title)}｜小夜月 予約</title>
-<link rel="icon" href="/favicon.ico" sizes="any">
-<style>
-  :root { --bg: #0F1218; --panel: #171B23; --text: #ECE9E1; --muted: #A4A9B6; --accent: #7CC4FF; --line: #252B36; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: "Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Sans", sans-serif; line-height: 1.75; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 18px 64px; }
-  .back { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); text-decoration: none; font-size: 14px; }
-  nav.toc { margin: 16px 0 8px; padding: 12px 14px; background: var(--panel); border-radius: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
-  nav.toc a { color: var(--text); text-decoration: none; }
-  nav.toc a.l1 { font-weight: 700; margin-top: 6px; }
-  nav.toc a.l2 { color: var(--muted); padding-left: 12px; }
-  h1 { font-size: 22px; margin: 36px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); }
-  h1:first-of-type { border-top: 0; margin-top: 20px; }
-  h2 { font-size: 17px; margin: 28px 0 6px; color: var(--accent); }
-  h3 { font-size: 15px; margin: 20px 0 4px; }
-  p { margin: 6px 0; color: var(--muted); font-size: 14px; }
-  ul { margin: 6px 0; padding-left: 20px; font-size: 15px; }
-  li { margin: 3px 0; }
-  strong { color: #FFFFFF; }
-  code { font-size: 12px; background: var(--panel); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
-  .tbl { overflow-x: auto; margin: 8px 0 12px; -webkit-overflow-scrolling: touch; }
-  table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
-  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
-  th { background: var(--panel); white-space: nowrap; }
-  td:first-child { white-space: nowrap; }
-  .links { display: flex; justify-content: space-between; gap: 12px; }
-</style>
-</head>
-<body>
-<div class="wrap">
-<div class="links"><a class="back" href="/">← 予約管理にもどる</a><a class="back" href="${other.href}">${esc(other.label)} →</a></div>
-<nav class="toc" aria-label="目次">${nav}</nav>
-${body.join('\n')}
-</div>
-</body>
-</html>`;
-}
